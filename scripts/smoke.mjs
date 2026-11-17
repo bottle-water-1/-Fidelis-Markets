@@ -105,6 +105,43 @@ async function main() {
     check(`GET ${path} is public`, res.status === 200, `status ${res.status}`);
   }
 
+  // Translation proxy (public): falls back to English when offline, never 500s.
+  const translateRes = await request("/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ target: "es", texts: ["Home", "Notifications"] }),
+  });
+  const translateBody = await translateRes.json().catch(() => ({}));
+  check(
+    "POST /api/translate returns translations",
+    translateRes.status === 200 &&
+      translateBody.ok === true &&
+      typeof translateBody.translations?.Home === "string",
+    `status ${translateRes.status}`,
+  );
+
+  const translate6393 = await request("/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ target: "spa", texts: ["Home"] }),
+  });
+  check(
+    "POST /api/translate accepts ISO 639-3 codes",
+    translate6393.status === 200 && (await translate6393.json().catch(() => ({}))).ok === true,
+    `status ${translate6393.status}`,
+  );
+
+  const translateInvalid = await request("/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ target: "not-a-locale", texts: ["Home"] }),
+  });
+  check(
+    "POST /api/translate rejects invalid locales",
+    translateInvalid.status === 400,
+    `status ${translateInvalid.status}`,
+  );
+
   // Guards
   const guardedDash = await request("/dashboard");
   check(

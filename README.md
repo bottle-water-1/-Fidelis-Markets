@@ -71,6 +71,18 @@ npm run build && npm start
 Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser; uploads are proxied through
 server routes and signed URLs are short-lived.
 
+### Localisation
+
+The bottom-left picker lists every ISO 639-1 and ISO 639-3 language (7,863 codes;
+type to search beyond the common set). Selecting a language translates the entire
+visible interface — public pages, client portal and back office — through
+`POST /api/translate`, a cached and rate-limited server proxy to a public
+translation endpoint. Translations are cached in the browser and on the server, so
+repeat visits are instant. On a first visit the app detects the device language
+from `navigator.language` and saves it in the `fm_locale` cookie; an explicit choice
+always wins afterwards. English is the source text and remains visible if the
+translation service is unavailable, so the demo is still usable offline.
+
 ---
 
 ## Scripts
@@ -102,8 +114,9 @@ server routes and signed URLs are short-lived.
   referrals with tiers and ledger-backed commissions.
 - **Hardening:** client/staff TOTP, email verification and password reset, session
   rotation and idle timeout, staff RBAC, step-up authentication, dual control,
-  impersonation, IP allowlist, CSV exports, i18n (language picker with all ISO 639-1
-  languages; full EN/ET catalogues with English fallback and local Intl formatting),
+  impersonation, IP allowlist, CSV exports, i18n (bottom-left picker with all ISO 639-1
+  and ISO 639-3 languages; the whole interface auto-translates to the selected
+  language, with device-language detection on first visit and local Intl formatting),
   structured logs, metrics and health checks.
 
 See `docs/TESTING.md` for acceptance journeys and `SITE_SPECIFICATION.md` for the full
@@ -128,7 +141,12 @@ src/
     auth/              sessions, cookies, password hashing
     hardening.ts       step-up, dual control, impersonation, IP allowlist
     observability.ts   counters, histograms, error ring buffer, alerts
-    i18n.ts            externalised EN/ET strings, all-language picker and locale formatting
+    i18n.ts            locale codes, EN/ET labels and locale-aware Intl formatting
+    languages.ts       combined ISO 639-1 + ISO 639-3 picker registry
+    language-codes-6393.ts  generated ISO 639-3 catalogue (7,863 languages)
+    translate.ts       translation batching/parsing helpers
+    client-translate.ts  DOM translation engine with browser cache
+    translation-bootstrap.tsx  device-language detection and locale application
   proxy.ts             request ids, route guards and baseline security headers
   instrumentation.ts   process-level error tracking
 drizzle/               generated SQL migrations

@@ -1,17 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
-import {
-  LOCALE_COOKIE,
-  LOCALE_ENGLISH_LABELS,
-  LOCALE_LABELS,
-  LOCALES,
-  translate,
-  type Locale,
-} from "@/lib/i18n";
+import { LOCALE_COOKIE, translate, type Locale } from "@/lib/i18n";
+import { ISO639_3_COUNT, languagesMatching, nativeLabel } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
 export function LocaleSwitcher({
@@ -23,7 +16,6 @@ export function LocaleSwitcher({
   compact?: boolean;
   className?: string;
 }) {
-  const router = useRouter();
   const panelId = useId();
   const { open, setOpen, menuRef } = useDismissableMenu("locale-switcher");
   const [value, setValue] = useState<Locale>(locale);
@@ -37,18 +29,18 @@ export function LocaleSwitcher({
     if (open) searchRef.current?.focus();
   }, [open]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LOCALES;
-    return LOCALES.filter(
-      (code) =>
-        code.includes(q) ||
-        LOCALE_LABELS[code]?.toLowerCase().includes(q) ||
-        LOCALE_ENGLISH_LABELS[code]?.toLowerCase().includes(q),
-    );
-  }, [query]);
+  // Keep every picker instance (desktop, mobile drawer, mobile floating) in sync.
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (typeof detail === "string") setValue(detail);
+    };
+    window.addEventListener("fm:localechange", sync);
+    return () => window.removeEventListener("fm:localechange", sync);
+  }, []);
 
-  const label = LOCALE_LABELS[value] ?? LOCALE_ENGLISH_LABELS[value] ?? value;
+  const filtered = useMemo(() => languagesMatching(query), [query]);
+  const label = nativeLabel(value);
 
   async function change(next: Locale) {
     if (next === value) return;
@@ -66,7 +58,7 @@ export function LocaleSwitcher({
       });
       if (!response.ok) throw new Error("Could not save language preference");
       setQuery("");
-      router.refresh();
+      window.dispatchEvent(new CustomEvent("fm:localechange", { detail: next }));
     } catch {
       setValue(previous);
       document.cookie = `${LOCALE_COOKIE}=${previous}; path=/; max-age=31536000; samesite=lax`;
@@ -77,7 +69,7 @@ export function LocaleSwitcher({
   }
 
   return (
-    <div ref={menuRef} className={cn("relative", className)}>
+    <div ref={menuRef} data-no-translate className={cn("relative", className)}>
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
@@ -116,7 +108,7 @@ export function LocaleSwitcher({
                 onKeyDown={(event) => {
                   if (event.key === "Escape") setOpen(false);
                 }}
-                placeholder="Search languages…"
+                placeholder={`Search ${ISO639_3_COUNT.toLocaleString()} languages…`}
                 aria-label="Search languages"
                 className="h-9 w-full bg-transparent text-[0.78rem] text-white placeholder:text-muted/70 focus:outline-none"
               />
@@ -129,28 +121,28 @@ export function LocaleSwitcher({
                 No languages match “{query}”.
               </li>
             ) : (
-              filtered.map((code) => (
-                <li key={code}>
+              filtered.map((entry) => (
+                <li key={entry.code}>
                   <button
                     type="button"
                     role="option"
-                    aria-selected={code === value}
+                    aria-selected={entry.code === value}
                     onClick={() => {
-                      void change(code);
+                      void change(entry.code);
                       setOpen(false);
                     }}
                     className={cn(
                       "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[0.78rem] transition-colors",
-                      code === value
+                      entry.code === value
                         ? "bg-brand/12 text-white"
                         : "text-soft hover:bg-white/5 hover:text-white",
                     )}
                   >
-                    <span className="flex-1 truncate">{LOCALE_LABELS[code] ?? code}</span>
+                    <span className="flex-1 truncate">{entry.nativeLabel}</span>
                     <span className="text-[0.62rem] uppercase tracking-wide text-muted/70">
-                      {code}
+                      {entry.code}
                     </span>
-                    {code === value && <Icon name="Check" size={13} className="text-teal" />}
+                    {entry.code === value && <Icon name="Check" size={13} className="text-teal" />}
                   </button>
                 </li>
               ))
@@ -163,8 +155,9 @@ export function LocaleSwitcher({
             </p>
           )}
           <p className="border-t border-line px-3 py-2 text-[0.62rem] text-muted">
-            English and Estonian are fully translated. Other languages use English text with
-            local formatting.
+            {pending
+              ? "Saving and translating…"
+              : "The full interface is translated automatically. Type to search all ISO 639-3 languages."}
           </p>
         </div>
       )}

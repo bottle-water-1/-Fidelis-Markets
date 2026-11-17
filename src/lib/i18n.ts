@@ -1,7 +1,8 @@
 /**
- * Lightweight i18n. The picker exposes every ISO 639-1 language; English and
- * Estonian have full catalogue translations and other locales fall back to
- * English text while still using their native names and Intl formatting.
+ * Lightweight i18n. The picker exposes every ISO 639-1 and ISO 639-3 language.
+ * English and Estonian ship a small static catalogue for server-side labels;
+ * the client translation layer makes the whole visible interface follow the
+ * selected locale for every other language. Intl always uses the live locale.
  */
 export const TRANSLATED_LOCALES = ["en", "et"] as const;
 export type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
@@ -65,7 +66,10 @@ export function baseLocale(locale: Locale): string {
 
 export function isLocale(value: string | null | undefined): value is Locale {
   if (!value) return false;
-  return (LOCALES as readonly string[]).includes(value.toLowerCase());
+  const tag = value.toLowerCase();
+  // ISO 639-1 (two letters) and ISO 639-3 (three letters), with optional
+  // BCP 47 region/script subtags.
+  return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(tag);
 }
 
 const en: Record<string, string> = {

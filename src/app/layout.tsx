@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { DemoBanner } from "@/components/ui/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
+import { TranslationBootstrap } from "@/components/i18n/translation-bootstrap";
 import { getLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-screen bg-ink text-white antialiased">
+        <TranslationBootstrap locale={locale} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

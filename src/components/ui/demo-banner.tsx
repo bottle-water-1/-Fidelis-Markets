@@ -10,7 +10,8 @@ export function DemoBanner({ locale = "en" }: { locale?: Locale }) {
     >
       <span className="inline-flex items-center justify-center gap-2">
         <Icon name="FlaskConical" size={13} />
-        <span>{translate(locale, "demo.banner")}. All balances and returns are illustrative.</span>
+        {/* English source text: the client translator applies the selected language. */}
+        <span>Demo / Sandbox — no real funds are used. All balances and returns are illustrative.</span>
       </span>
     </div>
   );
