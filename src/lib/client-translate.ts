@@ -2,7 +2,9 @@
 
 import { isTranslatableText, TRANSLATE_MAX_TEXTS } from "@/lib/translate";
 
-const CACHE_KEY = "fm_translate_cache_v1";
+// Bumped when the offline catalogues shipped so stale English fallbacks for
+// those locales are not replayed from an earlier browser cache.
+const CACHE_KEY = "fm_translate_cache_v2";
 const SCAN_DEBOUNCE_MS = 150;
 const SKIP_TAGS = new Set([
   "SCRIPT",

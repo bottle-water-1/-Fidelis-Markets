@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isLocale } from "@/lib/i18n";
+import { OFFLINE_LOCALES, offlineTranslation } from "@/lib/offline-catalogues";
 import { clientIp } from "@/lib/rate-limit";
 import {
   chunkTexts,
@@ -108,34 +109,50 @@ export async function POST(request: Request) {
   }
 
   const { target, texts } = parsed.data;
+  const targetCode = providerTarget(target);
+  const offlineLocale = OFFLINE_LOCALES.includes(targetCode) ? targetCode : null;
   const translations: Record<string, string> = {};
   const missing: string[] = [];
 
   for (const text of texts) {
-    if (target === "en") {
+    if (targetCode === "en") {
       translations[text] = text;
       continue;
     }
     const cached = readCache(target, text);
-    if (cached !== null) translations[text] = cached;
-    else missing.push(text);
+    if (cached !== null) {
+      translations[text] = cached;
+      continue;
+    }
+    const offlineValue = offlineLocale ? offlineTranslation(offlineLocale, text) : undefined;
+    if (offlineValue !== undefined) {
+      translations[text] = offlineValue;
+      writeCache(target, text, offlineValue);
+      continue;
+    }
+    missing.push(text);
   }
 
   if (missing.length > 0) {
-    const targetCode = providerTarget(target);
-    for (const chunk of chunkTexts(missing)) {
-      let results: string[];
-      try {
-        results = await translateChunk(chunk, targetCode);
-      } catch {
-        // Unsupported languages or upstream outages fall back to English.
-        results = [...chunk];
+    if (offlineLocale) {
+      // Curated offline locales never call the upstream provider. Strings
+      // outside the core catalogue keep the English source text.
+      for (const text of missing) translations[text] = text;
+    } else {
+      for (const chunk of chunkTexts(missing)) {
+        let results: string[];
+        try {
+          results = await translateChunk(chunk, targetCode);
+        } catch {
+          // Unsupported languages or upstream outages fall back to English.
+          results = [...chunk];
+        }
+        chunk.forEach((text, index) => {
+          const value = results[index] ?? text;
+          translations[text] = value;
+          writeCache(target, text, value);
+        });
       }
-      chunk.forEach((text, index) => {
-        const value = results[index] ?? text;
-        translations[text] = value;
-        writeCache(target, text, value);
-      });
     }
   }
 

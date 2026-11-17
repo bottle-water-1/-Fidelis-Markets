@@ -80,7 +80,14 @@ visible interface — public pages, client portal and back office — through
 translation endpoint. Translations are cached in the browser and on the server, so
 repeat visits are instant. On a first visit the app detects the device language
 from `navigator.language` and saves it in the `fm_locale` cookie; an explicit choice
-always wins afterwards. English is the source text and remains visible if the
+always wins afterwards.
+
+Ten languages the online provider cannot translate (`nn`, `rm`, `sc`, `an`, `wa`,
+`ia`, `ie`, `io`, `vo`, `kw`) have hand-written offline catalogues covering 80
+high-frequency interface strings (navigation, buttons, status labels, table columns
+and common form fields). The translation endpoint checks these catalogues first and
+never calls the online provider for those locales; strings outside the core set stay
+in English. English is the source text and remains visible for any language when the
 translation service is unavailable, so the demo is still usable offline.
 
 ---
@@ -116,8 +123,9 @@ translation service is unavailable, so the demo is still usable offline.
   rotation and idle timeout, staff RBAC, step-up authentication, dual control,
   impersonation, IP allowlist, CSV exports, i18n (bottom-left picker with all ISO 639-1
   and ISO 639-3 languages; the whole interface auto-translates to the selected
-  language, with device-language detection on first visit and local Intl formatting),
-  structured logs, metrics and health checks.
+  language, with offline catalogues for 10 unsupported languages, device-language
+  detection on first visit and local Intl formatting), structured logs, metrics and
+  health checks.
 
 See `docs/TESTING.md` for acceptance journeys and `SITE_SPECIFICATION.md` for the full
 product specification.
@@ -142,6 +150,7 @@ src/
     hardening.ts       step-up, dual control, impersonation, IP allowlist
     observability.ts   counters, histograms, error ring buffer, alerts
     i18n.ts            locale codes, EN/ET labels and locale-aware Intl formatting
+    offline-catalogues.ts  curated translations for 10 unsupported languages
     languages.ts       combined ISO 639-1 + ISO 639-3 picker registry
     language-codes-6393.ts  generated ISO 639-3 catalogue (7,863 languages)
     translate.ts       translation batching/parsing helpers

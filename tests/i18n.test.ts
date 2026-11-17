@@ -17,6 +17,11 @@ import {
   nativeLabel,
 } from "@/lib/languages";
 import {
+  OFFLINE_KEYS,
+  OFFLINE_LOCALES,
+  offlineTranslation,
+} from "@/lib/offline-catalogues";
+import {
   chunkTexts,
   isTranslatableText,
   parseGoogleTranslation,
@@ -112,4 +117,16 @@ test("normalises locales and skips non-interface text", () => {
   assert.equal(isTranslatableText("user@example.com"), false);
   assert.equal(isTranslatableText("https://example.com"), false);
   assert.equal(isTranslatableText("  "), false);
+});
+
+test("provides curated offline catalogues for unsupported languages", () => {
+  assert.equal(OFFLINE_KEYS.length, 80);
+  assert.equal(OFFLINE_LOCALES.length, 10);
+  assert.equal(offlineTranslation("nn", "Home"), "Heim");
+  assert.equal(offlineTranslation("rm", "Status"), "Status");
+  assert.equal(offlineTranslation("nn", "Not a catalogue string"), undefined);
+  assert.equal(offlineTranslation("zz", "Home"), undefined);
+  for (const locale of OFFLINE_LOCALES) {
+    assert.notEqual(offlineTranslation(locale, "Home"), "Home", `no Home for ${locale}`);
+  }
 });

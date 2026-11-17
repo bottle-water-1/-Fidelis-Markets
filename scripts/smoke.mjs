@@ -131,6 +131,21 @@ async function main() {
     `status ${translate6393.status}`,
   );
 
+  const translateOffline = await request("/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ target: "nn", texts: ["Home", "Amount"] }),
+  });
+  const translateOfflineBody = await translateOffline.json().catch(() => ({}));
+  check(
+    "POST /api/translate uses the offline catalogue for nn",
+    translateOffline.status === 200 &&
+      translateOfflineBody.ok === true &&
+      translateOfflineBody.translations?.Home === "Heim" &&
+      translateOfflineBody.translations?.Amount === "Beløp",
+    `status ${translateOffline.status}`,
+  );
+
   const translateInvalid = await request("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
