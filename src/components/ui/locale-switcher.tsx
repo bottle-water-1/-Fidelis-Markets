@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 import {
   LOCALE_COOKIE,
+  LOCALE_ENGLISH_LABELS,
   LOCALE_LABELS,
   LOCALES,
   translate,
@@ -22,11 +24,33 @@ export function LocaleSwitcher({
   className?: string;
 }) {
   const router = useRouter();
+  const panelId = useId();
+  const { open, setOpen, menuRef } = useDismissableMenu("locale-switcher");
   const [value, setValue] = useState<Locale>(locale);
+  const [query, setQuery] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const change = async (next: Locale) => {
+  useEffect(() => setValue(locale), [locale]);
+  useEffect(() => {
+    if (open) searchRef.current?.focus();
+  }, [open]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return LOCALES;
+    return LOCALES.filter(
+      (code) =>
+        code.includes(q) ||
+        LOCALE_LABELS[code]?.toLowerCase().includes(q) ||
+        LOCALE_ENGLISH_LABELS[code]?.toLowerCase().includes(q),
+    );
+  }, [query]);
+
+  const label = LOCALE_LABELS[value] ?? LOCALE_ENGLISH_LABELS[value] ?? value;
+
+  async function change(next: Locale) {
     if (next === value) return;
     setPending(true);
     setError("");
@@ -41,6 +65,7 @@ export function LocaleSwitcher({
         credentials: "same-origin",
       });
       if (!response.ok) throw new Error("Could not save language preference");
+      setQuery("");
       router.refresh();
     } catch {
       setValue(previous);
@@ -49,37 +74,99 @@ export function LocaleSwitcher({
     } finally {
       setPending(false);
     }
-  };
+  }
 
   return (
-    <div className={cn("relative", className)}>
-      <label htmlFor="locale-switcher" className="sr-only">
-        {translate(value, "locale.label")}
-      </label>
-      <Icon name="Globe" size={compact ? 15 : 16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-      <select
-        id="locale-switcher"
-        value={value}
+    <div ref={menuRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
         disabled={pending}
-        onChange={(event) => change(event.target.value as Locale)}
+        aria-expanded={open}
+        aria-controls={panelId}
         aria-label={translate(value, "locale.label")}
-        aria-describedby={error ? "locale-error" : undefined}
         className={cn(
-          "appearance-none rounded-lg border border-line bg-ink-2 pl-9 pr-8 text-[0.75rem] font-semibold text-soft transition-colors hover:border-line-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60",
-          compact ? "h-9" : "h-10",
+          "flex items-center gap-2 rounded-xl border border-line bg-ink-2/70 text-soft transition-colors hover:border-line-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60",
+          compact ? "h-9 px-2.5" : "h-10 px-3",
         )}
       >
-        {LOCALES.map((item) => (
-          <option key={item} value={item}>
-            {LOCALE_LABELS[item]}
-          </option>
-        ))}
-      </select>
-      <Icon name="ChevronDown" size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
-      {error && (
-        <p id="locale-error" role="alert" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-lg border border-rose/30 bg-panel p-2 text-[0.7rem] text-rose">
-          {error}
-        </p>
+        <Icon name="Globe" size={compact ? 15 : 16} className="shrink-0 text-muted" />
+        <span suppressHydrationWarning className="max-w-[110px] truncate text-[0.75rem] font-semibold">
+          {label}
+        </span>
+        <Icon
+          name="ChevronDown"
+          size={13}
+          className={cn("shrink-0 text-muted transition-transform", open && "rotate-180")}
+        />
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          className="absolute bottom-full left-0 z-50 mb-2 w-[min(88vw,320px)] overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl"
+        >
+          <div className="border-b border-line p-2">
+            <div className="flex items-center gap-2 rounded-lg border border-line bg-ink-2 px-2.5 focus-within:border-brand/60">
+              <Icon name="Search" size={14} className="shrink-0 text-muted" />
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setOpen(false);
+                }}
+                placeholder="Search languages…"
+                aria-label="Search languages"
+                className="h-9 w-full bg-transparent text-[0.78rem] text-white placeholder:text-muted/70 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <ul className="max-h-64 overflow-y-auto p-1.5" role="listbox" aria-label="Languages">
+            {filtered.length === 0 ? (
+              <li className="px-3 py-6 text-center text-[0.78rem] text-muted">
+                No languages match “{query}”.
+              </li>
+            ) : (
+              filtered.map((code) => (
+                <li key={code}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={code === value}
+                    onClick={() => {
+                      void change(code);
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[0.78rem] transition-colors",
+                      code === value
+                        ? "bg-brand/12 text-white"
+                        : "text-soft hover:bg-white/5 hover:text-white",
+                    )}
+                  >
+                    <span className="flex-1 truncate">{LOCALE_LABELS[code] ?? code}</span>
+                    <span className="text-[0.62rem] uppercase tracking-wide text-muted/70">
+                      {code}
+                    </span>
+                    {code === value && <Icon name="Check" size={13} className="text-teal" />}
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+
+          {error && (
+            <p role="alert" className="border-t border-line px-3 py-2 text-[0.7rem] text-rose">
+              {error}
+            </p>
+          )}
+          <p className="border-t border-line px-3 py-2 text-[0.62rem] text-muted">
+            English and Estonian are fully translated. Other languages use English text with
+            local formatting.
+          </p>
+        </div>
       )}
     </div>
   );

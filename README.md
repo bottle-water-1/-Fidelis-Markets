@@ -102,8 +102,9 @@ server routes and signed URLs are short-lived.
   referrals with tiers and ledger-backed commissions.
 - **Hardening:** client/staff TOTP, email verification and password reset, session
   rotation and idle timeout, staff RBAC, step-up authentication, dual control,
-  impersonation, IP allowlist, CSV exports, i18n (EN/ET), structured logs, metrics and
-  health checks.
+  impersonation, IP allowlist, CSV exports, i18n (language picker with all ISO 639-1
+  languages; full EN/ET catalogues with English fallback and local Intl formatting),
+  structured logs, metrics and health checks.
 
 See `docs/TESTING.md` for acceptance journeys and `SITE_SPECIFICATION.md` for the full
 product specification.
@@ -127,7 +128,7 @@ src/
     auth/              sessions, cookies, password hashing
     hardening.ts       step-up, dual control, impersonation, IP allowlist
     observability.ts   counters, histograms, error ring buffer, alerts
-    i18n.ts            externalised EN/ET strings and locale formatting
+    i18n.ts            externalised EN/ET strings, all-language picker and locale formatting
   proxy.ts             request ids, route guards and baseline security headers
   instrumentation.ts   process-level error tracking
 drizzle/               generated SQL migrations

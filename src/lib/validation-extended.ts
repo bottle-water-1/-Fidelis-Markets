@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLocale } from "@/lib/i18n";
 import { emailSchema, passwordSchema } from "@/lib/validation";
 
 /**
@@ -41,7 +42,12 @@ export const updateMeSchema = z
     displayName: z.string().trim().min(2).max(80).optional(),
     phone: z.string().trim().max(40).optional(),
     country: z.string().trim().max(80).optional(),
-    locale: z.enum(["en", "et"]).optional(),
+    locale: z
+      .string()
+      .min(2)
+      .max(35)
+      .refine(isLocale, "Unsupported language")
+      .optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: "Provide at least one field to update",

@@ -71,7 +71,7 @@ function NavLink({
   );
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function Sidebar({ locale, onNavigate }: { locale: Locale; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <div className="flex h-full flex-col">
@@ -109,6 +109,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <p className="mt-1 text-[0.66rem] leading-relaxed text-gold/70">
             All balances and trades are simulated. No real funds are held.
           </p>
+        </div>
+        <div className="mt-3">
+          <LocaleSwitcher locale={locale} className="w-full" />
         </div>
       </div>
     </div>
@@ -164,7 +167,7 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-ink">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] border-r border-line/70 bg-ink-2/70 backdrop-blur-xl lg:block">
-        <Sidebar />
+        <Sidebar locale={locale} />
       </aside>
 
       <AnimatePresence>
@@ -198,11 +201,17 @@ export function AppShell({
               >
                 <Icon name="X" size={16} />
               </button>
-              <Sidebar onNavigate={() => setMobileOpen(false)} />
+              <Sidebar locale={locale} onNavigate={() => setMobileOpen(false)} />
             </motion.aside>
           </>
         )}
       </AnimatePresence>
+
+      {!mobileOpen && (
+        <div className="fixed bottom-4 left-4 z-40 lg:hidden">
+          <LocaleSwitcher locale={locale} compact />
+        </div>
+      )}
 
       <div className="lg:pl-[268px]">
         <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/90 backdrop-blur-xl">
@@ -235,7 +244,6 @@ export function AppShell({
                   {formatMoney(balanceCents)}
                 </p>
               </div>
-              <LocaleSwitcher locale={locale} compact className="hidden sm:block" />
               <NotificationsPanel initialNotifications={notifications} initialUnread={unread} />
 
               <div ref={menuRef} className="relative">

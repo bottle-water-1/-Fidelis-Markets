@@ -13,8 +13,9 @@ export async function getLocale(): Promise<Locale> {
   const h = await headers();
   const header = h.get("accept-language") ?? "";
   for (const part of header.split(",")) {
-    const tag = part.trim().slice(0, 2).toLowerCase();
-    if (isLocale(tag)) return tag;
+    const tag = part.split(";")[0]?.trim().toLowerCase() ?? "";
+    const base = tag.split("-")[0] ?? "";
+    if (isLocale(base)) return base;
   }
   return DEFAULT_LOCALE;
 }

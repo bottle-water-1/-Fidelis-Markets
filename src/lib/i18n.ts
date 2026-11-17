@@ -1,17 +1,71 @@
 /**
- * Lightweight i18n with a complete English catalogue and Estonian translations
- * for shared navigation and interface strings. Formatting helpers keep locale
- * concerns out of individual pages.
+ * Lightweight i18n. The picker exposes every ISO 639-1 language; English and
+ * Estonian have full catalogue translations and other locales fall back to
+ * English text while still using their native names and Intl formatting.
  */
-export const LOCALES = ["en", "et"] as const;
-export type Locale = (typeof LOCALES)[number];
+export const TRANSLATED_LOCALES = ["en", "et"] as const;
+export type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
+/** Language code (ISO 639-1, optionally a regional tag); catalogue lookup uses its base language. */
+export type Locale = string;
+
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "fm_locale";
 
-export const LOCALE_LABELS: Record<Locale, string> = { en: "English", et: "Eesti" };
+/** ISO 639-1 codes — the practical set of languages with a two-letter tag. */
+export const LOCALES: readonly Locale[] = [
+  "aa", "ab", "ae", "af", "ak", "am", "an", "ar", "as", "av", "ay", "az",
+  "ba", "be", "bg", "bh", "bi", "bm", "bn", "bo", "br", "bs",
+  "ca", "ce", "ch", "co", "cr", "cs", "cu", "cv", "cy",
+  "da", "de", "dv", "dz",
+  "ee", "el", "en", "eo", "es", "et", "eu",
+  "fa", "ff", "fi", "fj", "fo", "fr", "fy",
+  "ga", "gd", "gl", "gn", "gu", "gv",
+  "ha", "he", "hi", "ho", "hr", "ht", "hu", "hy", "hz",
+  "ia", "id", "ie", "ig", "ii", "ik", "io", "is", "it", "iu",
+  "ja", "jv",
+  "ka", "kg", "ki", "kj", "kk", "kl", "km", "kn", "ko", "kr", "ks", "ku", "kv", "kw", "ky",
+  "la", "lb", "lg", "li", "ln", "lo", "lt", "lu", "lv",
+  "mg", "mh", "mi", "mk", "ml", "mn", "mr", "ms", "mt", "my",
+  "na", "nb", "nd", "ne", "ng", "nl", "nn", "no", "nr", "nv", "ny",
+  "oc", "oj", "om", "or", "os",
+  "pa", "pi", "pl", "ps", "pt",
+  "qu",
+  "rm", "rn", "ro", "ru", "rw",
+  "sa", "sc", "sd", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "sq", "sr", "ss", "st", "su", "sv", "sw",
+  "ta", "te", "tg", "th", "ti", "tk", "tl", "tn", "to", "tr", "ts", "tt", "tw", "ty",
+  "ug", "uk", "ur", "uz",
+  "ve", "vi", "vo",
+  "wa", "wo",
+  "xh",
+  "yi", "yo",
+  "za", "zh", "zu",
+];
+
+function displayName(code: string, inLanguage: string): string {
+  try {
+    return new Intl.DisplayNames([inLanguage], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Native names for the picker, e.g. "Deutsch", "中文", "Eesti". */
+export const LOCALE_LABELS: Record<string, string> = Object.fromEntries(
+  LOCALES.map((code) => [code, displayName(code, code)]),
+);
+
+/** English names as a search fallback, e.g. typing "German" finds "de". */
+export const LOCALE_ENGLISH_LABELS: Record<string, string> = Object.fromEntries(
+  LOCALES.map((code) => [code, displayName(code, DEFAULT_LOCALE)]),
+);
+
+export function baseLocale(locale: Locale): string {
+  return locale.toLowerCase().split("-")[0] ?? DEFAULT_LOCALE;
+}
 
 export function isLocale(value: string | null | undefined): value is Locale {
-  return Boolean(value && (LOCALES as readonly string[]).includes(value));
+  if (!value) return false;
+  return (LOCALES as readonly string[]).includes(value.toLowerCase());
 }
 
 const en: Record<string, string> = {
@@ -92,10 +146,12 @@ const et: Record<string, string> = {
   "locale.label": "Keel",
 };
 
-const CATALOGS: Record<Locale, Record<string, string>> = { en, et };
+const CATALOGS: Record<TranslatedLocale, Record<string, string>> = { en, et };
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>): string {
-  let value = CATALOGS[locale]?.[key] ?? CATALOGS[DEFAULT_LOCALE][key] ?? key;
+  const base = baseLocale(locale);
+  const catalog: Record<string, string> = base === "et" ? et : en;
+  let value = catalog[key] ?? en[key] ?? key;
   if (vars) {
     for (const [name, replacement] of Object.entries(vars)) {
       value = value.replaceAll(`{${name}}`, String(replacement));
@@ -104,8 +160,19 @@ export function translate(locale: Locale, key: string, vars?: Record<string, str
   return value;
 }
 
+function intlLocale(locale: Locale): string {
+  const base = baseLocale(locale);
+  if (base === "en") return "en-US";
+  if (base === "et") return "et-EE";
+  try {
+    return Intl.getCanonicalLocales(locale)[0] ?? "en-US";
+  } catch {
+    return "en-US";
+  }
+}
+
 export function formatCurrency(cents: number, locale: Locale = DEFAULT_LOCALE, currency = "USD") {
-  return new Intl.NumberFormat(locale === "et" ? "et-EE" : "en-US", {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -114,7 +181,7 @@ export function formatCurrency(cents: number, locale: Locale = DEFAULT_LOCALE, c
 }
 
 export function formatPercent(value: number, locale: Locale = DEFAULT_LOCALE, digits = 2) {
-  return new Intl.NumberFormat(locale === "et" ? "et-EE" : "en-US", {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -122,7 +189,7 @@ export function formatPercent(value: number, locale: Locale = DEFAULT_LOCALE, di
 }
 
 export function formatDateTime(iso: string | Date, locale: Locale = DEFAULT_LOCALE) {
-  return new Intl.DateTimeFormat(locale === "et" ? "et-EE" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(typeof iso === "string" ? new Date(iso) : iso);
