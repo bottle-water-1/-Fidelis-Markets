@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 import type { ComponentProps, ReactNode } from "react";
 
 type InputProps = ComponentProps<"input"> & {
@@ -98,13 +99,13 @@ export function Select({
           name={name}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
-          className="h-11 w-full appearance-none bg-transparent pr-6 text-sm text-white focus:outline-none [color-scheme:dark]"
+          className="fm-select h-11 w-full appearance-none bg-transparent pr-10 text-sm text-white focus:outline-none [color-scheme:dark]"
           {...props}
         >
           {children}
         </select>
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden>
-          ▾
+          <Icon name="ChevronDown" size={15} />
         </span>
       </div>
       {error ? (

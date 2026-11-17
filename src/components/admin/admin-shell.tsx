@@ -12,6 +12,7 @@ import { ViewAsBanner } from "@/components/admin/view-as-banner";
 import { ADMIN_NAV, BRAND } from "@/lib/brand";
 import { can, ROLE_LABELS, type Permission } from "@/lib/rbac";
 import { cn, initials } from "@/lib/utils";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 import type { SessionStaff } from "@/lib/auth/session";
 
 export type ViewAsInfo = { displayName: string; email: string } | null;
@@ -118,7 +119,7 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { open: menuOpen, setOpen: setMenuOpen, menuRef } = useDismissableMenu("admin-account-menu");
   const router = useRouter();
   const reduce = useReducedMotion();
   const roleLabel = ROLE_LABELS[staff.role] ?? staff.role;
@@ -213,7 +214,7 @@ export function AdminShell({
                 {roleLabel}
               </Badge>
 
-              <div className="relative">
+              <div ref={menuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}

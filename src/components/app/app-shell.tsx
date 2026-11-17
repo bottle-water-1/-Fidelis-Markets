@@ -17,6 +17,7 @@ import { MarketTicker } from "@/components/app/market-ticker";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
 import { QuickTrade } from "@/components/app/quick-trade";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
 type Notification = {
   id: string;
@@ -132,7 +133,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { open: menuOpen, setOpen: setMenuOpen, menuRef } = useDismissableMenu("account-menu");
   const router = useRouter();
   const reduce = useReducedMotion();
   const pathname = usePathname();
@@ -143,7 +144,6 @@ export function AppShell({
 
   useEffect(() => {
     setMobileOpen(false);
-    setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -238,7 +238,7 @@ export function AppShell({
               <LocaleSwitcher locale={locale} compact className="hidden sm:block" />
               <NotificationsPanel initialNotifications={notifications} initialUnread={unread} />
 
-              <div className="relative">
+              <div ref={menuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((value) => !value)}

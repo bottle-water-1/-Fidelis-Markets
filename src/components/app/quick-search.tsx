@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { APP_NAV } from "@/lib/brand";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
 const ITEMS = APP_NAV.flatMap((group) =>
   group.items.map((item) => ({ ...item, group: group.label })),
@@ -11,7 +12,7 @@ const ITEMS = APP_NAV.flatMap((group) =>
 
 export function QuickSearch() {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, menuRef } = useDismissableMenu("app-search");
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ITEMS.slice(0, 6);
@@ -24,7 +25,7 @@ export function QuickSearch() {
   }, [query]);
 
   return (
-    <div className="relative hidden sm:block">
+    <div ref={menuRef} className="relative hidden sm:block">
       <label htmlFor="app-search" className="sr-only">
         Search account sections
       </label>

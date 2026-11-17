@@ -77,6 +77,12 @@ body {
   color: #fff;
 }
 
+/* Native option popups are OS-rendered; force the dark palette so labels stay readable. */
+.fm-select option {
+  background-color: var(--color-panel);
+  color: #eaf0fa;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

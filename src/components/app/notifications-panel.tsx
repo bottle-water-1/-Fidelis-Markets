@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { timeAgo } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
 type Notification = {
   id: string;
@@ -52,7 +53,7 @@ export function NotificationsPanel({
   initialUnread: number;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, menuRef } = useDismissableMenu("notifications");
   const [items, setItems] = useState(initialNotifications);
   const [unread, setUnread] = useState(initialUnread);
   const [loading, setLoading] = useState(false);
@@ -95,7 +96,7 @@ export function NotificationsPanel({
   }
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <button
         type="button"
         onClick={() => void toggle()}

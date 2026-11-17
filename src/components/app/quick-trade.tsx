@@ -7,11 +7,12 @@ import { Field, Select } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
 export function QuickTrade({ symbols }: { symbols: string[] }) {
   const router = useRouter();
   const toast = useToast();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, menuRef } = useDismissableMenu("quick-trade");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -48,7 +49,7 @@ export function QuickTrade({ symbols }: { symbols: string[] }) {
   }
 
   return (
-    <div className="relative hidden md:block">
+    <div ref={menuRef} className="relative hidden md:block">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

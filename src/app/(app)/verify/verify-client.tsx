@@ -263,7 +263,9 @@ export function VerifyClient({
               <div className="space-y-4">
                 <Select
                   label="Document type"
+                  name="documentType"
                   value={form.documentType}
+                  hint="Passport needs one image. National ID and driver’s licence need front and back."
                   onChange={(e) => setForm({ ...form, documentType: e.target.value as typeof form.documentType })}
                 >
                   {DOC_TYPES.map((t) => (
