@@ -344,7 +344,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         type: "deposit",
         amount: 200_000,
         counterAccount: clearing,
-        memo: "Bank transfer deposit settled (demo)",
+        memo: "Crypto deposit settled (demo)",
         at: new Date(base.getTime() + 2 * 86_400_000),
         suffix: "deposit",
       });
@@ -586,9 +586,9 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
 
     // Deposits: pending (Ada), approved+credited (Sofia), rejected (Noah), cancelled (Kenji)
     const depSeeds = [
-      { id: "33333333-3333-4333-8333-333333333301", userId: ada.id, ref: "DEP-SEED-PENDING", method: "bank_transfer", amount: 150_000, status: "pending", note: "Bank wire sent, awaiting review.", proof: "deposits/seed/ada-proof.jpg", days: 1, reason: null, ledger: false },
+      { id: "33333333-3333-4333-8333-333333333301", userId: ada.id, ref: "DEP-SEED-PENDING", method: "usdt_trc20", amount: 150_000, status: "pending", note: "USDT TRC20 transfer sent, awaiting review.", proof: "deposits/seed/ada-proof.jpg", days: 1, reason: null, ledger: false },
       { id: "33333333-3333-4333-8333-333333333302", userId: sofia.id, ref: "DEP-SEED-APPROVED", method: "usdt_trc20", amount: 500_000, status: "approved", note: "USDT transfer completed.", proof: "deposits/seed/sofia-proof.jpg", days: 6, reason: "Funds confirmed on-chain.", ledger: true },
-      { id: "33333333-3333-4333-8333-333333333303", userId: noah.id, ref: "DEP-SEED-REJECTED", method: "bank_transfer", amount: 80_000, status: "rejected", note: null, proof: "deposits/seed/noah-proof.jpg", days: 4, reason: "Proof of payment does not match the stated amount.", ledger: false },
+      { id: "33333333-3333-4333-8333-333333333303", userId: noah.id, ref: "DEP-SEED-REJECTED", method: "bitcoin", amount: 80_000, status: "rejected", note: null, proof: "deposits/seed/noah-proof.jpg", days: 4, reason: "Proof of payment does not match the stated amount.", ledger: false },
       { id: "33333333-3333-4333-8333-333333333304", userId: kenji.id, ref: "DEP-SEED-CANCELLED", method: "bitcoin", amount: 200_000, status: "cancelled", note: "Changed my mind.", proof: null, days: 3, reason: null, ledger: false },
     ];
 
@@ -638,9 +638,9 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
 
     // Withdrawals: awaiting_code (Ada), pending/verified (Liam), approved+settled (Sofia), rejected+refunded (Noah)
     const wdrSeeds = [
-      { id: "44444444-4444-4444-8444-444444444401", userId: ada.id, ref: "WDR-SEED-AWAIT", amount: 75_000, status: "awaiting_code", dest: "Bank **** 4821", days: 1, reason: null, settle: false, refund: false, verified: false },
+      { id: "44444444-4444-4444-8444-444444444401", userId: ada.id, ref: "WDR-SEED-AWAIT", amount: 75_000, status: "awaiting_code", dest: "USDT TRC20 TSeed...Await", days: 1, reason: null, settle: false, refund: false, verified: false },
       { id: "44444444-4444-4444-8444-444444444402", userId: liam.id, ref: "WDR-SEED-PENDING", amount: 120_000, status: "pending", dest: "USDT TRC20 TSeed...Pending", days: 3, reason: null, settle: false, refund: false, verified: true },
-      { id: "44444444-4444-4444-8444-444444444403", userId: sofia.id, ref: "WDR-SEED-APPROVED", amount: 90_000, status: "approved", dest: "Bank **** 1188", days: 7, reason: "Payout processed.", settle: true, refund: false, verified: true },
+      { id: "44444444-4444-4444-8444-444444444403", userId: sofia.id, ref: "WDR-SEED-APPROVED", amount: 90_000, status: "approved", dest: "USDT ERC20 0xSeedApproved", days: 7, reason: "Payout processed.", settle: true, refund: false, verified: true },
       { id: "44444444-4444-4444-8444-444444444404", userId: noah.id, ref: "WDR-SEED-REJECTED", amount: 60_000, status: "rejected", dest: "Crypto 0xSeedRejected", days: 5, reason: "Destination could not be verified.", settle: false, refund: true, verified: true },
     ];
 
@@ -701,7 +701,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         id: w.id,
         userId: w.userId,
         reference: w.ref,
-        method: w.dest.startsWith("USDT") || w.dest.startsWith("Crypto") ? "crypto" : "bank_transfer",
+        method: "crypto",
         amountCents: w.amount,
         feeCents: 0,
         netCents: w.amount,

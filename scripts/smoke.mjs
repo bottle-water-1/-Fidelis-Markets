@@ -308,7 +308,7 @@ async function main() {
   const depCreate = await request("/api/deposits", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ method: "bank_transfer", amount: 25, note: "smoke" }),
+    body: JSON.stringify({ method: "usdt_trc20", amount: 25, note: "smoke" }),
     jar: userJar,
   });
   const depBody = await depCreate.json().catch(() => ({}));

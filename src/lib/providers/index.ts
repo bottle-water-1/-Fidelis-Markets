@@ -68,12 +68,11 @@ const DEMO_ADDRESSES: Record<string, { address: string; network: string }> = {
   usdt_erc20: { address: "0xF1DE1i5DemoERC20WalletAddress00000000000000000000", network: "ERC20" },
   bitcoin: { address: "bc1qfidelisdemo0bitcoinaddress00000000000000", network: "BTC" },
   ethereum: { address: "0xF1DE1i5DemoETHWalletAddress000000000000000000000", network: "ERC20" },
-  bank_transfer: { address: "FIDELIS DEMO BANK — ACCOUNT 0000 0000 0000", network: "ACH/WIRE" },
 };
 
 export const mockPaymentsProvider: PaymentsProvider = {
   async createDepositIntent({ method, amountCents, reference }) {
-    const config = DEMO_ADDRESSES[method] ?? DEMO_ADDRESSES.bank_transfer;
+    const config = DEMO_ADDRESSES[method] ?? DEMO_ADDRESSES.usdt_trc20;
     return {
       id: `pi_demo_${crypto.randomUUID().slice(0, 12)}`,
       method,

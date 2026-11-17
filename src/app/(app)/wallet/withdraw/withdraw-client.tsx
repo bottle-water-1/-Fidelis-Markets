@@ -10,10 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { formatDateTime, formatMoney } from "@/lib/utils";
 import type { WithdrawalRecord } from "@/lib/withdrawals";
 
-const METHODS = [
-  { value: "bank_transfer", label: "Bank transfer" },
-  { value: "crypto", label: "Crypto wallet" },
-] as const;
+const METHODS = [{ value: "crypto", label: "Crypto wallet" }] as const;
 
 export function WithdrawClient({
   initialWithdrawals,
@@ -27,7 +24,7 @@ export function WithdrawClient({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [form, setForm] = useState({ method: "bank_transfer", amount: "100", destination: "" });
+  const [form, setForm] = useState({ method: "crypto", amount: "100", destination: "" });
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [demoCode, setDemoCode] = useState<string | null>(null);
 

@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     q: "How do deposits and withdrawals work?",
-    a: "In the live product, funding supports bank transfer and major crypto rails with KYC-gated withdrawals and two-person review on sensitive movements. In the demo, all funding flows are simulated end-to-end.",
+    a: "Funding supports major crypto rails with KYC-gated withdrawals and two-person review on sensitive movements. In the demo, all funding flows are simulated end-to-end.",
   },
 ];
 

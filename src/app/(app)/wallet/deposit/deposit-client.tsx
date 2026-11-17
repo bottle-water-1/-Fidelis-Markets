@@ -11,7 +11,6 @@ import { formatDateTime, formatMoney } from "@/lib/utils";
 import type { DepositRecord } from "@/lib/deposits";
 
 const METHODS = [
-  { value: "bank_transfer", label: "Bank transfer" },
   { value: "usdt_trc20", label: "USDT (TRC20)" },
   { value: "usdt_erc20", label: "USDT (ERC20)" },
   { value: "bitcoin", label: "Bitcoin (BTC)" },
@@ -23,7 +22,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
   const [deposits, setDeposits] = useState(initialDeposits);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({ method: "bank_transfer", amount: "500", note: "" });
+  const [form, setForm] = useState({ method: "usdt_trc20", amount: "500", note: "" });
   const [uploading, setUploading] = useState<string | null>(null);
 
   const pendingCount = deposits.filter((d) => d.status === "pending").length;

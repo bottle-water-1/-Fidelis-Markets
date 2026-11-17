@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adminLoginSchema, loginSchema, registerSchema, totpEnableSchema } from "@/lib/validation";
+import {
+  adminLoginSchema,
+  depositRequestSchema,
+  loginSchema,
+  registerSchema,
+  totpEnableSchema,
+  withdrawalRequestSchema,
+} from "@/lib/validation";
 
 test("normalises emails and accepts a valid registration", () => {
   const result = registerSchema.safeParse({
@@ -52,4 +59,21 @@ test("requires exactly six digits for TOTP codes", () => {
   assert.equal(totpEnableSchema.safeParse({ code: "123456" }).success, true);
   assert.equal(totpEnableSchema.safeParse({ code: "12345" }).success, false);
   assert.equal(totpEnableSchema.safeParse({ code: "abcdef" }).success, false);
+});
+
+test("deposits and withdrawals no longer accept bank transfer", () => {
+  assert.equal(
+    depositRequestSchema.safeParse({ method: "bank_transfer", amount: 100 }).success,
+    false,
+  );
+  assert.equal(depositRequestSchema.safeParse({ method: "usdt_trc20", amount: 100 }).success, true);
+
+  assert.equal(
+    withdrawalRequestSchema.safeParse({ method: "bank_transfer", amount: 100, destination: "Bank acct 1234" }).success,
+    false,
+  );
+  assert.equal(
+    withdrawalRequestSchema.safeParse({ method: "crypto", amount: 100, destination: "USDT TRC20 TTestWallet" }).success,
+    true,
+  );
 });

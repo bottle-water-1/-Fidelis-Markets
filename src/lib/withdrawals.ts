@@ -16,7 +16,8 @@ import {
   userCashBalanceCents,
 } from "@/lib/ledger";
 
-export const WITHDRAWAL_METHODS = ["bank_transfer", "crypto"] as const;
+/** Selectable payout rails. Legacy DB values are kept only for old records. */
+export const WITHDRAWAL_METHODS = ["crypto"] as const;
 export type WithdrawalMethod = (typeof WITHDRAWAL_METHODS)[number];
 
 export const WITHDRAWAL_STATUSES = [
@@ -29,7 +30,6 @@ export const WITHDRAWAL_STATUSES = [
 export type WithdrawalStatus = (typeof WITHDRAWAL_STATUSES)[number];
 
 export const WITHDRAWAL_METHOD_LABELS: Record<WithdrawalMethod, string> = {
-  bank_transfer: "Bank transfer",
   crypto: "Crypto wallet",
 };
 

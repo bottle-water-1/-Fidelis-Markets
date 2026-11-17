@@ -197,7 +197,7 @@ test("Deposit: credits only on approval and cannot be double-reviewed", async ()
   const db = await fresh();
   const user = await seedClient(db, "dep1@example.com");
   const reviewer = await seedStaffReviewer(db, "fin1@example.com", "finance");
-  const req = await createDepositRequest(db, { userId: user.id, method: "bank_transfer", amountCents: 50_000 });
+  const req = await createDepositRequest(db, { userId: user.id, method: "usdt_trc20", amountCents: 50_000 });
   assert.equal(await userCashBalanceCents(db, user.id), 0);
 
   const approved = await reviewDepositRequest(db, { requestId: req.id, reviewerId: reviewer.id, decision: "approved" });
@@ -233,9 +233,9 @@ test("Withdrawal: hold, verify, approve settles payout", async () => {
   const reviewer = await seedStaffReviewer(db, "finw1@example.com", "finance");
   const { request, verificationCode } = await createWithdrawalRequest(db, {
     userId: user.id,
-    method: "bank_transfer",
+    method: "crypto",
     amountCents: 40_000,
-    destination: "Bank acct 123456",
+    destination: "USDT TRC20 TTestWithdraw111111",
   });
   assert.equal(request.status, "awaiting_code");
   assert.equal(await userCashBalanceCents(db, user.id), 60_000); // held
@@ -274,9 +274,9 @@ test("Withdrawal: client cancel while awaiting code refunds hold", async () => {
   const user = await seedClient(db, "w3@example.com", 70_000);
   const { request } = await createWithdrawalRequest(db, {
     userId: user.id,
-    method: "bank_transfer",
+    method: "crypto",
     amountCents: 20_000,
-    destination: "Bank acct 999999",
+    destination: "USDT TRC20 TTestCancel222222",
   });
   assert.equal(await userCashBalanceCents(db, user.id), 50_000);
   const cancelled = await cancelWithdrawalRequest(db, request.id, user.id);
@@ -288,7 +288,7 @@ test("Withdrawal: insufficient funds is rejected", async () => {
   const db = await fresh();
   const user = await seedClient(db, "w4@example.com", 10_000);
   await assert.rejects(
-    createWithdrawalRequest(db, { userId: user.id, method: "bank_transfer", amountCents: 50_000, destination: "Bank acct 111111" }),
+    createWithdrawalRequest(db, { userId: user.id, method: "crypto", amountCents: 50_000, destination: "USDT TRC20 TTestInsufficient" }),
     WithdrawalError,
   );
 });

@@ -13,8 +13,8 @@ import {
   postTransaction,
 } from "@/lib/ledger";
 
+/** Selectable deposit rails. Legacy DB values are kept only for old records. */
 export const DEPOSIT_METHODS = [
-  "bank_transfer",
   "usdt_trc20",
   "usdt_erc20",
   "bitcoin",
@@ -27,7 +27,6 @@ export const DEPOSIT_STATUSES = ["pending", "approved", "rejected", "cancelled"]
 export type DepositStatus = (typeof DEPOSIT_STATUSES)[number];
 
 export const DEPOSIT_METHOD_LABELS: Record<DepositMethod, string> = {
-  bank_transfer: "Bank transfer",
   usdt_trc20: "USDT (TRC20)",
   usdt_erc20: "USDT (ERC20)",
   bitcoin: "Bitcoin",

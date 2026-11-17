@@ -85,7 +85,7 @@ export const kycApplicationSchema = z.object({
 });
 
 export const depositRequestSchema = z.object({
-  method: z.enum(["bank_transfer", "usdt_trc20", "usdt_erc20", "bitcoin", "ethereum"]),
+  method: z.enum(["usdt_trc20", "usdt_erc20", "bitcoin", "ethereum"]),
   amount: z.coerce
     .number()
     .finite()
@@ -95,7 +95,7 @@ export const depositRequestSchema = z.object({
 });
 
 export const withdrawalRequestSchema = z.object({
-  method: z.enum(["bank_transfer", "crypto"]),
+  method: z.enum(["crypto"]),
   amount: z.coerce
     .number()
     .finite()
