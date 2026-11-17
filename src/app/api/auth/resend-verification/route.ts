@@ -31,6 +31,9 @@ export async function POST(request: Request) {
 
   const db = await getDb();
   const user = await findUserByEmail(db, email);
+  // In demo mode no email is sent, so the freshly issued token is returned to
+  // the verification screen. Production deployments must not expose it.
+  let issuedToken: string | undefined;
 
   if (user && user.status === "pending_verification") {
     // Supersede any still-live verification links before issuing a replacement.
@@ -47,6 +50,7 @@ export async function POST(request: Request) {
 
     const token = await createAuthToken(db, user.id, "email_verification");
     const demo = await isDemoMode(db);
+    if (demo) issuedToken = token;
     await notify(db, {
       userId: user.id,
       type: "verification",
@@ -69,6 +73,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // Deliberately identical response whether or not the account exists.
-  return NextResponse.json({ ok: true });
+  // Deliberately identical status whether or not the account exists; the demo
+  // token is only present when this is a pending demo account.
+  return NextResponse.json({ ok: true, verificationToken: issuedToken });
 }

@@ -51,8 +51,14 @@ export function RegisterForm() {
         setLoading(false);
         return;
       }
-      router.push("/dashboard");
-      router.refresh();
+      // Keep the one-time demo token out of the URL/history, but hand it to the
+      // verification screen so the user can actually activate the account.
+      // No session is started until verification succeeds.
+      sessionStorage.setItem(
+        "fm_pending_verification",
+        JSON.stringify({ email: form.email.trim(), token: data.verificationToken ?? "" }),
+      );
+      router.push("/verify-email");
     } catch {
       setError("Network error — please try again");
       setLoading(false);

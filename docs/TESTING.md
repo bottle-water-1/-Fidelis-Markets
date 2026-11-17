@@ -51,8 +51,11 @@ Override the target with `SMOKE_BASE_URL=http://localhost:3001 npm run smoke`.
 
 ## Acceptance journeys to verify manually
 
-1. Register → verify email using the demo token → complete KYC → deposit → approve
-   deposit → transfer → request withdrawal → issue/verify code → approve withdrawal.
+1. Register → the app opens `/verify-email` with the one-time demo token already filled in
+   (no email is sent) → verify → complete KYC → deposit → approve deposit → transfer →
+   request withdrawal → issue/verify code → approve withdrawal. If you lost the token,
+   enter the email on `/verify-email` and choose "New token"; the demo token is shown
+   on screen again.
 2. Place a demo trade → wait for expiry → confirm P&L and balance update.
 3. Buy a plan with verified KYC → process payout at maturity → confirm principal release.
 4. Apply for a loan → approve → disburse → pay a repayment.
