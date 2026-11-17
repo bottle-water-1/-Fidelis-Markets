@@ -1,7 +1,8 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { authTokens } from "@/db/schema";
-import { getDb, isDemoMode } from "@/lib/db";
+import { getDb } from "@/lib/db";
+import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { createAuthToken } from "@/lib/auth-tokens";
 import { findUserByEmail } from "@/lib/users";
 import { notify } from "@/lib/notifications";
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
       );
 
     const token = await createAuthToken(db, user.id, "email_verification");
-    const demo = await isDemoMode(db);
+    const demo = await canExposeDemoSecrets(db);
     if (demo) issuedToken = token;
     await notify(db, {
       userId: user.id,
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
       title: "Verify your email",
       body: demo
         ? `Use this one-time token to verify your email address: ${token}\nThis is a demo token — no email was sent.`
-        : "A new verification link is ready for your account.",
+        : "If that account is pending verification, a new email has been sent.",
     });
     if (demo) {
       logger.info("auth.resend_verification.dev_sink", { userId: user.id });
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // Deliberately identical status whether or not the account exists; the demo
-  // token is only present when this is a pending demo account.
-  return NextResponse.json({ ok: true, verificationToken: issuedToken });
+  // Deliberately identical status whether or not the account exists; the token
+  // is only present for a pending account in the explicit demo sink.
+  return NextResponse.json({ ok: true, ...(issuedToken ? { verificationToken: issuedToken } : {}) });
 }

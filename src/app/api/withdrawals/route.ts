@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
+import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
@@ -68,14 +69,15 @@ export async function POST(request: Request) {
       body: `Your withdrawal of $${(result.request.amountCents / 100).toFixed(2)} has been submitted and awaits code verification.`,
     });
 
-    // The verification code stays hashed in the database. Support supplies it
-    // through the verified demo support channel; it is never returned here.
+    // The verification code stays hashed in the database. A hint is only
+    // included in the explicit demo sink; live mode never returns code data.
+    const demoHint = (await canExposeDemoSecrets(db)) ? DEMO_CODE_HINT : undefined;
     return NextResponse.json(
       {
         ok: true,
         request: result.request,
         withdrawal: result.request,
-        demoCodeHint: DEMO_CODE_HINT,
+        ...(demoHint ? { demoCodeHint: demoHint } : {}),
       },
       { status: 201 },
     );

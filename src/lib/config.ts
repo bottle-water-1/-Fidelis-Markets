@@ -1,0 +1,70 @@
+import { z } from "zod";
+
+/**
+ * Validated runtime configuration. This module is intentionally free of
+ * side effects beyond parsing so tests can exercise `parseConfig` directly.
+ *
+ * The default keeps the existing demo usable: mock providers + demo mode.
+ * `PROVIDER_MODE=live` is fail-closed until real adapters are installed behind
+ * `src/lib/providers/index.ts`.
+ */
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DEMO_MODE: z.string().trim().optional(),
+  PROVIDER_MODE: z.enum(["mock", "live"]).default("mock"),
+  DATABASE_URL: z.string().trim().min(1).optional(),
+  APP_NAME: z.string().trim().min(1).default("Fidelis Markets"),
+});
+
+export type AppConfig = {
+  nodeEnv: "development" | "test" | "production";
+  demoMode: boolean;
+  providerMode: "mock" | "live";
+  liveMode: boolean;
+  /** True only when mock providers are deliberately exposing demo tokens/codes. */
+  demoSinkEnabled: boolean;
+  databaseUrl?: string;
+  appName: string;
+};
+
+function parseBoolean(name: string, value: string | undefined, fallback: boolean): boolean {
+  if (value === undefined || value === "") return fallback;
+  const normalized = value.toLowerCase();
+  if (["true", "1", "yes"].includes(normalized)) return true;
+  if (["false", "0", "no"].includes(normalized)) return false;
+  throw new Error(`${name} must be true or false, received "${value}"`);
+}
+
+export function parseConfig(env: Record<string, string | undefined> = process.env): AppConfig {
+  const parsed = envSchema.safeParse(env);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new Error(`Invalid application configuration: ${issue?.message ?? "unknown error"}`);
+  }
+
+  const raw = parsed.data;
+  const demoMode = parseBoolean("DEMO_MODE", raw.DEMO_MODE, true);
+  const liveMode = raw.PROVIDER_MODE === "live";
+
+  if (liveMode && demoMode) {
+    throw new Error("DEMO_MODE must be false when PROVIDER_MODE=live");
+  }
+  if (!liveMode && !demoMode) {
+    throw new Error("PROVIDER_MODE=mock requires DEMO_MODE=true");
+  }
+  if (liveMode && !raw.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required when PROVIDER_MODE=live");
+  }
+
+  return {
+    nodeEnv: raw.NODE_ENV,
+    demoMode,
+    providerMode: raw.PROVIDER_MODE,
+    liveMode,
+    demoSinkEnabled: !liveMode && demoMode,
+    databaseUrl: raw.DATABASE_URL,
+    appName: raw.APP_NAME,
+  };
+}
+
+export const config = parseConfig();

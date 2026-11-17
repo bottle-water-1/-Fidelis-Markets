@@ -5,11 +5,12 @@ import { notify, type NotificationType } from "@/lib/notifications";
 import type { Executor } from "@/db/client";
 import { storageHealth } from "@/lib/storage";
 import { logger } from "@/lib/logger";
+import { config } from "@/lib/config";
 
 /**
  * Adapter contracts. Each interface has a mock implementation today; a real
  * vendor can be dropped in behind the same surface without touching callers.
- * Selection is via environment variables (PROVIDER_*), defaulting to mock.
+ * `PROVIDER_MODE` selects the implementation and defaults to mock.
  */
 
 export type PaymentIntent = {
@@ -188,8 +189,16 @@ export type Providers = {
   storage: StorageProvider;
 };
 
-/** Single access point for provider selection. All values default to mocks. */
+/**
+ * Single access point for provider selection. Mock mode keeps the demo working;
+ * live mode fails closed until real adapters are installed behind this factory.
+ */
 export function providers(): Providers {
+  if (config.liveMode) {
+    throw new Error(
+      "PROVIDER_MODE=live is not configured. Install real payments, KYC, market data, execution, wallet and notification adapters before enabling live mode.",
+    );
+  }
   return {
     payments: mockPaymentsProvider,
     kyc: mockKycProvider,

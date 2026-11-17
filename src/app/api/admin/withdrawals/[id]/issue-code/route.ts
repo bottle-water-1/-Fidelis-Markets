@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { can } from "@/lib/rbac";
 import { recordAudit } from "@/lib/audit";
+import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { rateLimit } from "@/lib/rate-limit";
 import { WithdrawalError, issueWithdrawalCode } from "@/lib/withdrawals";
 
@@ -17,6 +18,13 @@ export async function POST(
   // Support and finance can assist with withdrawal verification codes.
   if (!can(staff.role, "withdrawals.review") && !can(staff.role, "tickets.manage")) {
     return NextResponse.json({ error: "You do not have permission to issue codes." }, { status: 403 });
+  }
+
+  if (!(await canExposeDemoSecrets(db))) {
+    return NextResponse.json(
+      { error: "Verification codes are delivered to the customer through the configured channel." },
+      { status: 403 },
+    );
   }
 
   const { id } = await context.params;
@@ -45,7 +53,7 @@ export async function POST(
       ip,
     });
 
-    // Demo-only: returned so staff can relay it through the simulated support flow.
+    // Only reachable in the explicit demo sink; live mode is blocked above.
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     if (error instanceof WithdrawalError) {

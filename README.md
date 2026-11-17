@@ -43,16 +43,27 @@ postings, plans, bots, signals, instruments, tickets and audit events.
 Copy `.env.example` to `.env` and adjust. The only required switch for a hosted database
 is `DATABASE_URL`.
 
+### Runtime modes
+
+| Mode | Settings | Behaviour |
+| --- | --- | --- |
+| Demo (default) | `PROVIDER_MODE=mock`, `DEMO_MODE=true` | All providers are simulated. The local demo works with PGlite and may show demo verification tokens/codes through the explicit demo sink. |
+| Live (fail-closed) | `PROVIDER_MODE=live`, `DEMO_MODE=false`, real `DATABASE_URL` | Demo token/code responses are suppressed. `providers()` throws until real payment, KYC, market data, execution, wallet and notification adapters are installed. |
+
+Live mode is a technical gate, not a real-money launch. Licensing, KYC/AML, custody,
+legal review, disclosures and audits are still required; see `SITE_SPECIFICATION.md` §13.2.
+
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string. Omit to use local PGlite. |
+| `PROVIDER_MODE` | `mock` (default) or `live`. Live fails closed until real adapters exist. |
+| `DATABASE_URL` | PostgreSQL connection string. Omit to use local PGlite; required in live mode. |
 | `PGSSL` | `true` / `false`. Defaults to on for non-localhost hosts. |
 | `PG_POOL_MAX` | Connection pool size (default `5`). |
 | `AUTO_MIGRATE` | Run migrations on connect (default `false`; prefer `npm run db:migrate` on deploy). |
 | `PGLITE_DIR` | Local PGlite data directory (default `data/pglite`). |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase Storage credentials. |
 | `SUPABASE_STORAGE_BUCKET` | Private bucket name (default `fidelis-documents`). |
-| `DEMO_MODE` | Keeps money simulated. The safe default is demo. |
+| `DEMO_MODE` | Must be `true` with `PROVIDER_MODE=mock` and `false` in live mode. Safe default is demo. |
 | `PORT` | Production server port (default `3000`). |
 
 The app is host-agnostic: standard `next build` / `next start`, no vendor SDKs beyond

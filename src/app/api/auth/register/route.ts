@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getDb, isDemoMode } from "@/lib/db";
+import { getDb } from "@/lib/db";
+import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { parseJson, registerSchema } from "@/lib/validation";
 import { hashPassword } from "@/lib/auth/password";
 import { createAuthToken } from "@/lib/auth-tokens";
@@ -83,14 +84,14 @@ export async function POST(request: Request) {
       }
 
       const verificationToken = await createAuthToken(db, user.id, "email_verification");
-      const demo = await isDemoMode(db);
+      const demo = await canExposeDemoSecrets(db);
       await notify(db, {
         userId: user.id,
         type: "verification",
         title: "Verify your email",
         body: demo
           ? `Use this one-time token to verify your email address: ${verificationToken}\nThis is a demo token — no email was sent.`
-          : "Use the verification token shown on screen to activate your account.",
+          : "Check your email for a verification link to activate your account.",
       });
       if (demo) {
         logger.info("auth.register.email_verification.dev_sink", { userId: user.id });
@@ -107,7 +108,7 @@ export async function POST(request: Request) {
         after: { email: user.email, status: user.status },
       });
 
-      return { user, verificationToken };
+      return { user, verificationToken, demo };
     });
 
     // No session is started: the account is only activated after email verification.
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
           displayName: result.user.displayName,
           status: result.user.status,
         },
-        verificationToken: result.verificationToken,
+        ...(result.demo ? { verificationToken: result.verificationToken } : {}),
       },
       { status: 201 },
     );

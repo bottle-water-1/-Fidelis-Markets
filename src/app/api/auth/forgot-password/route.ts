@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getDb, isDemoMode } from "@/lib/db";
+import { getDb } from "@/lib/db";
+import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { createAuthToken } from "@/lib/auth-tokens";
 import { findUserByEmail } from "@/lib/users";
 import { notify } from "@/lib/notifications";
@@ -32,14 +33,14 @@ export async function POST(request: Request) {
 
   if (user) {
     const token = await createAuthToken(db, user.id, "password_reset");
-    const demo = await isDemoMode(db);
+    const demo = await canExposeDemoSecrets(db);
     await notify(db, {
       userId: user.id,
       type: "security",
       title: "Reset your password",
       body: demo
         ? `Use this one-time token to reset your password: ${token}\nThis is a demo token — no email was sent.`
-        : "A password reset link is ready for your account.",
+        : "If that account exists, a password reset link has been sent.",
     });
     if (demo) {
       logger.info("auth.forgot_password.dev_sink", { userId: user.id });
