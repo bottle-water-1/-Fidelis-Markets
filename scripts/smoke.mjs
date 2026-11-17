@@ -1,0 +1,445 @@
+#!/usr/bin/env node
+/**
+ * Full HTTP smoke test for the client portal and staff back office.
+ * Requires a running server (npm run dev / npm start) and a seeded database.
+ *
+ *   node scripts/smoke.mjs
+ *   SMOKE_BASE_URL=http://localhost:3001 node scripts/smoke.mjs
+ */
+
+import path from "node:path";
+
+try {
+  process.loadEnvFile(path.join(process.cwd(), ".env"));
+} catch {
+  /* optional */
+}
+
+const BASE = (process.env.SMOKE_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const USER_EMAIL = process.env.SEED_USER_EMAIL ?? "godswill@fidelismarkets.demo";
+const USER_PASSWORD = process.env.SEED_USER_PASSWORD ?? "Password123!";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@fidelismarkets.demo";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "Admin123!Demo";
+
+const results = [];
+let cookieJar = {};
+
+function jarFrom(response) {
+  const raw =
+    typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie()
+      : [response.headers.get("set-cookie")].filter(Boolean);
+  const jar = {};
+  for (const line of raw) {
+    const [pair] = line.split(";");
+    const idx = pair.indexOf("=");
+    if (idx > 0) jar[pair.slice(0, idx).trim()] = pair.slice(idx + 1).trim();
+  }
+  return jar;
+}
+
+function cookieHeader(jar = cookieJar) {
+  return Object.entries(jar)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`)
+    .join("; ");
+}
+
+async function request(pathname, options = {}) {
+  const headers = { ...(options.headers ?? {}) };
+  const jar = options.jar ?? cookieJar;
+  const cookies = cookieHeader(jar);
+  if (cookies && !headers.Cookie) headers.Cookie = cookies;
+  const response = await fetch(`${BASE}${pathname}`, {
+    redirect: "manual",
+    ...options,
+    headers,
+  });
+  return response;
+}
+
+function check(name, condition, detail = "") {
+  results.push({ name, ok: Boolean(condition), detail });
+  const icon = condition ? "PASS" : "FAIL";
+  console.log(`  [${icon}] ${name}${detail && !condition ? ` — ${detail}` : ""}`);
+}
+
+async function main() {
+  console.log("");
+  console.log(`  Fidelis Markets smoke test → ${BASE}`);
+  console.log("  ------------------------------------------------------------");
+
+  // Health & marketing
+  const health = await request("/api/health");
+  const healthBody = await health.json().catch(() => ({}));
+  check("GET /api/health returns ok", health.status === 200 && healthBody.ok === true, `status ${health.status}`);
+
+  const ready = await request("/api/health?probe=ready");
+  const readyBody = await ready.json().catch(() => ({}));
+  check(
+    "GET /api/health?probe=ready checks dependencies",
+    ready.status === 200 &&
+      Array.isArray(readyBody.checks) &&
+      ["database", "ledger", "migrations"].every((name) => readyBody.checks.some((c) => c.name === name)),
+    `status ${ready.status} ${JSON.stringify(readyBody.checks ?? []).slice(0, 140)}`,
+  );
+
+  const home = await request("/");
+  const homeHtml = await home.text();
+  check(
+    "GET / renders marketing site",
+    home.status === 200 && homeHtml.includes("Fidelis Markets"),
+    `status ${home.status}`,
+  );
+
+  const legal = await request("/legal/terms");
+  const legalHtml = await legal.text();
+  check(
+    "GET /legal/terms is public",
+    legal.status === 200 && legalHtml.includes("Terms of Service"),
+    `status ${legal.status}`,
+  );
+
+  for (const path of ["/about", "/products", "/plans", "/faq", "/contact"]) {
+    const res = await request(path);
+    check(`GET ${path} is public`, res.status === 200, `status ${res.status}`);
+  }
+
+  // Guards
+  const guardedDash = await request("/dashboard");
+  check(
+    "GET /dashboard redirects anonymous visitors to /login",
+    [307, 308, 302, 303].includes(guardedDash.status) &&
+      (guardedDash.headers.get("location") ?? "").includes("/login"),
+    `status ${guardedDash.status} location ${guardedDash.headers.get("location")}`,
+  );
+
+  const guardedAdmin = await request("/admin");
+  check(
+    "GET /admin redirects anonymous visitors to /admin/login",
+    [307, 308, 302, 303].includes(guardedAdmin.status) &&
+      (guardedAdmin.headers.get("location") ?? "").includes("/admin/login"),
+    `status ${guardedAdmin.status} location ${guardedAdmin.headers.get("location")}`,
+  );
+
+  const adminLoginPage = await request("/admin/login");
+  const adminLoginHtml = await adminLoginPage.text();
+  check(
+    "GET /admin/login renders staff sign-in",
+    adminLoginPage.status === 200 && adminLoginHtml.includes("Back office sign in"),
+    `status ${adminLoginPage.status}`,
+  );
+
+  const staleAdmin = await request("/admin/login", { jar: { fm_admin: "stale-token" } });
+  check(
+    "Stale staff cookie does not loop on /admin/login",
+    staleAdmin.status === 200,
+    `status ${staleAdmin.status}`,
+  );
+
+  const staleUser = await request("/login", { jar: { fm_user: "stale-token" } });
+  check(
+    "Stale client cookie does not loop on /login",
+    staleUser.status === 200,
+    `status ${staleUser.status}`,
+  );
+
+  // Client auth
+  const login = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: USER_EMAIL, password: USER_PASSWORD }),
+    jar: {},
+  });
+  const loginBody = await login.json().catch(() => ({}));
+  const userJar = jarFrom(login);
+  check(
+    "POST /api/auth/login accepts seeded client",
+    login.status === 200 && loginBody.ok === true && Boolean(userJar.fm_user),
+    `status ${login.status} ${JSON.stringify(loginBody).slice(0, 120)}`,
+  );
+
+  const me = await request("/api/auth/me", { jar: userJar });
+  const meBody = await me.json().catch(() => ({}));
+  check(
+    "GET /api/auth/me returns the client session",
+    me.status === 200 && meBody.ok === true && meBody.user?.email === USER_EMAIL,
+    `status ${me.status}`,
+  );
+
+  const dashboard = await request("/dashboard", { jar: userJar });
+  const dashboardHtml = await dashboard.text();
+  check(
+    "GET /dashboard renders the client shell",
+    dashboard.status === 200 && /Welcome back/i.test(dashboardHtml),
+    `status ${dashboard.status}`,
+  );
+
+  // Client read APIs used by the polished UI.
+  for (const path of [
+    "/api/me",
+    "/api/dashboard/summary",
+    "/api/transactions",
+    "/api/notifications",
+    "/api/kyc/status",
+    "/api/subscriptions",
+    "/api/orders",
+    "/api/trades",
+    "/api/credit/applications",
+    "/api/markets/BTC%2FUSD",
+    "/api/wallet/supported",
+  ]) {
+    const res = await request(path, { jar: userJar });
+    const body = await res.json().catch(() => ({}));
+    check(`GET ${path} returns ok`, res.status === 200 && body.ok === true, `status ${res.status}`);
+  }
+
+  const walletSeedRejected = await request("/api/wallet/connect", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ walletId: "metamask", seed: "never accept this" }),
+    jar: userJar,
+  });
+  check("Wallet connect rejects seed phrases", walletSeedRejected.status === 400, `status ${walletSeedRejected.status}`);
+
+  const walletConnect = await request("/api/wallet/connect", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ walletId: "metamask" }),
+    jar: userJar,
+  });
+  const walletBody = await walletConnect.json().catch(() => ({}));
+  check(
+    "Wallet connect simulates a supported provider",
+    walletConnect.status === 200 && walletBody.ok === true && Boolean(walletBody.address),
+    `status ${walletConnect.status}`,
+  );
+
+  // Phase 1 client pages
+  for (const [path, marker] of [
+    ["/verify", "Identity verification"],
+    ["/wallet/deposit", "Deposit funds"],
+    ["/wallet/withdraw", "Withdraw funds"],
+    ["/wallet/transfer", "Internal transfer"],
+    ["/transactions", "Transaction history"],
+    ["/account/statement", "Account statement"],
+    ["/profile", "Profile settings"],
+  ]) {
+    const res = await request(path, { jar: userJar });
+    const html = await res.text();
+    check(`GET ${path} renders (Phase 1)`, res.status === 200 && html.includes(marker), `status ${res.status}`);
+  }
+
+  for (const path of [
+    "/investments",
+    "/investments/portfolio",
+    "/investments/performance",
+    "/trade/markets",
+    "/trade/demo",
+    "/trade/demo/dashboard",
+    "/trade/history",
+    "/trade/signals",
+    "/trade/bots",
+    "/trade/copy",
+    "/wallet/connect",
+    "/credit/apply",
+    "/credit/history",
+    "/referrals",
+    "/support",
+    "/notifications",
+  ]) {
+    const res = await request(path, { jar: userJar });
+    check(`GET ${path} renders`, res.status === 200, `status ${res.status}`);
+  }
+
+  // Phase 1 basic API flow: create deposit request
+  const depCreate = await request("/api/deposits", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ method: "bank_transfer", amount: 25, note: "smoke" }),
+    jar: userJar,
+  });
+  const depBody = await depCreate.json().catch(() => ({}));
+  check(
+    "POST /api/deposits creates a request",
+    depCreate.status === 201 && depBody.ok === true && depBody.deposit?.status === "pending",
+    `status ${depCreate.status}`,
+  );
+
+  const depList = await request("/api/deposits", { jar: userJar });
+  const depListBody = await depList.json().catch(() => ({}));
+  check(
+    "GET /api/deposits lists client deposits",
+    depList.status === 200 && depListBody.ok === true && Array.isArray(depListBody.deposits),
+    `status ${depList.status}`,
+  );
+
+  // Guard: client cannot review deposits
+  const noReview = await request(`/api/admin/deposits/${depBody.deposit?.id ?? "00000000-0000-0000-0000-000000000000"}/decision`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" }),
+    jar: userJar,
+  });
+  check("Client cannot call admin deposit review", [401, 403].includes(noReview.status), `status ${noReview.status}`);
+
+  // Staff auth
+  const adminLogin = await request("/api/admin/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
+    jar: {},
+  });
+  const adminBody = await adminLogin.json().catch(() => ({}));
+  const adminJar = jarFrom(adminLogin);
+  check(
+    "POST /api/admin/auth/login accepts seeded staff",
+    adminLogin.status === 200 && adminBody.ok === true && Boolean(adminJar.fm_admin),
+    `status ${adminLogin.status} ${JSON.stringify(adminBody).slice(0, 120)}`,
+  );
+
+  const adminHome = await request("/admin", { jar: adminJar });
+  const adminHomeHtml = await adminHome.text();
+  check(
+    "GET /admin renders the back office",
+    adminHome.status === 200 && adminHomeHtml.includes("Operations overview"),
+    `status ${adminHome.status}`,
+  );
+
+  for (const path of [
+    "/api/admin/dashboard",
+    "/api/admin/users",
+    "/api/admin/kyc",
+    "/api/admin/deposits",
+    "/api/admin/withdrawals",
+    "/api/admin/ledger",
+    "/api/admin/plans",
+    "/api/admin/trading/instruments",
+    "/api/admin/trading/overview",
+    "/api/admin/loans",
+    "/api/admin/referrals/config",
+    "/api/admin/tickets",
+    "/api/admin/cms/sections",
+    "/api/admin/settings",
+    "/api/admin/settings/flags",
+    "/api/admin/reports/overview",
+    "/api/admin/audit",
+    "/api/admin/approvals",
+    "/api/admin/sessions",
+  ]) {
+    const res = await request(path, { jar: adminJar });
+    const body = await res.json().catch(() => ({}));
+    check(`GET ${path} returns ok`, res.status === 200 && body.ok === true, `status ${res.status}`);
+  }
+
+  const exported = await request("/api/admin/ledger/export", { jar: adminJar });
+  const csv = await exported.text();
+  check(
+    "GET /api/admin/ledger/export returns CSV",
+    exported.status === 200 &&
+      (exported.headers.get("content-type") ?? "").includes("text/csv") &&
+      csv.includes("amount_cents") &&
+      csv.includes("direction"),
+    `status ${exported.status} content-type ${exported.headers.get("content-type")}`,
+  );
+
+  const clientLedger = await request("/api/admin/ledger", { jar: userJar });
+  check("Client session cannot read the admin ledger", [401, 403].includes(clientLedger.status), `status ${clientLedger.status}`);
+
+  const adminUsers = await request("/admin/users", { jar: adminJar });
+  const adminUsersHtml = await adminUsers.text();
+  check(
+    "GET /admin/users renders user management",
+    adminUsers.status === 200 && adminUsersHtml.includes("User management"),
+    `status ${adminUsers.status}`,
+  );
+
+  const firstUserId = adminUsersHtml.match(/\/admin\/users\/([0-9a-f-]{36})/)?.[1];
+  const adminUserDetail = firstUserId
+    ? await request(`/admin/users/${firstUserId}`, { jar: adminJar })
+    : null;
+  check(
+    "GET /admin/users/[id] renders a client record",
+    adminUserDetail?.status === 200,
+    `status ${adminUserDetail?.status ?? "no user link"}`,
+  );
+
+  const adminAudit = await request("/admin/audit", { jar: adminJar });
+  check("GET /admin/audit renders audit log", adminAudit.status === 200, `status ${adminAudit.status}`);
+
+  const adminSecurity = await request("/admin/security", { jar: adminJar });
+  check("GET /admin/security renders security page", adminSecurity.status === 200, `status ${adminSecurity.status}`);
+
+  const adminSettings = await request("/admin/settings", { jar: adminJar });
+  check("GET /admin/settings renders settings", adminSettings.status === 200, `status ${adminSettings.status}`);
+
+  for (const [path, marker] of [
+    ["/admin/kyc", "KYC review queue"],
+    ["/admin/deposits", "Deposit requests"],
+    ["/admin/withdrawals", "Withdrawal requests"],
+  ]) {
+    const res = await request(path, { jar: adminJar });
+    const html = await res.text();
+    check(`GET ${path} renders (Phase 1)`, res.status === 200 && html.includes(marker), `status ${res.status}`);
+  }
+
+  for (const path of [
+    "/admin/ledger",
+    "/admin/plans",
+    "/admin/trades",
+    "/admin/instruments",
+    "/admin/loans",
+    "/admin/referrals",
+    "/admin/support",
+    "/admin/cms",
+    "/admin/reports",
+    "/admin/approvals",
+    "/admin/staff",
+  ]) {
+    const res = await request(path, { jar: adminJar });
+    check(`GET ${path} renders`, res.status === 200, `status ${res.status}`);
+  }
+
+  // 2FA setup returns a QR code (does not enable it)
+  const setup = await request("/api/admin/auth/2fa/setup", { jar: adminJar });
+  const setupBody = await setup.json().catch(() => ({}));
+  check(
+    "GET /api/admin/auth/2fa/setup returns a QR code",
+    setup.status === 200 && typeof setupBody.qrDataUrl === "string" && setupBody.qrDataUrl.startsWith("data:image"),
+    `status ${setup.status}`,
+  );
+
+  const unauthSetup = await request("/api/admin/auth/2fa/setup", { jar: {} });
+  check("2FA setup rejects unauthenticated calls", unauthSetup.status === 401, `status ${unauthSetup.status}`);
+
+  // Client cannot reach staff-only APIs
+  const wrongAudience = await request("/api/admin/auth/2fa/setup", { jar: userJar });
+  check(
+    "Client session cannot use staff 2FA endpoints",
+    wrongAudience.status === 401,
+    `status ${wrongAudience.status}`,
+  );
+
+  // Logout
+  const userLogout = await request("/api/auth/logout", { method: "POST", jar: userJar });
+  check("POST /api/auth/logout succeeds", userLogout.status === 200, `status ${userLogout.status}`);
+
+  const adminLogout = await request("/api/admin/auth/logout", { method: "POST", jar: adminJar });
+  check("POST /api/admin/auth/logout succeeds", adminLogout.status === 200, `status ${adminLogout.status}`);
+
+  const passed = results.filter((r) => r.ok).length;
+  const failed = results.length - passed;
+  console.log("  ------------------------------------------------------------");
+  console.log(`  ${passed}/${results.length} checks passed${failed ? ` — ${failed} failed` : ""}`);
+  console.log("");
+
+  if (failed > 0) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  console.error("");
+  console.error("  Smoke test crashed:", error);
+  console.error(`  Is the server running at ${BASE}?`);
+  console.error("");
+  process.exitCode = 1;
+});

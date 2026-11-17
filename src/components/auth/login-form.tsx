@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/input";
+import { Icon } from "@/components/ui/icon";
+
+export function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = params.get("next") || "/dashboard";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Unable to sign in");
+        setLoading(false);
+        return;
+      }
+      router.push(next);
+      router.refresh();
+    } catch {
+      setError("Network error — please try again");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      {error && (
+        <div className="flex items-start gap-2 rounded-xl border border-rose/30 bg-rose/10 px-3.5 py-3 text-[0.8rem] text-rose">
+          <Icon name="AlertCircle" size={16} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <Field
+        label="Email address"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="you@example.com"
+        icon={<Icon name="Mail" size={16} />}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+
+      <Field
+        label="Password"
+        name="password"
+        type={show ? "text" : "password"}
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        icon={<Icon name="Lock" size={16} />}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+        trailing={
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            className="text-muted transition-colors hover:text-white"
+            aria-label={show ? "Hide password" : "Show password"}
+          >
+            <Icon name={show ? "EyeOff" : "Eye"} size={16} />
+          </button>
+        }
+      />
+
+      <div className="flex items-center justify-between text-[0.78rem]">
+        <label className="flex items-center gap-2 text-muted">
+          <input type="checkbox" className="h-3.5 w-3.5 rounded border-line-2 bg-ink-2 accent-[#4f8cff]" />
+          Remember me
+        </label>
+        <span className="cursor-not-allowed text-brand-soft/60" title="Password reset ships in Phase 1">
+          Forgot password?
+        </span>
+      </div>
+
+      <Button type="submit" size="lg" className="w-full" loading={loading}>
+        Sign in
+        {!loading && <Icon name="ArrowRight" size={17} />}
+      </Button>
+
+      <div className="rounded-xl border border-line bg-ink-2/60 px-3.5 py-3 text-[0.72rem] leading-relaxed text-muted">
+        <span className="font-semibold text-soft">Demo credentials</span>
+        <br />
+        godswill@fidelismarkets.demo · Password123!
+      </div>
+    </form>
+  );
+}

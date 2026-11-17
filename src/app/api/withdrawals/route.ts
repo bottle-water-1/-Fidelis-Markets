@@ -1,0 +1,93 @@
+import { NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth/session";
+import { recordAudit } from "@/lib/audit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { KycGateError, requireKycFor } from "@/lib/kyc";
+import { notify } from "@/lib/notifications";
+import { moneyToCents, parseJson, withdrawalRequestSchema } from "@/lib/validation";
+import { WithdrawalError, createWithdrawalRequest, listUserWithdrawals } from "@/lib/withdrawals";
+
+export const runtime = "nodejs";
+
+const DEMO_CODE_HINT = "Contact support to obtain your demo verification code";
+
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+  const db = await getDb();
+  const withdrawals = await listUserWithdrawals(db, user.id, 50);
+  return NextResponse.json({ ok: true, withdrawals });
+}
+
+export async function POST(request: Request) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+  const ip = clientIp(request);
+  const limit = await rateLimit(`withdrawal:create:${user.id}`, 8, 10 * 60 * 1000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: "Too many requests. Please wait a moment." }, { status: 429 });
+  }
+
+  const parsed = await parseJson(request, withdrawalRequestSchema);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+
+  try {
+    const db = await getDb();
+    await requireKycFor(db, user.id, "withdrawals");
+
+    const result = await createWithdrawalRequest(db, {
+      userId: user.id,
+      method: parsed.data.method,
+      amountCents: moneyToCents(parsed.data.amount),
+      destination: parsed.data.destination,
+    });
+
+    await recordAudit(db, {
+      actorType: "user",
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "withdrawal.requested",
+      targetType: "withdrawal_request",
+      targetId: result.request.id,
+      ip,
+      after: {
+        reference: result.request.reference,
+        amountCents: result.request.amountCents,
+        method: result.request.method,
+        status: result.request.status,
+      },
+    });
+
+    await notify(db, {
+      userId: user.id,
+      type: "withdrawal",
+      title: "Withdrawal requested",
+      body: `Your withdrawal of $${(result.request.amountCents / 100).toFixed(2)} has been submitted and awaits code verification.`,
+    });
+
+    // The verification code stays hashed in the database. Support supplies it
+    // through the verified demo support channel; it is never returned here.
+    return NextResponse.json(
+      {
+        ok: true,
+        request: result.request,
+        withdrawal: result.request,
+        demoCodeHint: DEMO_CODE_HINT,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (error instanceof KycGateError) {
+      return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
+    }
+    if (error instanceof WithdrawalError) {
+      const status = error.code === "insufficient_funds" ? 409 : 400;
+      return NextResponse.json({ error: error.message, code: error.code }, { status });
+    }
+    console.error("withdrawal create failed", error);
+    return NextResponse.json({ error: "Could not create withdrawal request." }, { status: 500 });
+  }
+}

@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardBody, CardHeader, Stat } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
+import { requireUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
+import { listCopyLeaders, listUserCopySubscriptions } from "@/lib/copy-trading";
+import { formatMoney } from "@/lib/utils";
+import { CopySubscribeForm } from "@/components/app/copy-subscribe-form";
+
+export const metadata: Metadata = { title: "Copy Trading" };
+
+export default async function CopyTradingPage() {
+  const user = await requireUser("/trade/copy");
+  const db = await getDb();
+  const leaders = await listCopyLeaders(db, "approved");
+  const subs = await listUserCopySubscriptions(db, user.id);
+  const invested = subs.filter(s=>s.status==='active').reduce((a,s)=>a+Number(s.allocationCents),0);
+  return (
+    <div className="space-y-5">
+      <div><Badge tone="brand">Copy trading</Badge><h1 className="mt-3 font-display text-[1.75rem] font-extrabold text-white">Copy trading</h1><p className="mt-1 text-[0.85rem] text-muted">Follow expert leaders with simulated allocations. Demo mirroring and P&L are illustrative.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Stat label="Active copies" value={String(subs.filter(s=>s.status==='active').length)} icon={<Icon name="Copy" size={17}/>} /><Stat label="Total allocated" value={formatMoney(invested)} icon={<Icon name="Wallet" size={17}/>} /><Stat label="Leaders" value={String(leaders.length)} icon={<Icon name="Users" size={17}/>} /><Stat label="Mode" value="Demo" tone="gold" icon={<Icon name="FlaskConical" size={17}/>} /></div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card><CardHeader title="Expert leaders" subtitle="Approved leaders available to copy" /><CardBody className="space-y-3">{leaders.length===0?<p className="text-[0.82rem] text-muted">No leaders available yet.</p>:leaders.map((l)=>(<div key={l.id} className="rounded-xl border border-line bg-ink-2/40 p-4"><div className="flex items-start justify-between gap-2"><div><p className="text-[0.88rem] font-bold text-white">{l.name}</p><p className="text-[0.7rem] text-muted">{l.strategy || "Strategy"} · Risk {l.riskLevel} · Win rate {l.winRatePct}%</p></div><Badge tone="teal">{l.performancePct}%</Badge></div>{l.bio && <p className="mt-2 text-[0.74rem] text-muted">{l.bio}</p>}<p className="mt-2 text-[0.7rem] text-muted">Min allocation {formatMoney(Number(l.minAllocationCents))} · {l.followers} followers</p><div className="mt-3"><CopySubscribeForm leaderId={l.id} min={Number(l.minAllocationCents)/100} /></div></div>))}</CardBody></Card>
+        <Card><CardHeader title="My copy subscriptions" /><CardBody className="px-0 pb-0">{subs.length===0?<p className="px-5 pb-6 text-[0.82rem] text-muted">You are not copying any leaders yet.</p>:<div className="divide-y divide-line/60">{subs.map((s)=>(<div key={s.id} className="px-5 py-3 flex items-center justify-between gap-3"><div><p className="text-[0.8rem] font-semibold text-white">{s.leaderName||"Leader"}</p><p className="text-[0.68rem] text-muted">Allocated {formatMoney(Number(s.allocationCents))} · {s.status}</p></div><Badge tone={s.status==='active'?'teal':'neutral'}>{s.status}</Badge></div>))}</div>}</CardBody></Card>
+      </div>
+    </div>
+  );
+}
