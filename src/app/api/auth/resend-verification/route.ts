@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       type: "verification",
       title: "Verify your email",
       body: demo
-        ? `Use this one-time token to verify your email address: ${token}\nThis is a demo token — no email was sent.`
+        ? `Use this one-time token to verify your email address: ${token}`
         : "If that account is pending verification, a new email has been sent.",
     });
     if (demo) {

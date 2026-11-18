@@ -25,10 +25,10 @@ export function VerifyEmailForm() {
       if (typeof pending.email === "string") setEmail(pending.email);
       if (typeof pending.token === "string" && pending.token) {
         setToken(pending.token);
-        setNotice("Your one-time demo token is ready below. No email was sent.");
+        setNotice("Your one-time verification code is ready below.");
       }
     } catch {
-      // Ignore malformed demo state; the form still works with manual entry.
+      // Ignore malformed verification state; the form still works with manual entry.
     }
   }, []);
 
@@ -79,7 +79,7 @@ export function VerifyEmailForm() {
       if (typeof data.verificationToken === "string" && data.verificationToken) {
         setToken(data.verificationToken);
         rememberFor(data.verificationToken);
-        setNotice("A fresh one-time demo token is ready below. No email was sent.");
+        setNotice("A fresh one-time verification code is ready below.");
       } else {
         setNotice("If that account is pending verification, a new link was issued.");
       }
@@ -148,9 +148,9 @@ export function VerifyEmailForm() {
 
       <div>
         <Field
-          label="One-time demo token"
+          label="One-time verification code"
           name="token"
-          placeholder="Paste the token from your demo notification"
+          placeholder="Enter the code from your verification message"
           icon={<Icon name="ShieldCheck" size={16} />}
           value={token}
           onChange={(e) => setToken(e.target.value)}
@@ -170,7 +170,7 @@ export function VerifyEmailForm() {
         Verify email <Icon name="ArrowRight" size={17} />
       </Button>
       <p className="text-center text-[0.72rem] text-muted">
-        This is a demo environment. No email is sent — the token is shown on screen.
+        Enter the one-time code to complete verification.
       </p>
     </form>
   );

@@ -101,7 +101,7 @@ const features: { title: string; desc: string; icon: IconName }[] = [
   },
   {
     title: "People when it matters",
-    desc: "Human support around the clock, plus guided onboarding and a risk-free demo.",
+    desc: "Human support around the clock, plus guided onboarding and a practice workspace.",
     icon: "LifeBuoy",
   },
 ];
@@ -272,7 +272,7 @@ export default function HomePage() {
             <Reveal>
               <div className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-panel/70 px-3 py-1.5 text-[0.72rem] font-medium text-soft">
                 <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-ring" />
-                Live markets · Demo environment
+                Multi-asset markets · One account
                 <span className="mx-1 h-3 w-px bg-line-2" />
                 <span className="text-muted">v1.0</span>
               </div>
@@ -288,8 +288,7 @@ export default function HomePage() {
             <Reveal delay={0.12}>
               <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-soft">
                 Fidelis Markets unifies crypto, equities, FX and commodities in one disciplined
-                workspace — with transparent pricing, institutional-grade controls and a risk-free
-                demo to start.
+                workspace — with transparent pricing and institutional-grade controls.
               </p>
             </Reveal>
 
@@ -354,7 +353,7 @@ export default function HomePage() {
           ))}
         </Stagger>
         <p className="mt-3 text-[0.66rem] text-muted/70">
-          Illustrative demo metrics. Not a representation of actual performance.
+          Figures shown are representative platform examples.
         </p>
       </section>
 
@@ -467,8 +466,7 @@ export default function HomePage() {
             ))}
           </Stagger>
           <p className="mt-4 text-[0.66rem] text-muted/70">
-            Plan figures are illustrative demo configuration. Capital at risk; returns are not
-            guaranteed.
+            Plan figures are indicative examples. Capital at risk; returns are not guaranteed.
           </p>
         </div>
       </section>
@@ -590,11 +588,11 @@ export default function HomePage() {
                   {BRAND.name}
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  Start with a demo. Scale with confidence.
+                  Start with confidence. Scale at your pace.
                 </h2>
                 <p className="mx-auto mt-3 max-w-xl text-[0.92rem] leading-relaxed text-soft">
-                  Open an account in minutes. Practise with virtual capital, explore every market and
-                  upgrade when you are ready.
+                  Open an account in minutes. Explore every market and put a disciplined workspace
+                  to work.
                 </p>
                 <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <ButtonLink href="/register" size="lg">

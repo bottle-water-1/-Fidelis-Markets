@@ -90,7 +90,7 @@ export async function POST(request: Request) {
         type: "verification",
         title: "Verify your email",
         body: demo
-          ? `Use this one-time token to verify your email address: ${verificationToken}\nThis is a demo token — no email was sent.`
+          ? `Use this one-time token to verify your email address: ${verificationToken}`
           : "Check your email for a verification link to activate your account.",
       });
       if (demo) {

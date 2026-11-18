@@ -99,7 +99,7 @@ export function SiteFooter() {
           </p>
           <p className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-ring" />
-            All systems operational · Demo environment
+            All systems operational
           </p>
         </div>
       </div>

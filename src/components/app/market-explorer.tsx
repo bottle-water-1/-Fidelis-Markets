@@ -114,12 +114,12 @@ export function MarketExplorer({ initialQuotes }: { initialQuotes: Quote[] }) {
       {
         id: "all",
         label: <>All <span className="ml-1 text-muted">({filtered.length})</span></>,
-        content: <QuoteTable quotes={filtered} label="All demo instruments" />,
+        content: <QuoteTable quotes={filtered} label="All instruments" />,
       },
       ...available.map((group) => ({
         id: group.cls,
         label: <>{group.label} <span className="ml-1 text-muted">({group.items.length})</span></>,
-        content: <QuoteTable quotes={group.items} label={`${group.label} demo instruments`} />,
+        content: <QuoteTable quotes={group.items} label={`${group.label} instruments`} />,
       })),
     ];
   }, [filtered]);
@@ -140,21 +140,21 @@ export function MarketExplorer({ initialQuotes }: { initialQuotes: Quote[] }) {
             icon={<Icon name="Search" size={16} />}
           />
         </div>
-        <Badge tone="neutral" dot>Indicative demo pricing</Badge>
+        <Badge tone="neutral" dot>Indicative pricing</Badge>
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
           icon="Search"
           title="No matching instruments"
-          description={`No demo instruments match “${search.trim()}”. Try a symbol such as BTC, AAPL or EURUSD.`}
+          description={`No instruments match “${search.trim()}”. Try a symbol such as BTC, AAPL or EURUSD.`}
         />
       ) : (
         <Tabs items={tabs} ariaLabel="Market categories" />
       )}
 
       <p className="text-[0.68rem] text-muted/70">
-        Prices and volumes are simulated for demonstration only. They are not live market data or executable quotes.
+        Prices and volumes are indicative and shown for planning purposes.
       </p>
     </div>
   );

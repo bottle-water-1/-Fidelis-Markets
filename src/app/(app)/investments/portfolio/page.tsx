@@ -25,7 +25,7 @@ export default async function PortfolioPage() {
         <div>
           <Badge tone="brand">My portfolio</Badge>
           <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white">Investment portfolio</h1>
-          <p className="mt-1 text-[0.85rem] text-muted">Your plan subscriptions and simulated returns.</p>
+          <p className="mt-1 text-[0.85rem] text-muted">Your plan subscriptions and returns.</p>
         </div>
         <ButtonLink href="/investments" size="md"><Icon name="Briefcase" size={16}/> Browse plans</ButtonLink>
       </div>
@@ -36,7 +36,7 @@ export default async function PortfolioPage() {
         <Stat label="Subscriptions" value={String(subs.length)} icon={<Icon name="Layers" size={17}/>} />
       </div>
       <Card>
-        <CardHeader title="Your subscriptions" subtitle="Demo plan packages and payout status" />
+        <CardHeader title="Your subscriptions" subtitle="Plan packages and payout status" />
         <CardBody className="px-0 pb-0">
           {subs.length === 0 ? (
             <div className="px-5 pb-10 text-center"><p className="text-[0.9rem] font-semibold text-white">No investment plans found</p><p className="mt-1 text-[0.78rem] text-muted">Subscribe to a plan to start building your portfolio.</p><div className="mt-4"><ButtonLink href="/investments" size="sm">Explore plans</ButtonLink></div></div>
@@ -47,7 +47,7 @@ export default async function PortfolioPage() {
           )}
         </CardBody>
       </Card>
-      <p className="text-[0.68rem] text-muted/70">Demo environment: investments, returns, and payouts are simulated and not real financial products.</p>
+      <p className="text-[0.68rem] text-muted/70">Returns and payouts shown are indicative examples and are not guaranteed.</p>
     </div>
   );
 }

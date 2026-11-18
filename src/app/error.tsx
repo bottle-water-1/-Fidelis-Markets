@@ -26,7 +26,7 @@ export default function GlobalError({
             We couldn’t load this page
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Something went wrong while preparing your view. Your demo account and balances are
+            Something went wrong while preparing your view. Your account and balances are
             unaffected.
           </p>
           <div className="mt-5">

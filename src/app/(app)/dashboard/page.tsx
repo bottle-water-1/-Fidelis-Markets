@@ -8,7 +8,6 @@ import { AreaChart } from "@/components/ui/chart";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Td, Th, Table, TableScroll } from "@/components/ui/table";
-import { DemoTradePanel } from "@/components/app/demo-trade-panel";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { accountBalanceCents, ensureUserAccount, userCashBalanceCents } from "@/lib/ledger";
@@ -89,14 +88,14 @@ export default async function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand" dot>Demo account</Badge>
+            <Badge tone="brand" dot>Account overview</Badge>
             <StatusBadge status={user.status} />
           </div>
           <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.1rem]">
             Welcome back, {firstName}.
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
-            {dateLabel} · Here is how your demo account is doing today.
+            {dateLabel} · Here is how your account is doing today.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -121,7 +120,7 @@ export default async function DashboardPage() {
             <div>
               <p className="text-[0.86rem] font-semibold text-white">Complete verification to access all features</p>
               <p className="mt-0.5 text-[0.76rem] text-gold/80">
-                Identity status: {kycStatus.replace(/_/g, " ")}. Demo trading and funding need an approved profile.
+                Identity status: {kycStatus.replace(/_/g, " ")}. Trading and funding need an approved profile.
               </p>
             </div>
           </div>
@@ -132,12 +131,12 @@ export default async function DashboardPage() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat label="Account balance" value={formatMoney(balanceCents)} sub="Available in demo cash ledger" icon={<Icon name="Wallet" size={17} />} />
+        <Stat label="Account balance" value={formatMoney(balanceCents)} sub="Available cash ledger" icon={<Icon name="Wallet" size={17} />} />
         <Stat label="Total profit" value={formatMoney(stats.pnlCents)} sub={`${stats.wins} wins · ${stats.losses} losses`} icon={<Icon name="TrendingUp" size={17} />} tone={stats.pnlCents >= 0 ? "up" : "down"} />
-        <Stat label="Total deposit" value={formatMoney(depositCents)} sub="Approved demo funding" icon={<Icon name="ArrowDownToLine" size={17} />} />
+        <Stat label="Total deposit" value={formatMoney(depositCents)} sub="Approved funding" icon={<Icon name="ArrowDownToLine" size={17} />} />
         <Stat label="Available for withdrawal" value={formatMoney(kycApproved ? balanceCents : 0)} sub={kycApproved ? "Subject to staff review" : "Available after verification"} icon={<Icon name="Banknote" size={17} />} tone="gold" />
-        <Stat label="Total withdrawal" value={formatMoney(withdrawalCents)} sub="Approved demo payouts" icon={<Icon name="ArrowUpFromLine" size={17} />} />
-        <Stat label="Bonus" value={formatMoney(bonusCents)} sub="Promotional demo balance" icon={<Icon name="Gift" size={17} />} />
+        <Stat label="Total withdrawal" value={formatMoney(withdrawalCents)} sub="Approved payouts" icon={<Icon name="ArrowUpFromLine" size={17} />} />
+        <Stat label="Bonus" value={formatMoney(bonusCents)} sub="Promotional balance" icon={<Icon name="Gift" size={17} />} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
@@ -145,7 +144,7 @@ export default async function DashboardPage() {
           <Card>
             <CardHeader
               title="Portfolio performance"
-              subtitle="Cumulative realised P&L from closed demo trades"
+              subtitle="Cumulative realised P&L from closed trades"
               action={<Badge tone={stats.pnlCents >= 0 ? "teal" : "rose"} dot>{stats.winRate}% win rate</Badge>}
             />
             <CardBody className="pb-4">
@@ -159,32 +158,32 @@ export default async function DashboardPage() {
               </div>
               <AreaChart
                 values={chartValues}
-                label="Cumulative realised profit and loss from closed demo trades"
+                label="Cumulative realised profit and loss from closed trades"
                 tone={stats.pnlCents >= 0 ? "teal" : "rose"}
                 height={210}
               />
               <p className="mt-2 text-[0.66rem] text-muted/70">
-                Illustrative demo results. Past performance is not a reliable indicator of future results.
+                Past performance is not a reliable indicator of future results.
               </p>
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader
-              title="Latest demo trades"
-              subtitle="Most recent simulated positions"
+              title="Latest trades"
+              subtitle="Most recent positions"
               action={<Link href="/trade/history" className="inline-flex items-center gap-1 text-[0.76rem] font-semibold text-brand-soft hover:underline">View all <Icon name="ArrowRight" size={13} /></Link>}
             />
             <CardBody className="px-0 pb-0">
               {trades.length === 0 ? (
                 <EmptyState
                   icon="CandlestickChart"
-                  title="No demo trades yet"
-                  description="Open a practice trade with virtual funds to see your positions here."
+                  title="No trades yet"
+                  description="Open a trade to see your positions here."
                   action={{ label: "Open demo trade", href: "/trade/demo" }}
                 />
               ) : (
-                <TableScroll label="Latest demo trades" className="rounded-none border-0">
+                <TableScroll label="Latest trades" className="rounded-none border-0">
                   <Table>
                     <thead>
                       <tr>
@@ -223,16 +222,9 @@ export default async function DashboardPage() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Place a trade" subtitle="Fast demo order ticket" icon={<Icon name="CandlestickChart" size={16} />} />
-            <CardBody>
-              <DemoTradePanel balanceCents={balanceCents} />
-            </CardBody>
-          </Card>
-
-          <Card>
             <CardHeader
               title="Market watch"
-              subtitle="Indicative demo pricing"
+              subtitle="Indicative pricing"
               action={<Link href="/trade/markets" className="text-[0.72rem] font-semibold text-brand-soft hover:underline">All markets</Link>}
             />
             <CardBody className="space-y-1 px-2">
@@ -271,14 +263,14 @@ export default async function DashboardPage() {
               <Icon name="Wallet" size={14} /> Wallet connection
             </p>
             <p className="mt-2 font-display text-[1.05rem] font-bold text-white">
-              Preview demo wallet linking
+              Preview wallet linking
             </p>
             <p className="mt-1 text-[0.78rem] leading-relaxed text-muted">
               Connect a supported wallet address to explore the linking flow. No assets are moved and no signature is requested.
             </p>
             <div className="mt-3">
               <ButtonLink href="/wallet/connect" size="sm" variant="secondary">
-                Connect demo wallet <Icon name="ArrowRight" size={14} />
+                Connect wallet <Icon name="ArrowRight" size={14} />
               </ButtonLink>
             </div>
           </div>
@@ -295,7 +287,7 @@ export default async function DashboardPage() {
               {referral.totalReferrals} referrals · {referral.tier} tier
             </h3>
             <p className="mt-1 max-w-xl text-[0.8rem] text-muted">
-              Share your demo link. Track referrals and illustrative rewards from your account.
+              Share your link. Track referrals and rewards from your account.
             </p>
           </div>
           <div className="flex items-center gap-2">

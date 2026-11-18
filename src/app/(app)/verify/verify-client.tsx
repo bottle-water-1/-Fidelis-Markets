@@ -138,8 +138,8 @@ export function VerifyClient({
             Identity verification
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
-            Complete a short KYC review to unlock funding and withdrawals. In this demo, documents are
-            stored securely and reviewed by staff from the back office.
+            Complete a short KYC review to unlock funding and withdrawals. Documents are stored
+            privately and reviewed by staff from the back office.
           </p>
         </div>
         {application?.resubmissionCount ? (
@@ -305,7 +305,6 @@ export function VerifyClient({
                     "Upload a clear, uncropped image or PDF (max 25 MB each).",
                     "Details must be readable and match the information entered above.",
                     "Documents are stored in a private bucket and reviewed by compliance staff only.",
-                    "This is a demo verification flow — not legally valid identity screening.",
                   ].map((item) => (
                     <li key={item} className="flex gap-2">
                       <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand/70" />

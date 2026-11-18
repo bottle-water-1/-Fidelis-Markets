@@ -51,7 +51,7 @@ export function RegisterForm() {
         setLoading(false);
         return;
       }
-      // Keep the one-time demo token out of the URL/history, but hand it to the
+      // Keep the one-time verification code out of the URL/history, but hand it to the
       // verification screen so the user can actually activate the account.
       // No session is started until verification succeeds.
       sessionStorage.setItem(
@@ -189,7 +189,7 @@ export function RegisterForm() {
             <Link href="/legal/privacy" className="text-brand-soft hover:underline">
               Privacy Policy
             </Link>
-            , and I understand this is a demo environment.
+            .
           </>
         }
       />

@@ -98,12 +98,6 @@ export function LoginForm() {
         Sign in
         {!loading && <Icon name="ArrowRight" size={17} />}
       </Button>
-
-      <div className="rounded-xl border border-line bg-ink-2/60 px-3.5 py-3 text-[0.72rem] leading-relaxed text-muted">
-        <span className="font-semibold text-soft">Demo credentials</span>
-        <br />
-        godswill@fidelismarkets.demo · Password123!
-      </div>
     </form>
   );
 }

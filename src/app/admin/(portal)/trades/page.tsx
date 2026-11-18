@@ -9,7 +9,7 @@ import { getDb } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { formatDateTime, formatMoney } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Demo Trades" };
+export const metadata: Metadata = { title: "Trade Oversight" };
 
 export default async function AdminTradesPage() {
   const staff = await requireStaff();
@@ -67,31 +67,31 @@ export default async function AdminTradesPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand">Trading oversight</Badge>
-          <Badge tone="neutral">Demo environment</Badge>
+          <Badge tone="neutral">Monitoring</Badge>
           {!canView && <Badge tone="rose">Limited access</Badge>}
         </div>
         <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
-          Demo trades
+          Trade activity
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
-          Monitor simulated demo trading activity, volumes, and outcomes across client accounts.
+          Monitor trading activity, volumes, and outcomes across client accounts.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat label="Demo traders" value={String(stats.demoUsers)} icon={<Icon name="Users" size={17} />} />
+        <Stat label="Active traders" value={String(stats.demoUsers)} icon={<Icon name="Users" size={17} />} />
         <Stat label="Total trades" value={String(stats.totalTrades)} sub={`${stats.openTrades} open / ${stats.closedTrades} closed`} icon={<Icon name="CandlestickChart" size={17} />} />
-        <Stat label="Trade volume" value={formatMoney(stats.volumeCents)} sub="Total simulated stake" icon={<Icon name="BarChart3" size={17} />} />
+        <Stat label="Trade volume" value={formatMoney(stats.volumeCents)} sub="Total staked" icon={<Icon name="BarChart3" size={17} />} />
         <Stat label="Open trades" value={String(stats.openTrades)} tone="gold" icon={<Icon name="Clock" size={17} />} />
         <Stat label="Closed trades" value={String(stats.closedTrades)} tone="up" icon={<Icon name="CheckCircle2" size={17} />} />
         <Stat label="Net P&L (closed)" value={`${stats.pnlCents >= 0 ? "+" : "−"}${formatMoney(Math.abs(stats.pnlCents))}`} tone={stats.pnlCents >= 0 ? "up" : "down"} icon={<Icon name="LineChart" size={17} />} />
       </div>
 
       <Card>
-        <CardHeader title="Recent demo trades" subtitle="Latest 50 trades across all users" />
+        <CardHeader title="Recent trades" subtitle="Latest 50 trades across all users" />
         <CardBody className="px-0 pb-0">
           {recent.length === 0 ? (
-            <div className="px-5 pb-10 text-center text-[0.82rem] text-muted">No demo trades recorded yet.</div>
+            <div className="px-5 pb-10 text-center text-[0.82rem] text-muted">No trades recorded yet.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] text-left">

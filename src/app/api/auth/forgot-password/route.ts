@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       type: "security",
       title: "Reset your password",
       body: demo
-        ? `Use this one-time token to reset your password: ${token}\nThis is a demo token — no email was sent.`
+        ? `Use this one-time token to reset your password: ${token}`
         : "If that account exists, a password reset link has been sent.",
     });
     if (demo) {

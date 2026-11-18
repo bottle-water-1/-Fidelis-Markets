@@ -299,7 +299,7 @@ export function AdminShell({
           </p>
           <p className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-            Demo environment · all data simulated
+            All systems operational
           </p>
         </footer>
       </div>

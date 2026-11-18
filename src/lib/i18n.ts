@@ -106,8 +106,6 @@ const en: Record<string, string> = {
   "common.close": "Close",
   "common.all": "All",
   "common.none": "None",
-  "common.demo": "Demo",
-  "demo.banner": "Demo / Sandbox — no real funds are used",
   "locale.label": "Language",
 };
 
@@ -145,8 +143,6 @@ const et: Record<string, string> = {
   "common.close": "Sulge",
   "common.all": "Kõik",
   "common.none": "Puudub",
-  "common.demo": "Demo",
-  "demo.banner": "Demo / liivakast — päris raha ei kasutata",
   "locale.label": "Keel",
 };
 

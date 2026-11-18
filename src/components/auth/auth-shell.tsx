@@ -33,7 +33,7 @@ export function AuthShell({
 
         <div className="relative max-w-md">
           <Badge tone="brand" dot>
-            {badge ?? "Demo environment"}
+            {badge ?? "Secure client portal"}
           </Badge>
           <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-white">
             Discipline, transparency and{" "}

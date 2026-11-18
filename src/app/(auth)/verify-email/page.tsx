@@ -14,8 +14,8 @@ export default async function VerifyEmailPage() {
   return (
     <AuthShell
       title="Verify your email"
-      subtitle="Activate your demo account with the one-time token."
-      badge="Demo verification"
+      subtitle="Activate your account with the one-time code."
+      badge="Email verification"
       footer={
         <>
           Already verified?{" "}

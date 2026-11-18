@@ -72,14 +72,14 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="brand">Wallet</Badge>
-            <Badge tone="gold" dot>Demo funding</Badge>
+            <Badge tone="gold" dot>Funding</Badge>
           </div>
           <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
             Deposit funds
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
             Create a deposit request and upload proof of payment. Finance reviews and credits your
-            simulated balance once approved. No real funds are collected in this environment.
+            balance once approved.
           </p>
         </div>
       </div>
@@ -139,7 +139,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
               <div className="rounded-xl border border-dashed border-line p-8 text-center">
                 <Icon name="ArrowDownToLine" size={22} className="mx-auto text-muted" />
                 <p className="mt-2 text-[0.84rem] font-semibold text-white">No deposits yet</p>
-                <p className="mt-1 text-[0.74rem] text-muted">Create a request to fund your demo balance.</p>
+                <p className="mt-1 text-[0.74rem] text-muted">Create a request to fund your balance.</p>
               </div>
             ) : (
               deposits.map((d) => (

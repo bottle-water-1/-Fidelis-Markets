@@ -29,7 +29,6 @@ export default async function StatementPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand">Statement</Badge>
-          <Badge tone="gold" dot>Demo</Badge>
         </div>
         <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
           Account statement

@@ -88,13 +88,12 @@ export default async function AdminUserDetailPage({
           <>
             <StatusBadge status={user.status} />
             <Badge tone="neutral">{titleCase(user.role)}</Badge>
-            <Badge tone="gold">Demo</Badge>
           </>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Cash balance" value={formatMoney(balance)} sub="USD · demo ledger" icon={<Icon name="Wallet" size={17} />} />
+        <Stat label="Cash balance" value={formatMoney(balance)} sub="USD · cash ledger" icon={<Icon name="Wallet" size={17} />} />
         <Stat label="Ledger postings" value={String(transactions.length)} sub="Most recent 10" icon={<Icon name="Receipt" size={17} />} />
         <Stat label="Active sessions" value={String(activeSessions)} sub="Client audience" icon={<Icon name="Globe" size={17} />} tone="gold" />
         <Stat label="Member since" value={formatDate(user.createdAt)} sub={user.country || "Country not set"} icon={<Icon name="Clock" size={17} />} />

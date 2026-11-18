@@ -321,7 +321,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       ],
       idempotencyKey: `seed:demo-credit:${userId}`,
       reference: reference("DEMO", userId, "CREDIT"),
-      memo: "Demo funds credited by seed script",
+      memo: "Opening balance credited by seed script",
       createdBy: "system",
       createdAt: at,
     });
@@ -344,7 +344,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         type: "deposit",
         amount: 200_000,
         counterAccount: clearing,
-        memo: "Crypto deposit settled (demo)",
+        memo: "Crypto deposit settled",
         at: new Date(base.getTime() + 2 * 86_400_000),
         suffix: "deposit",
       });
@@ -355,7 +355,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         type: "withdrawal",
         amount: -75_000,
         counterAccount: payouts,
-        memo: "Withdrawal paid out (demo)",
+        memo: "Withdrawal paid out",
         at: new Date(base.getTime() + 4 * 86_400_000),
         suffix: "withdrawal",
       });
@@ -366,7 +366,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         type: "trade_close",
         amount: 34_000,
         counterAccount: clearing,
-        memo: "Closed BTC/USD long — profit (demo)",
+        memo: "Closed BTC/USD long — profit",
         at: new Date(base.getTime() + 6 * 86_400_000),
         suffix: "trade-win",
       });
@@ -377,7 +377,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         type: "trade_close",
         amount: -12_500,
         counterAccount: clearing,
-        memo: "Closed EUR/USD short — loss (demo)",
+        memo: "Closed EUR/USD short — loss",
         at: new Date(base.getTime() + 7 * 86_400_000),
         suffix: "trade-loss",
       });
@@ -395,7 +395,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
           ],
           idempotencyKey: `seed:plan-investment:${userId}`,
           reference: reference("PLAN", userId, "INVEST"),
-          memo: "Allocated to Crypto Growth plan (demo)",
+          memo: "Allocated to Crypto Growth plan",
           createdBy: "system",
           createdAt: new Date(base.getTime() + 9 * 86_400_000),
         });
@@ -411,7 +411,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
           ],
           idempotencyKey: `seed:plan-payout:${userId}`,
           reference: reference("PLAN", userId, "PAYOUT"),
-          memo: "Plan profit payout (demo)",
+          memo: "Plan profit payout",
           createdBy: "system",
           createdAt: new Date(base.getTime() + 12 * 86_400_000),
         });
@@ -430,7 +430,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
         ],
         idempotencyKey: `seed:fee:${userId}`,
         reference: reference("FEE", userId, "WITHDRAWAL"),
-        memo: "Withdrawal processing fee (demo)",
+        memo: "Withdrawal processing fee",
         createdBy: "system",
         createdAt: new Date(base.getTime() + 5 * 86_400_000),
       });
@@ -725,8 +725,8 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
 
     // Transfers: a couple of completed internal transfers
     const trfSeeds = [
-      { id: "55555555-5555-4555-8555-555555555501", from: marcus.id, to: ada.id, ref: "TRF-SEED-001", amount: 50_000, note: "Demo internal transfer", days: 2 },
-      { id: "55555555-5555-4555-8555-555555555502", from: sofia.id, to: liam.id, ref: "TRF-SEED-002", amount: 25_000, note: "Settlement (demo)", days: 4 },
+      { id: "55555555-5555-4555-8555-555555555501", from: marcus.id, to: ada.id, ref: "TRF-SEED-001", amount: 50_000, note: "Internal transfer", days: 2 },
+      { id: "55555555-5555-4555-8555-555555555502", from: sofia.id, to: liam.id, ref: "TRF-SEED-002", amount: 25_000, note: "Settlement", days: 4 },
     ];
     for (const t of trfSeeds) {
       if (await exists("transfers", t.id)) continue;
@@ -764,22 +764,22 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
   async function seedPhase234() {
     // Plans
     const planSeeds = [
-      { id: "p1111111-1111-4111-8111-111111111101", category: "crypto", name: "Crypto Starter", min: 5000, max: 30000, days: 14, roi: "2.0", cadence: "end", desc: "Entry crypto plan (demo)." },
-      { id: "p1111111-1111-4111-8111-111111111102", category: "crypto", name: "Crypto Growth", min: 30000, max: 150000, days: 21, roi: "3.5", cadence: "end", desc: "Growth crypto plan (demo)." },
-      { id: "p1111111-1111-4111-8111-111111111103", category: "crypto", name: "Crypto Premium", min: 150000, max: 750000, days: 30, roi: "5.5", cadence: "end", desc: "Premium crypto plan (demo)." },
-      { id: "p2222222-2222-4222-8222-222222222201", category: "stock", name: "Stock Starter", min: 10000, max: 50000, days: 30, roi: "1.5", cadence: "end", desc: "Starter stock plan (demo)." },
-      { id: "p2222222-2222-4222-8222-222222222202", category: "stock", name: "Stock Growth", min: 50000, max: 200000, days: 45, roi: "2.5", cadence: "end", desc: "Growth stock plan (demo)." },
-      { id: "p2222222-2222-4222-8222-222222222203", category: "stock", name: "Stock Elite", min: 1000000, max: 5000000, days: 90, roi: "6.0", cadence: "end", desc: "Elite stock plan (demo)." },
-      { id: "p3333333-3333-4333-8333-333333333301", category: "real_estate", name: "Real Estate Starter", min: 20000, max: 100000, days: 90, roi: "1.2", cadence: "end", desc: "Starter real estate plan (demo)." },
-      { id: "p3333333-3333-4333-8333-333333333302", category: "real_estate", name: "Real Estate Growth", min: 100000, max: 500000, days: 120, roi: "2.0", cadence: "end", desc: "Growth real estate plan (demo)." },
-      { id: "p3333333-3333-4333-8333-333333333303", category: "real_estate", name: "Real Estate Elite", min: 2500000, max: 10000000, days: 365, roi: "5.0", cadence: "end", desc: "Elite real estate plan (demo)." },
-      { id: "p1111111-1111-4111-8111-111111111104", category: "crypto", name: "Crypto Elite", min: 750000, max: 5000000, days: 45, roi: "7.0", cadence: "weekly", desc: "Elite crypto plan (demo)." },
-      { id: "p2222222-2222-4222-8222-222222222204", category: "stock", name: "Stock Premium", min: 200000, max: 1000000, days: 60, roi: "4.0", cadence: "monthly", desc: "Premium stock plan (demo)." },
-      { id: "p3333333-3333-4333-8333-333333333304", category: "real_estate", name: "Real Estate Premium", min: 500000, max: 2500000, days: 180, roi: "3.5", cadence: "monthly", desc: "Premium real estate plan (demo)." },
-      { id: "p4444444-4444-4444-8444-444444444401", category: "other", name: "Test Beginner", min: 50000, max: 299900, days: 7, roi: "1.0", cadence: "end", desc: "Entry-level test package (demo)." },
-      { id: "p4444444-4444-4444-8444-444444444402", category: "other", name: "Standard", min: 300000, max: 999900, days: 14, roi: "1.8", cadence: "end", desc: "Standard package (demo)." },
-      { id: "p4444444-4444-4444-8444-444444444403", category: "other", name: "Basic", min: 1000000, max: 4999900, days: 30, roi: "2.6", cadence: "monthly", desc: "Basic package (demo)." },
-      { id: "p4444444-4444-4444-8444-444444444404", category: "other", name: "Business", min: 5000000, max: 25000000, days: 60, roi: "4.5", cadence: "monthly", desc: "Business package (demo)." },
+      { id: "p1111111-1111-4111-8111-111111111101", category: "crypto", name: "Crypto Starter", min: 5000, max: 30000, days: 14, roi: "2.0", cadence: "end", desc: "Entry crypto plan." },
+      { id: "p1111111-1111-4111-8111-111111111102", category: "crypto", name: "Crypto Growth", min: 30000, max: 150000, days: 21, roi: "3.5", cadence: "end", desc: "Growth crypto plan." },
+      { id: "p1111111-1111-4111-8111-111111111103", category: "crypto", name: "Crypto Premium", min: 150000, max: 750000, days: 30, roi: "5.5", cadence: "end", desc: "Premium crypto plan." },
+      { id: "p2222222-2222-4222-8222-222222222201", category: "stock", name: "Stock Starter", min: 10000, max: 50000, days: 30, roi: "1.5", cadence: "end", desc: "Starter stock plan." },
+      { id: "p2222222-2222-4222-8222-222222222202", category: "stock", name: "Stock Growth", min: 50000, max: 200000, days: 45, roi: "2.5", cadence: "end", desc: "Growth stock plan." },
+      { id: "p2222222-2222-4222-8222-222222222203", category: "stock", name: "Stock Elite", min: 1000000, max: 5000000, days: 90, roi: "6.0", cadence: "end", desc: "Elite stock plan." },
+      { id: "p3333333-3333-4333-8333-333333333301", category: "real_estate", name: "Real Estate Starter", min: 20000, max: 100000, days: 90, roi: "1.2", cadence: "end", desc: "Starter real estate plan." },
+      { id: "p3333333-3333-4333-8333-333333333302", category: "real_estate", name: "Real Estate Growth", min: 100000, max: 500000, days: 120, roi: "2.0", cadence: "end", desc: "Growth real estate plan." },
+      { id: "p3333333-3333-4333-8333-333333333303", category: "real_estate", name: "Real Estate Elite", min: 2500000, max: 10000000, days: 365, roi: "5.0", cadence: "end", desc: "Elite real estate plan." },
+      { id: "p1111111-1111-4111-8111-111111111104", category: "crypto", name: "Crypto Elite", min: 750000, max: 5000000, days: 45, roi: "7.0", cadence: "weekly", desc: "Elite crypto plan." },
+      { id: "p2222222-2222-4222-8222-222222222204", category: "stock", name: "Stock Premium", min: 200000, max: 1000000, days: 60, roi: "4.0", cadence: "monthly", desc: "Premium stock plan." },
+      { id: "p3333333-3333-4333-8333-333333333304", category: "real_estate", name: "Real Estate Premium", min: 500000, max: 2500000, days: 180, roi: "3.5", cadence: "monthly", desc: "Premium real estate plan." },
+      { id: "p4444444-4444-4444-8444-444444444401", category: "other", name: "Test Beginner", min: 50000, max: 299900, days: 7, roi: "1.0", cadence: "end", desc: "Entry-level test package." },
+      { id: "p4444444-4444-4444-8444-444444444402", category: "other", name: "Standard", min: 300000, max: 999900, days: 14, roi: "1.8", cadence: "end", desc: "Standard package." },
+      { id: "p4444444-4444-4444-8444-444444444403", category: "other", name: "Basic", min: 1000000, max: 4999900, days: 30, roi: "2.6", cadence: "monthly", desc: "Basic package." },
+      { id: "p4444444-4444-4444-8444-444444444404", category: "other", name: "Business", min: 5000000, max: 25000000, days: 60, roi: "4.5", cadence: "monthly", desc: "Business package." },
     ];
     for (const p of planSeeds) {
       const rows = await queryRows<{ id: string }>(db, sql`select id from plans where id = ${p.id} limit 1`);
@@ -789,9 +789,9 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
 
     // Copy leaders
     const leaders = [
-      { id: "l1111111-1111-4111-8111-111111111101", name: "Apex Quant", bio: "Systematic multi-asset strategy (demo).", strategy: "Trend + momentum", risk: "medium", min: 25000, perf: "18.4", win: 62, followers: 128 },
-      { id: "l1111111-1111-4111-8111-111111111102", name: "Crypto Sentinel", bio: "Crypto-focused swing trading (demo).", strategy: "Swing", risk: "high", min: 50000, perf: "24.9", win: 58, followers: 96 },
-      { id: "l1111111-1111-4111-8111-111111111103", name: "Steady Yield", bio: "Lower-volatility diversified approach (demo).", strategy: "Diversified", risk: "low", min: 10000, perf: "9.7", win: 71, followers: 214 },
+      { id: "l1111111-1111-4111-8111-111111111101", name: "Apex Quant", bio: "Systematic multi-asset strategy.", strategy: "Trend + momentum", risk: "medium", min: 25000, perf: "18.4", win: 62, followers: 128 },
+      { id: "l1111111-1111-4111-8111-111111111102", name: "Crypto Sentinel", bio: "Crypto-focused swing trading.", strategy: "Swing", risk: "high", min: 50000, perf: "24.9", win: 58, followers: 96 },
+      { id: "l1111111-1111-4111-8111-111111111103", name: "Steady Yield", bio: "Lower-volatility diversified approach.", strategy: "Diversified", risk: "low", min: 10000, perf: "9.7", win: 71, followers: 214 },
     ];
     for (const l of leaders) {
       const rows = await queryRows<{ id: string }>(db, sql`select id from copy_leaders where id = ${l.id} limit 1`);
@@ -806,25 +806,25 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       tier: string; features: string[];
     };
     const botRaw: Array<Omit<ProductSeed, "id" | "kind" | "tier" | "features"> & { tier?: string }> = [
-      { name: "ForexMaster", cat: "forex", desc: "Automated forex strategy (demo).", sr: 87, daily: "0.8", days: 30, min: 10000, max: 500000, price: 0, pairs: "EURUSD, GBPUSD, USDJPY" },
-      { name: "CryptoGain", cat: "crypto", desc: "Crypto momentum bot (demo).", sr: 82, daily: "1.2", days: 30, min: 10000, max: 1000000, price: 0, pairs: "BTC, ETH, SOL" },
-      { name: "AlgoTrader", cat: "crypto", desc: "Algorithmic trading bot (demo).", sr: 91, daily: "1.0", days: 45, min: 25000, max: 2000000, price: 0, pairs: "BTC, ETH" },
-      { name: "StockTrader", cat: "stocks", desc: "US equities swing strategy (demo).", sr: 79, daily: "0.6", days: 30, min: 20000, max: 800000, price: 0, pairs: "AAPL, MSFT, NVDA" },
-      { name: "GoldRush", cat: "commodities", desc: "Gold and metals momentum bot (demo).", sr: 83, daily: "0.7", days: 30, min: 15000, max: 600000, price: 0, pairs: "XAUUSD, PLATINUM" },
-      { name: "IndexMaster", cat: "indices", desc: "Index trend follower (demo).", sr: 76, daily: "0.5", days: 45, min: 30000, max: 1200000, price: 0, pairs: "US30, SPX500" },
-      { name: "ScalpMaster", cat: "forex", desc: "Fast forex scalping engine (demo).", sr: 74, daily: "1.4", days: 21, min: 10000, max: 400000, price: 0, pairs: "EURUSD, GBPUSD" },
-      { name: "AI Quant", cat: "mixed", desc: "Quantitative multi-asset model (demo).", sr: 88, daily: "0.9", days: 60, min: 50000, max: 2500000, price: 0, pairs: "Multi-asset" },
-      { name: "DeFi Yield Hunter", cat: "crypto", desc: "DeFi yield rotation bot (demo).", sr: 81, daily: "1.1", days: 30, min: 15000, max: 900000, price: 0, pairs: "ETH, SOL, AAVE" },
-      { name: "Forex Precision", cat: "forex", desc: "High-conviction forex entries (demo).", sr: 85, daily: "0.8", days: 30, min: 20000, max: 700000, price: 0, pairs: "EURUSD, USDJPY" },
-      { name: "Weather AI", cat: "commodities", desc: "Weather-driven commodity model (demo).", sr: 72, daily: "0.6", days: 45, min: 12000, max: 500000, price: 0, pairs: "CORN, WHEAT, NGAS" },
-      { name: "Momentum Master", cat: "stocks", desc: "Momentum breakout bot (demo).", sr: 80, daily: "0.9", days: 30, min: 25000, max: 1000000, price: 0, pairs: "NVDA, TSLA, AAPL" },
-      { name: "Futures Pro", cat: "indices", desc: "Futures trend and reversal bot (demo).", sr: 78, daily: "1.0", days: 30, min: 40000, max: 1500000, price: 0, pairs: "US30, NAS100" },
-      { name: "Gamma Scalper", cat: "mixed", desc: "Options-aware delta hedging bot (demo).", sr: 86, daily: "0.7", days: 45, min: 60000, max: 3000000, price: 0, pairs: "Multi-asset" },
-      { name: "Arbitrage Bot", cat: "crypto", desc: "Cross-venue arbitrage simulation (demo).", sr: 92, daily: "0.4", days: 21, min: 30000, max: 2000000, price: 0, pairs: "BTC, ETH" },
-      { name: "Bond Yield Hunter", cat: "bonds", desc: "Sovereign yield curve bot (demo).", sr: 77, daily: "0.3", days: 60, min: 50000, max: 2000000, price: 0, pairs: "US10Y, DE10Y" },
-      { name: "AI Sentiment Trader", cat: "mixed", desc: "News-sentiment driven strategy (demo).", sr: 75, daily: "0.8", days: 30, min: 20000, max: 800000, price: 0, pairs: "Multi-asset" },
-      { name: "Volatility Surface Bot", cat: "mixed", desc: "Volatility regime bot (demo).", sr: 84, daily: "0.6", days: 45, min: 80000, max: 4000000, price: 0, pairs: "Multi-asset" },
-      { name: "Global Macro Beast", cat: "mixed", desc: "Global macro allocation bot (demo).", sr: 89, daily: "0.5", days: 90, min: 100000, max: 5000000, price: 0, pairs: "Multi-asset" },
+      { name: "ForexMaster", cat: "forex", desc: "Automated forex strategy.", sr: 87, daily: "0.8", days: 30, min: 10000, max: 500000, price: 0, pairs: "EURUSD, GBPUSD, USDJPY" },
+      { name: "CryptoGain", cat: "crypto", desc: "Crypto momentum bot.", sr: 82, daily: "1.2", days: 30, min: 10000, max: 1000000, price: 0, pairs: "BTC, ETH, SOL" },
+      { name: "AlgoTrader", cat: "crypto", desc: "Algorithmic trading bot.", sr: 91, daily: "1.0", days: 45, min: 25000, max: 2000000, price: 0, pairs: "BTC, ETH" },
+      { name: "StockTrader", cat: "stocks", desc: "US equities swing strategy.", sr: 79, daily: "0.6", days: 30, min: 20000, max: 800000, price: 0, pairs: "AAPL, MSFT, NVDA" },
+      { name: "GoldRush", cat: "commodities", desc: "Gold and metals momentum bot.", sr: 83, daily: "0.7", days: 30, min: 15000, max: 600000, price: 0, pairs: "XAUUSD, PLATINUM" },
+      { name: "IndexMaster", cat: "indices", desc: "Index trend follower.", sr: 76, daily: "0.5", days: 45, min: 30000, max: 1200000, price: 0, pairs: "US30, SPX500" },
+      { name: "ScalpMaster", cat: "forex", desc: "Fast forex scalping engine.", sr: 74, daily: "1.4", days: 21, min: 10000, max: 400000, price: 0, pairs: "EURUSD, GBPUSD" },
+      { name: "AI Quant", cat: "mixed", desc: "Quantitative multi-asset model.", sr: 88, daily: "0.9", days: 60, min: 50000, max: 2500000, price: 0, pairs: "Multi-asset" },
+      { name: "DeFi Yield Hunter", cat: "crypto", desc: "DeFi yield rotation bot.", sr: 81, daily: "1.1", days: 30, min: 15000, max: 900000, price: 0, pairs: "ETH, SOL, AAVE" },
+      { name: "Forex Precision", cat: "forex", desc: "High-conviction forex entries.", sr: 85, daily: "0.8", days: 30, min: 20000, max: 700000, price: 0, pairs: "EURUSD, USDJPY" },
+      { name: "Weather AI", cat: "commodities", desc: "Weather-driven commodity model.", sr: 72, daily: "0.6", days: 45, min: 12000, max: 500000, price: 0, pairs: "CORN, WHEAT, NGAS" },
+      { name: "Momentum Master", cat: "stocks", desc: "Momentum breakout bot.", sr: 80, daily: "0.9", days: 30, min: 25000, max: 1000000, price: 0, pairs: "NVDA, TSLA, AAPL" },
+      { name: "Futures Pro", cat: "indices", desc: "Futures trend and reversal bot.", sr: 78, daily: "1.0", days: 30, min: 40000, max: 1500000, price: 0, pairs: "US30, NAS100" },
+      { name: "Gamma Scalper", cat: "mixed", desc: "Options-aware delta hedging bot.", sr: 86, daily: "0.7", days: 45, min: 60000, max: 3000000, price: 0, pairs: "Multi-asset" },
+      { name: "Arbitrage Bot", cat: "crypto", desc: "Cross-venue arbitrage simulation.", sr: 92, daily: "0.4", days: 21, min: 30000, max: 2000000, price: 0, pairs: "BTC, ETH" },
+      { name: "Bond Yield Hunter", cat: "bonds", desc: "Sovereign yield curve bot.", sr: 77, daily: "0.3", days: 60, min: 50000, max: 2000000, price: 0, pairs: "US10Y, DE10Y" },
+      { name: "AI Sentiment Trader", cat: "mixed", desc: "News-sentiment driven strategy.", sr: 75, daily: "0.8", days: 30, min: 20000, max: 800000, price: 0, pairs: "Multi-asset" },
+      { name: "Volatility Surface Bot", cat: "mixed", desc: "Volatility regime bot.", sr: 84, daily: "0.6", days: 45, min: 80000, max: 4000000, price: 0, pairs: "Multi-asset" },
+      { name: "Global Macro Beast", cat: "mixed", desc: "Global macro allocation bot.", sr: 89, daily: "0.5", days: 90, min: 100000, max: 5000000, price: 0, pairs: "Multi-asset" },
     ];
     const tierFor = (index: number) => index < 6 ? "Pro" : index < 12 ? "Elite" : index < 16 ? "Quick" : "Supreme";
     const botSeeds: ProductSeed[] = botRaw.map((b, index) => ({
@@ -832,12 +832,12 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       id: `b1111111-1111-4111-8111-11111111${(101 + index).toString(16).padStart(4, "0")}`,
       kind: "bot",
       tier: b.tier ?? tierFor(index),
-      features: ["24/7 automated execution (demo)", "Risk controls", "Performance dashboard"],
+      features: ["24/7 automated execution", "Risk controls", "Performance dashboard"],
     }));
     const signalSeeds: ProductSeed[] = [
-      { id: "s1111111-1111-4111-8111-111111111101", kind: "signal", name: "Starter Signals", cat: "mixed", desc: "Daily demo signal digest and market commentary.", sr: 68, daily: "0.0", days: 30, min: 0, max: 0, price: 2900, pairs: "Multi-asset", tier: "Starter", features: ["Daily signal digest", "Email alerts"] },
-      { id: "s1111111-1111-4111-8111-111111111102", kind: "signal", name: "Pro Signals", cat: "mixed", desc: "Real-time demo trading signals and alerts.", sr: 76, daily: "0.0", days: 30, min: 0, max: 0, price: 4900, pairs: "Multi-asset", tier: "Pro", features: ["Real-time notifications", "Expert analysis", "24/7 demo feed", "24/7 support"] },
-      { id: "s1111111-1111-4111-8111-111111111103", kind: "signal", name: "Elite Signals", cat: "mixed", desc: "Premium demo signal feed with expert analysis.", sr: 84, daily: "0.0", days: 30, min: 0, max: 0, price: 9900, pairs: "Multi-asset", tier: "Elite", features: ["Real-time notifications", "Expert analysis", "24/7 demo feed", "Priority 24/7 support", "Signal history"] },
+      { id: "s1111111-1111-4111-8111-111111111101", kind: "signal", name: "Starter Signals", cat: "mixed", desc: "Daily signal digest and market commentary.", sr: 68, daily: "0.0", days: 30, min: 0, max: 0, price: 2900, pairs: "Multi-asset", tier: "Starter", features: ["Daily signal digest", "Email alerts"] },
+      { id: "s1111111-1111-4111-8111-111111111102", kind: "signal", name: "Pro Signals", cat: "mixed", desc: "Real-time trading signals and alerts.", sr: 76, daily: "0.0", days: 30, min: 0, max: 0, price: 4900, pairs: "Multi-asset", tier: "Pro", features: ["Real-time notifications", "Expert analysis", "24/7 signal feed", "24/7 support"] },
+      { id: "s1111111-1111-4111-8111-111111111103", kind: "signal", name: "Elite Signals", cat: "mixed", desc: "Premium signal feed with expert analysis.", sr: 84, daily: "0.0", days: 30, min: 0, max: 0, price: 9900, pairs: "Multi-asset", tier: "Elite", features: ["Real-time notifications", "Expert analysis", "24/7 signal feed", "Priority 24/7 support", "Signal history"] },
     ];
     for (const b of [...botSeeds, ...signalSeeds]) {
       await db.insert(botProducts).values({
@@ -878,10 +878,10 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
 
     // FAQs & CMS
     const faqSeeds = [
-      { id: "f1111111-1111-4111-8111-111111111101", q: "Is this a real-money platform?", a: "No. Fidelis Markets runs in demo mode: balances, trades, deposits, withdrawals, and returns are simulated for product evaluation.", cat: "general", o: 1 },
-      { id: "f1111111-1111-4111-8111-111111111102", q: "How do deposits and withdrawals work?", a: "Funding actions create requests that are reviewed by staff. In demo mode, approvals credit or settle simulated ledger balances only.", cat: "funding", o: 2 },
+      { id: "f1111111-1111-4111-8111-111111111101", q: "What is Fidelis Markets?", a: "A multi-asset trading and investment workspace with a client portal and staff back office.", cat: "general", o: 1 },
+      { id: "f1111111-1111-4111-8111-111111111102", q: "How do deposits and withdrawals work?", a: "Funding actions create requests that are reviewed by staff. Approvals post to the ledger and update the account balance.", cat: "funding", o: 2 },
       { id: "f1111111-1111-4111-8111-111111111103", q: "What is demo trading?", a: "Demo trading uses a virtual balance and indicative prices to simulate trades and outcomes without real market execution.", cat: "trading", o: 3 },
-      { id: "f1111111-1111-4111-8111-111111111104", q: "How do investment plans pay out?", a: "Plan subscriptions lock principal in demo and schedule simulated payouts at maturity or per cadence, processed through the ledger model.", cat: "plans", o: 4 },
+      { id: "f1111111-1111-4111-8111-111111111104", q: "How do investment plans pay out?", a: "Plan subscriptions lock principal and schedule payouts at maturity or per cadence, processed through the ledger model.", cat: "plans", o: 4 },
     ];
     for (const f of faqSeeds) {
       const rows = await queryRows<{ id: string }>(db, sql`select id from faqs where id = ${f.id} limit 1`);
@@ -889,8 +889,8 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       await db.insert(faqs).values({ id: f.id, question: f.q, answer: f.a, category: f.cat, sortOrder: f.o, published: true });
     }
     const cmsSeeds = [
-      { slug: "about", title: "About Fidelis Markets", content: "Fidelis Markets is a demo multi-asset trading and investment platform experience. This environment uses simulated funds and workflows." },
-      { slug: "products", title: "Products", content: "Explore demo trading, copy trading, bots, signals, and investment plans across multiple asset classes." },
+      { slug: "about", title: "About Fidelis Markets", content: "Fidelis Markets is a multi-asset trading and investment workspace with a client portal and staff back office." },
+      { slug: "products", title: "Products", content: "Explore trading, copy trading, bots, signals, and investment plans across multiple asset classes." },
     ];
     for (const c of cmsSeeds) {
       const rows = await queryRows<{ slug: string }>(db, sql`select slug from cms_pages where slug = ${c.slug} limit 1`);
@@ -938,16 +938,16 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
           targetPrice: target,
           stopPrice: stop,
           confidencePct: confidence,
-          body: `Demo ${direction} setup on ${symbol}. Illustrative only — not investment advice.`,
+          body: `${direction.toUpperCase()} setup on ${symbol}.`,
           createdAt: daysAgo(Math.floor(Math.random() * 3), 9),
         });
       }
     }
 
     const canned = [
-      { title: "Verification timeline", body: "Thanks for contacting support. Identity reviews are typically completed within 24–48 hours in this demo environment." },
+      { title: "Verification timeline", body: "Thanks for contacting support. Identity reviews are typically completed within 24–48 hours." },
       { title: "Deposit not showing", body: "Deposits appear after a staff review. Please allow up to one business day and ensure your reference matches the deposit request." },
-      { title: "Demo funds notice", body: "All balances in this environment are simulated. No real funds are held, moved, or invested by Fidelis Markets in demo mode." },
+      { title: "Balance information", body: "Balances shown in the portal are derived from the ledger. Contact support if a request is taking longer than expected." },
     ];
     for (const c of canned) {
       const rows = await queryRows<{ id: string }>(db, sql`select id from support_canned_replies where title = ${c.title} limit 1`);
@@ -957,8 +957,8 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     }
 
     const sectionSeeds = [
-      { key: "home.hero", title: "Trade with confidence", body: "Practice across 134 instruments with simulated funds and a complete back office." },
-      { key: "home.why", title: "Why Fidelis Markets", body: "Transparent ledger, demo-first workflows, and role-based administration." },
+      { key: "home.hero", title: "Trade with confidence", body: "Explore 134 instruments with a complete client workspace and back office." },
+      { key: "home.why", title: "Why Fidelis Markets", body: "Transparent ledger, disciplined workflows, and role-based administration." },
     ];
     for (const s of sectionSeeds) {
       await db.insert(cmsSections).values({ id: crypto.randomUUID(), key: s.key, locale: "en", title: s.title, body: s.body, published: true, updatedAt: new Date() })
@@ -966,9 +966,9 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     }
 
     const legalSeeds = [
-      { slug: "terms", title: "Terms of Service (Demo)", content: "This is a demonstration environment. All balances and returns are simulated and no regulated service is provided." },
-      { slug: "privacy", title: "Privacy Policy (Demo)", content: "Demo data is used only to operate this evaluation environment. Do not submit real sensitive documents." },
-      { slug: "risk", title: "Risk Disclosure (Demo)", content: "Trading and investment products involve risk. Figures shown here are illustrative and are not financial promises." },
+      { slug: "terms", title: "Terms of Service", content: "This is a demonstration environment. All balances and returns are simulated and no regulated service is provided." },
+      { slug: "privacy", title: "Privacy Policy", content: "Platform data is used only to operate this demonstration environment. Do not submit real sensitive documents." },
+      { slug: "risk", title: "Risk Disclosure", content: "Trading and investment products involve risk. Figures shown here are illustrative and are not financial promises." },
     ];
     for (const l of legalSeeds) {
       await db.insert(legalDocuments).values({ slug: l.slug, locale: "en", title: l.title, content: l.content, published: true, updatedAt: new Date() })
@@ -981,8 +981,8 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       const existing = await queryRows<{ n: number }>(db, sql`select count(*)::int as n from notifications where user_id = ${primary.id}`);
       if (Number(existing[0]?.n ?? 0) === 0) {
         await db.insert(notifications).values([
-          { id: crypto.randomUUID(), userId: primary.id, type: "verification", title: "Welcome to Fidelis Markets", body: "Your demo account is ready. Complete verification to unlock all features." },
-          { id: crypto.randomUUID(), userId: primary.id, type: "trade", title: "Demo trading is live", body: "Try a risk-free trade with your virtual $100,000 balance." },
+          { id: crypto.randomUUID(), userId: primary.id, type: "verification", title: "Welcome to Fidelis Markets", body: "Your account is ready. Complete verification to unlock all features." },
+          { id: crypto.randomUUID(), userId: primary.id, type: "trade", title: "Practice desk is ready", body: "Explore trades with your $100,000 practice balance." },
         ]);
       }
     }

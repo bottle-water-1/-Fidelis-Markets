@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { DemoNotice } from "@/components/ui/alert";
 import { Icon } from "@/components/ui/icon";
 import { MarketExplorer } from "@/components/app/market-explorer";
 import { requireUser } from "@/lib/auth/session";
@@ -26,7 +25,7 @@ export default async function MarketsPage() {
             Market overview
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
-            Search, filter and compare indicative demo pricing across every asset class.
+            Search, filter and compare indicative pricing across every asset class.
           </p>
         </div>
         <ButtonLink href="/trade/demo" size="md">
@@ -34,7 +33,6 @@ export default async function MarketsPage() {
         </ButtonLink>
       </div>
 
-      <DemoNotice compact />
       <Card>
         <CardBody className="p-4 sm:p-5">
           <MarketExplorer initialQuotes={quotes} />

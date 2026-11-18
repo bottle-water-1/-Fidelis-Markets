@@ -66,7 +66,7 @@ export function PlanInvestForm({
           }
           return;
         }
-        setSuccess(`Demo subscription placed for ${formatMoney(principalCents)}. Your portfolio has been updated.`);
+        setSuccess(`Subscription placed for ${formatMoney(principalCents)}. Your portfolio has been updated.`);
         router.refresh();
       } catch {
         setError("Network error — please try again.");
@@ -112,7 +112,7 @@ export function PlanInvestForm({
           <dd className="font-semibold text-white">{durationDays} days</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted">Illustrative ROI</dt>
+          <dt className="text-muted">Indicative ROI</dt>
           <dd className="font-semibold text-gold">{roi.toFixed(2)}%</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
@@ -126,10 +126,10 @@ export function PlanInvestForm({
       </dl>
 
       <Button type="button" className="w-full" onClick={submit} loading={pending} disabled={!amountValid || pending}>
-        <Icon name="FlaskConical" size={15} /> Subscribe with demo funds
+        <Icon name="ArrowRight" size={15} /> Subscribe
       </Button>
       <p className="text-[0.68rem] leading-relaxed text-muted/80">
-        ROI and returns are illustrative demo figures, not guaranteed income. No real funds are used.
+        ROI and returns are indicative figures, not guaranteed income.
       </p>
     </div>
   );

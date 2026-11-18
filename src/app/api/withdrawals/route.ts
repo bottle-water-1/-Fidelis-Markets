@@ -11,7 +11,7 @@ import { WithdrawalError, createWithdrawalRequest, listUserWithdrawals } from "@
 
 export const runtime = "nodejs";
 
-const DEMO_CODE_HINT = "Contact support to obtain your demo verification code";
+const DEMO_CODE_HINT = "Contact support to obtain your verification code";
 
 export async function GET() {
   const user = await getSessionUser();

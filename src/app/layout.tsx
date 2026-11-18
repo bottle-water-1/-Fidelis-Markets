@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { DemoBanner } from "@/components/ui/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
 import { TranslationBootstrap } from "@/components/i18n/translation-bootstrap";
 import { getLocale } from "@/lib/i18n-server";
@@ -11,9 +10,9 @@ export const metadata: Metadata = {
     template: "%s · Fidelis Markets",
   },
   description:
-    "Fidelis Markets is a multi-asset trading and investment demo platform with transparent pricing, institutional-grade controls and a risk-free sandbox.",
+    "Fidelis Markets is a multi-asset trading and investment workspace with transparent pricing, institutional-grade controls and a disciplined client experience.",
   applicationName: "Fidelis Markets",
-  keywords: ["trading", "investing", "crypto", "forex", "stocks", "commodities", "demo"],
+  keywords: ["trading", "investing", "crypto", "forex", "stocks", "commodities"],
 };
 
 export const viewport: Viewport = {
@@ -43,7 +42,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <DemoBanner locale={locale} />
         <ToastProvider>
           <div id="main-content" tabIndex={-1} className="outline-none">
             {children}

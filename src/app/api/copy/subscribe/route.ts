@@ -94,7 +94,7 @@ export async function POST(request: Request) {
         type: "copy_subscription",
         idempotencyKey: `copy:${id}`,
         reference: `COPY-${id.slice(0, 8).toUpperCase()}`,
-        memo: "Copy trading allocation locked (demo)",
+        memo: "Copy trading allocation locked",
         createdBy: user.id,
         entries: [
           { accountId: cash, direction: "debit", amountCents },

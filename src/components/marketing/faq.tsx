@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const faqs = [
   {
     q: "Is Fidelis Markets a safe platform to trade on?",
-    a: "Security is foundational: encrypted transport and storage, hashed credentials, isolated staff access with role-based permissions, and a complete audit trail for sensitive actions. In this demo environment all balances are simulated — nothing is at risk.",
+    a: "Security is foundational: encrypted transport and storage, hashed credentials, isolated staff access with role-based permissions, and a complete audit trail for sensitive actions.",
   },
   {
     q: "What is forex trading?",
@@ -16,19 +16,19 @@ const faqs = [
   },
   {
     q: "What moves the markets?",
-    a: "Liquidity, macro data, central-bank policy, earnings and sentiment all drive price. Fidelis Markets surfaces live market context so you can make informed decisions rather than guess.",
+    a: "Liquidity, macro data, central-bank policy, earnings and sentiment all drive price. Fidelis Markets surfaces market context so you can make informed decisions rather than guess.",
   },
   {
     q: "How do CFDs and leverage work?",
     a: "A CFD is a contract that settles the difference in an asset's price between entry and exit. Leverage lets you open a larger position with less capital — it magnifies both gains and losses, so risk management is essential.",
   },
   {
-    q: "Can I start with a demo account?",
-    a: "Yes. Every account includes a demo environment with virtual capital and real market data, so you can learn the platform and test strategies risk-free before moving on.",
+    q: "Which markets can I access?",
+    a: "Crypto, forex, equities, commodities and bonds are grouped in one workspace, with searchable instrument lists and indicative pricing.",
   },
   {
     q: "How do deposits and withdrawals work?",
-    a: "Funding supports major crypto rails with KYC-gated withdrawals and two-person review on sensitive movements. In the demo, all funding flows are simulated end-to-end.",
+    a: "Funding supports major crypto rails with review controls for withdrawals and sensitive movements. Requests are tracked end to end with clear status updates.",
   },
 ];
 

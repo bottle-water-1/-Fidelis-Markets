@@ -49,12 +49,6 @@ export default async function AdminLoginPage() {
             </Suspense>
           </div>
 
-          <div className="mt-7 rounded-xl border border-gold/20 bg-gold/[0.05] px-3.5 py-3 text-[0.72rem] leading-relaxed text-gold/90">
-            <span className="font-semibold">Demo staff credentials</span>
-            <br />
-            admin@fidelismarkets.demo · Admin123!Demo
-          </div>
-
           <div className="mt-8 flex items-center justify-center gap-4 text-[0.7rem] text-muted/70">
             <Link href="/" className="hover:text-soft">
               Back to site
@@ -115,7 +109,7 @@ export default async function AdminLoginPage() {
         </div>
 
         <div className="relative text-[0.72rem] text-muted">
-          Fidelis Markets Ltd. · Demo environment — no real funds
+          Fidelis Markets Ltd. · Staff back office
         </div>
       </div>
     </div>

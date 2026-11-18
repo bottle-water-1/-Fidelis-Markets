@@ -26,8 +26,8 @@ export default async function AdminInstrumentsPage() {
       <AdminPageHeader
         eyebrow="Market catalog"
         title="Instruments"
-        description="Symbols and indicative base prices used by the simulated market and demo trading desk."
-        badges={<Badge tone="gold" dot>Demo prices</Badge>}
+        description="Symbols and indicative base prices in the instrument catalog."
+        badges={<Badge tone="gold" dot>Indicative prices</Badge>}
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -43,7 +43,7 @@ export default async function AdminInstrumentsPage() {
         bodyClassName="px-0 pb-0"
       >
         {rows.length === 0 ? (
-          <AdminEmpty icon="BarChart3" title="No instruments configured" description="Seed the demo catalog to populate the market." />
+          <AdminEmpty icon="BarChart3" title="No instruments configured" description="Seed the catalog to populate the market." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[0.76rem]">

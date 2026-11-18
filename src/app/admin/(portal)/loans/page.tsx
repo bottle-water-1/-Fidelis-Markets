@@ -33,7 +33,7 @@ export default async function AdminLoansPage({ searchParams }: { searchParams: P
       <AdminPageHeader
         eyebrow="Credit & financing"
         title="Loan applications"
-        description="Review demo loan applications. Approvals are recorded with a decision note and can be disbursed through the ledger after a second staff member checks the request."
+        description="Review loan applications. Approvals are recorded with a decision note and can be disbursed through the ledger after a second staff member checks the request."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

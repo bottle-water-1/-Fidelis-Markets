@@ -14,8 +14,8 @@ export default async function RegisterPage() {
   return (
     <AuthShell
       title="Open your account"
-      subtitle="Free to start. No card required in the demo."
-      badge="Free demo account"
+      subtitle="Free to start. No card required."
+      badge="Open an account"
       footer={
         <>
           Already have an account?{" "}

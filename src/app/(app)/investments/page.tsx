@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
-import { DemoNotice } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { Tabs } from "@/components/ui/tabs";
@@ -61,7 +60,7 @@ export default async function InvestmentPlansPage() {
             Investment plans
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
-            Compare demo plans, estimate illustrative returns and subscribe with simulated funds.
+            Compare plans, estimate potential returns and subscribe from your account.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -74,11 +73,10 @@ export default async function InvestmentPlansPage() {
         </div>
       </div>
 
-      <DemoNotice />
       <Tabs items={tabs} ariaLabel="Investment plan categories" />
 
       <p className="text-[0.68rem] text-muted/70">
-        Plan returns and payout estimates are illustrative demo configuration. Capital shown is virtual and no financial product is offered.
+        Plan figures are indicative examples. Returns are not guaranteed.
       </p>
     </div>
   );

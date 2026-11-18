@@ -43,7 +43,7 @@ export default async function AdminDepositsPage({
       <AdminPageHeader
         eyebrow="Finance"
         title="Deposit requests"
-        description="Review proof-of-payment submissions. Approval credits the client's simulated cash balance and writes a double-entry ledger transaction. Rejections are recorded with a decision note."
+        description="Review proof-of-payment submissions. Approval credits the client's cash balance and writes a double-entry ledger transaction. Rejections are recorded with a decision note."
         badges={<Badge tone="neutral">Review access</Badge>}
       />
 

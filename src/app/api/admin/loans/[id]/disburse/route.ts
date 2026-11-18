@@ -54,7 +54,7 @@ export async function POST(request: Request, context: Context) {
       userId: loan.userId,
       type: "loan",
       title: "Loan disbursed",
-      body: `Your demo loan of $${(Number(loan.amountCents) / 100).toFixed(2)} has been disbursed. View your repayment schedule in your account.`,
+      body: `Your loan of $${(Number(loan.amountCents) / 100).toFixed(2)} has been disbursed. View your repayment schedule in your account.`,
     });
 
     await recordAudit(db, {

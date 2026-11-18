@@ -49,7 +49,7 @@ export function WithdrawClient({
       setWithdrawals((prev) => [json.withdrawal, ...prev]);
       if (json.verificationCode) {
         setDemoCode(json.verificationCode);
-        setNotice(`Demo verification code issued: ${json.verificationCode}. Enter it below to move the request to staff review.`);
+        setNotice(`Verification code issued: ${json.verificationCode}. Enter it below to move the request to staff review.`);
       }
       setForm({ ...form, amount: "100", destination: "" });
       router.refresh();
@@ -103,7 +103,7 @@ export function WithdrawClient({
             Withdraw funds
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
-            Request a payout from your available demo balance. Funds are held on request, verified with
+            Request a payout from your available balance. Funds are held on request, verified with
             a code, then reviewed by finance before settlement.
           </p>
         </div>
@@ -121,9 +121,9 @@ export function WithdrawClient({
           {notice && <div className="rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-[0.8rem] text-teal">{notice}</div>}
           {demoCode && (
             <div className="rounded-xl border border-brand/30 bg-brand/[0.08] px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">Demo verification code</p>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">Verification code</p>
               <p className="mt-1 tabular font-display text-[1.5rem] font-extrabold tracking-[0.2em] text-white">{demoCode}</p>
-              <p className="mt-1 text-[0.72rem] text-muted">In production this would be delivered through a verified channel. It is shown once here for the demo flow.</p>
+              <p className="mt-1 text-[0.72rem] text-muted">Use this code to move your request to staff review.</p>
             </div>
           )}
         </div>
@@ -145,7 +145,7 @@ export function WithdrawClient({
               <ul className="space-y-1 text-[0.68rem] leading-relaxed text-muted">
                 <li>• A 6-digit verification code is required before finance review.</li>
                 <li>• Cancelling before verification refunds the held amount to cash.</li>
-                <li>• Approved payouts are simulated in this demo environment.</li>
+                <li>• Approved payouts are reviewed and settled by finance.</li>
               </ul>
             </form>
           </CardBody>

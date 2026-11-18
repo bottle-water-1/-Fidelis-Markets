@@ -53,21 +53,21 @@ export function TransferClient({
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand">Wallet</Badge>
-          <Badge tone="teal" dot>Instant · demo</Badge>
+          <Badge tone="teal" dot>Instant · no fee</Badge>
         </div>
         <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
           Internal transfer
         </h1>
         <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
-          Send simulated funds to another Fidelis Markets account by email or username. Transfers
-          settle immediately through the ledger with no fee in this demo.
+          Send funds to another Fidelis Markets account by email or username. Transfers
+          settle immediately through the ledger with no fee.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Available balance" value={formatMoney(balanceCents)} icon={<Icon name="Wallet" size={17} />} tone="up" />
         <Stat label="Transfers" value={String(transfers.length)} icon={<Icon name="Send" size={17} />} />
-        <Stat label="Fee" value="$0.00" sub="Demo internal transfers" icon={<Icon name="Receipt" size={17} />} tone="gold" />
+        <Stat label="Fee" value="$0.00" sub="Internal transfers" icon={<Icon name="Receipt" size={17} />} tone="gold" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[420px_1fr]">

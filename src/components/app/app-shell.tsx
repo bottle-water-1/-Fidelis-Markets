@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
-import { Badge } from "@/components/ui/badge";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { APP_NAV, BRAND } from "@/lib/brand";
 import type { Locale } from "@/lib/i18n";
@@ -16,7 +15,6 @@ import type { Quote } from "@/lib/market";
 import { MarketTicker } from "@/components/app/market-ticker";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
-import { QuickTrade } from "@/components/app/quick-trade";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
 type Notification = {
@@ -102,17 +100,7 @@ function Sidebar({ locale, onNavigate }: { locale: Locale; onNavigate?: () => vo
       </nav>
 
       <div className="border-t border-line/70 p-3">
-        <div className="rounded-xl border border-gold/20 bg-gold/[0.06] p-3">
-          <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold text-gold">
-            <Icon name="FlaskConical" size={13} /> Demo environment
-          </p>
-          <p className="mt-1 text-[0.66rem] leading-relaxed text-gold/70">
-            All balances and trades are simulated. No real funds are held.
-          </p>
-        </div>
-        <div className="mt-3">
-          <LocaleSwitcher locale={locale} className="w-full" />
-        </div>
+        <LocaleSwitcher locale={locale} className="w-full" />
       </div>
     </div>
   );
@@ -234,10 +222,6 @@ export function AppShell({
 
             <div className="ml-auto flex items-center gap-2.5">
               <QuickSearch />
-              <QuickTrade symbols={quotes.map((q) => q.symbol)} />
-              <Badge tone="gold" dot className="hidden sm:inline-flex">
-                Demo
-              </Badge>
               <div className="hidden rounded-xl border border-line bg-ink-2/70 px-3 py-1.5 text-right xl:block">
                 <p className="text-[0.58rem] uppercase tracking-[0.14em] text-muted">Available</p>
                 <p className="tabular text-[0.82rem] font-bold text-white">
@@ -293,7 +277,7 @@ export function AppShell({
                         </button>
                       </div>
                       <div className="border-t border-line px-4 py-2 text-[0.62rem] text-muted">
-                        {BRAND.name} · Demo environment
+                        {BRAND.name} · Client portal
                       </div>
                     </motion.div>
                   )}
@@ -310,7 +294,7 @@ export function AppShell({
         <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
         <footer className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-2 px-4 pb-8 pt-2 text-[0.7rem] text-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} {BRAND.legalName} · Demo environment</p>
+          <p>© {new Date().getFullYear()} {BRAND.legalName} · Demonstration platform — no real funds are held</p>
           <div className="flex items-center gap-4">
             <Link href="/support" className="hover:text-soft">Support</Link>
             <Link href="/legal/terms" className="hover:text-soft">Terms</Link>

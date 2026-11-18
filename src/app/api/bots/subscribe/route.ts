@@ -99,7 +99,7 @@ export async function POST(request: Request) {
           type: "bot_subscription",
           idempotencyKey: `bot:${id}`,
           reference: `BOT-${id.slice(0, 8).toUpperCase()}`,
-          memo: `Subscription locked — ${product.name} (demo)`,
+          memo: `Subscription locked — ${product.name}`,
           createdBy: user.id,
           entries: [
             { accountId: cash, direction: "debit", amountCents: chargeCents },

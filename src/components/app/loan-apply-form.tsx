@@ -16,7 +16,7 @@ export function LoanApplyForm() {
       const res = await fetch("/api/loans", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, amount: Number(form.amount), durationMonths: Number(form.durationMonths), monthlyIncome: Number(form.monthlyIncome), acceptTerms: form.acceptTerms }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) { setErr(json.error || "Could not submit application."); return; }
-      setMsg("Application submitted for review (demo).");
+      setMsg("Application submitted for review.");
       setForm((f)=>({ ...f, purpose: "", acceptTerms: false }));
       router.refresh();
     });
@@ -34,7 +34,7 @@ export function LoanApplyForm() {
         <label className="space-y-1 block"><span className="text-[0.7rem] text-muted">Monthly net income (USD)</span><input className={cls} type="number" min={0} value={form.monthlyIncome} onChange={(e)=>setForm({...form, monthlyIncome:e.target.value})} /></label>
       </div>
       <label className="space-y-1 block"><span className="text-[0.7rem] text-muted">Purpose (min 50 characters)</span><textarea className={`${cls} h-28 py-2`} value={form.purpose} onChange={(e)=>setForm({...form, purpose:e.target.value})} /></label>
-      <label className="flex items-start gap-2 text-[0.76rem] text-muted"><input type="checkbox" checked={form.acceptTerms} onChange={(e)=>setForm({...form, acceptTerms:e.target.checked})} className="mt-1" /><span>I confirm the information is accurate and accept the demo credit terms.</span></label>
+      <label className="flex items-start gap-2 text-[0.76rem] text-muted"><input type="checkbox" checked={form.acceptTerms} onChange={(e)=>setForm({...form, acceptTerms:e.target.checked})} className="mt-1" /><span>I confirm the information is accurate and accept the credit terms.</span></label>
       <Button type="submit" loading={pending}>Submit application</Button>
     </form>
   );

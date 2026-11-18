@@ -54,7 +54,7 @@ export default async function AdminLedgerPage() {
         bodyClassName="px-0 pb-0"
       >
         {ledger.rows.length === 0 ? (
-          <AdminEmpty icon="Receipt" title="No postings yet" description="Ledger transactions will appear here as demo activity is created." />
+          <AdminEmpty icon="Receipt" title="No postings yet" description="Ledger transactions will appear here as activity is created." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-[0.76rem]">

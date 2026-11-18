@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { DemoNotice } from "@/components/ui/alert";
 import { Icon } from "@/components/ui/icon";
 import { APP_NAV } from "@/lib/brand";
 
@@ -14,12 +13,12 @@ const ALL_ITEMS = APP_NAV.flatMap((group) =>
 
 const GROUP_DESCRIPTIONS: Record<string, string> = {
   Overview: "Your account summary, ledger activity and alerts in one place.",
-  "Portfolio & Investments": "Review plan subscriptions, locked principal and simulated performance.",
-  "Trading & Markets": "Explore demo instruments, place simulated trades and review outcomes.",
-  "Wallet & Funds": "Create demo funding requests, move virtual cash and connect a sample wallet.",
-  "Credit & Financing": "Submit demo credit applications and track their review status.",
+  "Portfolio & Investments": "Review plan subscriptions, locked principal and performance.",
+  "Trading & Markets": "Explore instruments, place trades and review outcomes.",
+  "Wallet & Funds": "Create funding requests, move cash and connect a wallet.",
+  "Credit & Financing": "Submit credit applications and track their review status.",
   Account: "Manage your profile, verification and account history.",
-  "Growth & Support": "Invite friends, track demo rewards and contact the support desk.",
+  "Growth & Support": "Invite friends, track rewards and contact the support desk.",
 };
 
 const QUICK_LINKS = [
@@ -55,7 +54,7 @@ export default async function SectionPage({
 
   const description =
     GROUP_DESCRIPTIONS[item.group] ??
-    "A workspace area in your Fidelis Markets demo account.";
+    "A workspace area in your Fidelis Markets account.";
 
   return (
     <div className="space-y-5">
@@ -77,8 +76,8 @@ export default async function SectionPage({
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <Badge tone="brand" dot>Demo workspace</Badge>
-            <Badge tone="neutral">Virtual funds only</Badge>
+            <Badge tone="brand" dot>Workspace</Badge>
+            <Badge tone="neutral">Account access</Badge>
           </div>
           <p className="mt-4 max-w-2xl text-[0.92rem] leading-relaxed text-soft">{description}</p>
           <div className="mt-7 flex flex-wrap gap-3">
@@ -92,10 +91,8 @@ export default async function SectionPage({
         </div>
       </div>
 
-      <DemoNotice />
-
       <Card>
-        <CardHeader title="Explore your workspace" subtitle="Jump to a live demo area" />
+        <CardHeader title="Explore your workspace" subtitle="Jump to a workspace area" />
         <CardBody className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {QUICK_LINKS.map((link) => (
             <Link

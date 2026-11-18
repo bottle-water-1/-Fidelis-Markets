@@ -193,8 +193,7 @@ export default async function AdminUsersPage({
       </Card>
 
       <p className="text-[0.68rem] text-muted/70">
-        Balances are derived from the double-entry ledger for the demo environment. No real funds
-        are held.
+        Balances are derived from the double-entry ledger and reconcile across the platform.
       </p>
     </div>
   );

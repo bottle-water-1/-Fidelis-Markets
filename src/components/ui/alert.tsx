@@ -59,18 +59,3 @@ export function Alert({
     </div>
   );
 }
-
-export function DemoNotice({ compact = false, className }: { compact?: boolean; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-2.5 rounded-xl border border-gold/25 bg-gold/[0.06] text-gold/90",
-        compact ? "px-3 py-2 text-[0.72rem]" : "px-4 py-3 text-[0.78rem]",
-        className,
-      )}
-    >
-      <Icon name="FlaskConical" size={compact ? 14 : 16} className="mt-0.5 shrink-0" />
-      <span>Demo / Sandbox — no real funds are used. All figures and payouts are illustrative.</span>
-    </div>
-  );
-}
