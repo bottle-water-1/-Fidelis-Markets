@@ -15,10 +15,20 @@ const DURATIONS = [
   { label: "1h", value: 3600 },
 ];
 
-export function DemoTradePanel({ balanceCents }: { balanceCents: number }) {
+export function DemoTradePanel({
+  balanceCents,
+  initialSymbol,
+}: {
+  balanceCents: number;
+  initialSymbol?: string;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [symbol, setSymbol] = useState(INSTRUMENTS[0]?.symbol ?? "BTC/USD");
+  const [symbol, setSymbol] = useState(() =>
+    INSTRUMENTS.some((item) => item.symbol === initialSymbol)
+      ? initialSymbol!
+      : (INSTRUMENTS[0]?.symbol ?? "BTC"),
+  );
   const [direction, setDirection] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("100");
   const [leverage, setLeverage] = useState("1");

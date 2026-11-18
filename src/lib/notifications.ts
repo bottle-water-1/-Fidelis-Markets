@@ -16,6 +16,16 @@ export type NotificationType =
   | "support"
   | "security";
 
+/** Shape consumed by both the header panel and the full notification inbox. */
+export type NotificationItem = {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+};
+
 /** Creates an in-app notification. Email/SMS delivery is handled by providers. */
 export async function notify(
   exec: Executor,
@@ -41,7 +51,7 @@ export async function listNotifications(
   exec: Executor,
   userId: string,
   limit = 30,
-) {
+): Promise<NotificationItem[]> {
   const rows = await exec
     .select()
     .from(notifications)
@@ -50,7 +60,7 @@ export async function listNotifications(
     .limit(Math.min(Math.max(limit, 1), 100));
   return rows.map((row) => ({
     id: row.id,
-    type: row.type,
+    type: row.type as NotificationType,
     title: row.title,
     body: row.body,
     read: Boolean(row.readAt),

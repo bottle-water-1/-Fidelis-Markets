@@ -7,15 +7,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { timeAgo } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
-
-type Notification = {
-  id: string;
-  type: string;
-  title: string;
-  body: string;
-  read: boolean;
-  createdAt: string;
-};
+import type { NotificationItem } from "@/lib/notifications";
 
 const ICONS: Record<string, IconName> = {
   verification: "Mail",
@@ -32,7 +24,7 @@ const ICONS: Record<string, IconName> = {
 };
 
 const HREFS: Record<string, string> = {
-  verification: "/verify/required",
+  verification: "/verify",
   kyc: "/verify",
   deposit: "/wallet/deposit",
   withdrawal: "/wallet/withdraw",
@@ -49,7 +41,7 @@ export function NotificationsPanel({
   initialNotifications,
   initialUnread,
 }: {
-  initialNotifications: Notification[];
+  initialNotifications: NotificationItem[];
   initialUnread: number;
 }) {
   const router = useRouter();
@@ -62,7 +54,7 @@ export function NotificationsPanel({
     try {
       const response = await fetch("/api/notifications?limit=8", { cache: "no-store" });
       if (!response.ok) return;
-      const json = (await response.json()) as { notifications?: Notification[]; unread?: number };
+      const json = (await response.json()) as { notifications?: NotificationItem[]; unread?: number };
       if (Array.isArray(json.notifications)) setItems(json.notifications);
       if (typeof json.unread === "number") setUnread(json.unread);
     } catch {

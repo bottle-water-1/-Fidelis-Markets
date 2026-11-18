@@ -23,6 +23,8 @@ import {
   cmsSections,
   legalDocuments,
   notifications,
+  demoAccounts,
+  demoTrades,
 } from "@/db/schema";
 import * as schema from "@/db/schema";
 import type { Db } from "@/db/client";
@@ -38,7 +40,7 @@ import {
   userCashBalanceCents,
 } from "@/lib/ledger";
 import { recordAudit } from "@/lib/audit";
-import { INSTRUMENTS } from "@/lib/market";
+import { INSTRUMENTS, getQuote } from "@/lib/market";
 
 export type SeedSummary = {
   adminEmail: string;
@@ -978,12 +980,91 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     // A few starter notifications for the primary demo client.
     const primary = await findUserByEmail(db, userEmail);
     if (primary) {
-      const existing = await queryRows<{ n: number }>(db, sql`select count(*)::int as n from notifications where user_id = ${primary.id}`);
-      if (Number(existing[0]?.n ?? 0) === 0) {
-        await db.insert(notifications).values([
-          { id: crypto.randomUUID(), userId: primary.id, type: "verification", title: "Welcome to Fidelis Markets", body: "Your account is ready. Complete verification to unlock all features." },
-          { id: crypto.randomUUID(), userId: primary.id, type: "trade", title: "Practice desk is ready", body: "Explore trades with your $100,000 practice balance." },
+      const starterNotifications = [
+        { type: "verification", title: "Welcome to Fidelis Markets", body: "Your account is ready. Complete verification to unlock all features.", createdAt: daysAgo(4, 10) },
+        { type: "trade", title: "Practice desk is ready", body: "Explore trades with your $100,000 practice balance.", createdAt: daysAgo(3, 15) },
+        { type: "security", title: "New sign-in recorded", body: "A sign-in to your account was recorded. If this was not you, review your account security.", createdAt: daysAgo(2, 8) },
+        { type: "deposit", title: "Funding request submitted", body: "Your recent funding request is awaiting review. Track its status in Transactions.", createdAt: daysAgo(1, 13) },
+        { type: "plan", title: "Portfolio summary available", body: "Your latest allocation summary is ready in My Portfolio.", createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000) },
+      ];
+      for (const item of starterNotifications) {
+        const existing = await queryRows<{ n: number }>(db, sql`select count(*)::int as n from notifications where user_id = ${primary.id} and title = ${item.title}`);
+        if (Number(existing[0]?.n ?? 0) === 0) {
+          await db.insert(notifications).values({ id: crypto.randomUUID(), userId: primary.id, ...item });
+        }
+      }
+
+      // Seeded practice history so the demo workspace has a lived-in chart,
+      // outcome mix and a live countdown on first load. Runs once per client.
+      const existingTrades = await queryRows<{ n: number }>(db, sql`select count(*)::int as n from demo_trades where user_id = ${primary.id}`);
+      if (Number(existingTrades[0]?.n ?? 0) === 0) {
+        const now = Date.now();
+        const history = [
+          { symbol: "BTC", direction: "buy" as const, amount: 25_000, leverage: 1, profit: 21_250, days: 3, hour: 11, factor: 1.0085 },
+          { symbol: "ETH", direction: "sell" as const, amount: 18_000, leverage: 2, profit: -18_000, days: 2, hour: 14, factor: 1.01 },
+          { symbol: "EURUSD", direction: "buy" as const, amount: 50_000, leverage: 1, profit: 42_500, days: 1, hour: 9, factor: 1.0085 },
+          { symbol: "AAPL", direction: "buy" as const, amount: 32_000, leverage: 1, profit: 0, days: 0, hour: 8, factor: 1 },
+          { symbol: "SOL", direction: "sell" as const, amount: 15_000, leverage: 5, profit: -15_000, days: 0, hour: 6, factor: 1.01 },
+        ];
+        const settled = history.map((item) => {
+          const openedAt = daysAgo(item.days, item.hour);
+          const closedAt = new Date(openedAt.getTime() + 300_000);
+          const entryPrice = getQuote(item.symbol, openedAt.getTime())?.price ?? 0;
+          const exitPrice = Number((entryPrice * item.factor).toFixed(6));
+          return {
+            id: crypto.randomUUID(),
+            userId: primary.id,
+            symbol: item.symbol,
+            assetName: INSTRUMENTS.find((i) => i.symbol === item.symbol)?.name ?? item.symbol,
+            direction: item.direction,
+            amountCents: item.amount,
+            leverage: item.leverage,
+            durationSeconds: 300,
+            entryPrice: String(entryPrice),
+            exitPrice: String(exitPrice),
+            status: item.profit > 0 ? "won" : item.profit < 0 ? "lost" : "closed",
+            payoutCents: item.amount + item.profit,
+            profitCents: item.profit,
+            openedAt,
+            expiresAt: closedAt,
+            closedAt,
+          };
+        });
+
+        const openSymbol = "XAUUSD";
+        const openAmount = 40_000;
+        const openOpenedAt = new Date(now - 30_000);
+        const openExpiresAt = new Date(now + 270_000);
+        const openEntry = getQuote(openSymbol, openOpenedAt.getTime())?.price ?? 0;
+        await db.insert(demoTrades).values([
+          ...settled,
+          {
+            id: crypto.randomUUID(),
+            userId: primary.id,
+            symbol: openSymbol,
+            assetName: INSTRUMENTS.find((i) => i.symbol === openSymbol)?.name ?? openSymbol,
+            direction: "buy",
+            amountCents: openAmount,
+            leverage: 1,
+            durationSeconds: 300,
+            entryPrice: String(openEntry),
+            exitPrice: null,
+            status: "open",
+            payoutCents: 0,
+            profitCents: 0,
+            openedAt: openOpenedAt,
+            expiresAt: openExpiresAt,
+            closedAt: null,
+          },
         ]);
+
+        await db.insert(demoAccounts).values({ userId: primary.id, balanceCents: 10_000_000 }).onConflictDoNothing();
+        const account = await db.select().from(demoAccounts).where(eq(demoAccounts.userId, primary.id)).limit(1);
+        const settledProfit = settled.reduce((sum, trade) => sum + trade.profitCents, 0);
+        await db
+          .update(demoAccounts)
+          .set({ balanceCents: Number(account[0]?.balanceCents ?? 10_000_000) + settledProfit - openAmount, updatedAt: new Date() })
+          .where(eq(demoAccounts.userId, primary.id));
       }
     }
   }

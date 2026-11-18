@@ -12,19 +12,11 @@ import type { Locale } from "@/lib/i18n";
 import { cn, formatMoney, initials, titleCase } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth/session";
 import type { Quote } from "@/lib/market";
+import type { NotificationItem } from "@/lib/notifications";
 import { MarketTicker } from "@/components/app/market-ticker";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
-
-type Notification = {
-  id: string;
-  type: string;
-  title: string;
-  body: string;
-  read: boolean;
-  createdAt: string;
-};
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
@@ -119,7 +111,7 @@ export function AppShell({
   balanceCents: number;
   locale: Locale;
   quotes: Quote[];
-  notifications: Notification[];
+  notifications: NotificationItem[];
   unread: number;
   children: React.ReactNode;
 }) {

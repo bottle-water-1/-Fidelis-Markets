@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, Stat } from "@/components/ui/card";
@@ -8,11 +9,22 @@ import { ResetDemoButton } from "@/components/app/reset-demo-button";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { demoStats, ensureDemoAccount, getDemoAccount, listDemoTrades, settleExpiredTrades } from "@/lib/demo-trading";
+import { INSTRUMENTS } from "@/lib/market";
 import { cn, formatMoney, timeAgo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Demo Trading" };
 
-export default async function DemoTradingPage() {
+export default async function DemoTradingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ symbol?: string | string[] }>;
+}) {
+  const requested = (await searchParams).symbol;
+  const rawSymbol = Array.isArray(requested) ? requested[0] : requested;
+  const initialSymbol = INSTRUMENTS.find(
+    (item) => item.symbol.toUpperCase() === rawSymbol?.toUpperCase(),
+  )?.symbol;
+
   const user = await requireUser("/trade/demo");
   const db = await getDb();
   await settleExpiredTrades(db, user.id);
@@ -47,6 +59,14 @@ export default async function DemoTradingPage() {
         </div>
       </div>
 
+      {initialSymbol && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand/25 bg-brand/[0.06] px-4 py-2.5 text-[0.78rem] text-soft">
+          <Icon name="Info" size={15} className="text-brand-soft" />
+          <span>Asset preselected from your link: <strong className="font-semibold text-white">{initialSymbol}</strong></span>
+          <Link href="/trade/demo" className="ml-auto text-[0.74rem] font-semibold text-brand-soft hover:underline">Clear</Link>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Demo balance" value={formatMoney(account.balanceCents)} sub="Virtual USD" icon={<Icon name="Wallet" size={17} />} />
         <Stat label="Total trades" value={String(stats.total)} sub={`${stats.active} active`} icon={<Icon name="BarChart3" size={17} />} />
@@ -58,7 +78,7 @@ export default async function DemoTradingPage() {
         <Card>
           <CardHeader title="Place demo trade" subtitle="Simulated duration trade" icon={<Icon name="CandlestickChart" size={16} />} />
           <CardBody>
-            <DemoTradePanel balanceCents={account.balanceCents} />
+            <DemoTradePanel balanceCents={account.balanceCents} initialSymbol={initialSymbol} />
           </CardBody>
         </Card>
 

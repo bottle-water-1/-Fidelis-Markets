@@ -288,7 +288,6 @@ async function main() {
     "/investments/performance",
     "/trade/markets",
     "/trade/demo",
-    "/trade/demo/dashboard",
     "/trade/history",
     "/trade/signals",
     "/trade/bots",
@@ -298,10 +297,20 @@ async function main() {
     "/credit/history",
     "/referrals",
     "/support",
-    "/notifications",
   ]) {
     const res = await request(path, { jar: userJar });
     check(`GET ${path} renders`, res.status === 200, `status ${res.status}`);
+  }
+
+  // Dedicated workspaces replacing the generic section placeholders.
+  for (const [path, marker] of [
+    ["/notifications", "Notification inbox"],
+    ["/trade/demo/dashboard", "Open positions"],
+    ["/trade/demo?symbol=BTC", "Asset preselected from your link"],
+  ]) {
+    const res = await request(path, { jar: userJar });
+    const html = await res.text();
+    check(`GET ${path} renders (${marker})`, res.status === 200 && html.includes(marker), `status ${res.status}`);
   }
 
   // Phase 1 basic API flow: create deposit request
