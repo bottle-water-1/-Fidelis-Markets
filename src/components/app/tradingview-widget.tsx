@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * Mounts a TradingView embed widget lazily.
@@ -13,18 +14,20 @@ import { useEffect, useRef, useState } from "react";
  * The fixed height lives on the outer wrapper, not on the embed container:
  * TradingView rewrites the container's inline height (usually to `100%`), so
  * giving the wrapper the height keeps the card stable and stops the chart
- * from collapsing to its default 150px.
+ * from collapsing to its default 150px. `className` lets a placement scope
+ * its own styling (the top-bar ticker tints its hardcoded gray background to
+ * the site ink colour).
  */
 export function TradingViewWidget({
   scriptSrc,
   config,
   height,
-  compact = false,
+  className,
 }: {
   scriptSrc: string;
   config: Record<string, unknown>;
   height: number;
-  compact?: boolean;
+  className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -87,7 +90,7 @@ export function TradingViewWidget({
   }, [visible, scriptSrc, configJson]);
 
   return (
-    <div className="w-full">
+    <div className={cn("w-full", className)}>
       <div
         className="relative w-full overflow-hidden rounded-lg border border-line/60"
         style={{ height }}
@@ -109,26 +112,6 @@ export function TradingViewWidget({
           ref={containerRef}
           className="tradingview-widget-container h-full w-full overflow-hidden"
         />
-      </div>
-      <div
-        className={
-          compact
-            ? "tv-attribution pt-0.5 text-right leading-none"
-            : "tv-attribution px-1 pt-1.5 text-right"
-        }
-      >
-        <a
-          href="https://www.tradingview.com/"
-          target="_blank"
-          rel="noopener nofollow"
-          className={
-            compact
-              ? "text-[0.62rem] text-muted/70 transition-colors hover:text-brand-soft"
-              : "text-[0.62rem] text-muted/80 transition-colors hover:text-brand-soft"
-          }
-        >
-          Track all markets on TradingView
-        </a>
       </div>
     </div>
   );

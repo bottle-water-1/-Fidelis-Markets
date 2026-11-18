@@ -234,7 +234,7 @@ export function AppShell({
               </div>
               <NotificationsPanel initialNotifications={notifications} initialUnread={unread} />
 
-              <div ref={menuRef} className="relative">
+              <div ref={menuRef} className="relative z-50">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((value) => !value)}
@@ -295,7 +295,7 @@ export function AppShell({
               scriptSrc={TRADINGVIEW_SCRIPTS.tickerTape}
               config={TICKER_CONFIG}
               height={58}
-              compact
+              className="tv-ticker-tint"
             />
           </div>
         </header>
