@@ -8,30 +8,21 @@ import {
 } from "@/db/schema";
 import type { Db, Executor } from "@/db/client";
 import {
+  DEPOSIT_METHODS,
+  DEPOSIT_METHOD_LABELS,
+  type DepositMethod,
+} from "@/lib/deposit-methods";
+import {
   ensurePlatformAccount,
   ensureUserAccount,
   postTransaction,
 } from "@/lib/ledger";
 
-/** Selectable deposit rails. Legacy DB values are kept only for old records. */
-export const DEPOSIT_METHODS = [
-  "usdt_trc20",
-  "usdt_erc20",
-  "bitcoin",
-  "ethereum",
-] as const;
-
-export type DepositMethod = (typeof DEPOSIT_METHODS)[number];
+export { DEPOSIT_METHODS, DEPOSIT_METHOD_LABELS } from "@/lib/deposit-methods";
+export type { DepositMethod } from "@/lib/deposit-methods";
 
 export const DEPOSIT_STATUSES = ["pending", "approved", "rejected", "cancelled"] as const;
 export type DepositStatus = (typeof DEPOSIT_STATUSES)[number];
-
-export const DEPOSIT_METHOD_LABELS: Record<DepositMethod, string> = {
-  usdt_trc20: "USDT (TRC20)",
-  usdt_erc20: "USDT (ERC20)",
-  bitcoin: "Bitcoin",
-  ethereum: "Ethereum",
-};
 
 export type DepositRecord = {
   id: string;

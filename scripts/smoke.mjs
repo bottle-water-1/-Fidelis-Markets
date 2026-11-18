@@ -226,6 +226,11 @@ async function main() {
     dashboard.status === 200 && /Welcome back/i.test(dashboardHtml),
     `status ${dashboard.status}`,
   );
+  check(
+    "Header ticker scrolls with the page",
+    dashboardHtml.includes("relative z-30") && !dashboardHtml.includes("sticky top-0"),
+    "header must not be sticky",
+  );
 
   // Client read APIs used by the polished UI.
   for (const path of [
@@ -307,6 +312,7 @@ async function main() {
     ["/notifications", "Notification inbox"],
     ["/trade/demo/dashboard", "Open positions"],
     ["/trade/demo?symbol=BTC", "Asset preselected from your link"],
+    ["/trade/markets", "Live trading"],
   ]) {
     const res = await request(path, { jar: userJar });
     const html = await res.text();
@@ -333,6 +339,18 @@ async function main() {
     "GET /api/deposits lists client deposits",
     depList.status === 200 && depListBody.ok === true && Array.isArray(depListBody.deposits),
     `status ${depList.status}`,
+  );
+
+  const paymentPage = await request(`/wallet/deposit/${depBody.deposit?.id ?? "missing"}/pay`, {
+    jar: userJar,
+  });
+  const paymentHtml = await paymentPage.text();
+  check(
+    "Deposit proceed opens the payment and proof page",
+    paymentPage.status === 200 &&
+      paymentHtml.includes("Complete your deposit") &&
+      paymentHtml.includes("Upload payment proof"),
+    `status ${paymentPage.status}`,
   );
 
   // Guard: client cannot review deposits
@@ -372,6 +390,7 @@ async function main() {
     "/api/admin/users",
     "/api/admin/kyc",
     "/api/admin/deposits",
+    "/api/admin/deposits/wallets",
     "/api/admin/withdrawals",
     "/api/admin/ledger",
     "/api/admin/plans",
@@ -432,7 +451,96 @@ async function main() {
   check("GET /admin/security renders security page", adminSecurity.status === 200, `status ${adminSecurity.status}`);
 
   const adminSettings = await request("/admin/settings", { jar: adminJar });
-  check("GET /admin/settings renders settings", adminSettings.status === 200, `status ${adminSettings.status}`);
+  const adminSettingsHtml = await adminSettings.text();
+  check(
+    "GET /admin/settings renders deposit wallet configuration",
+    adminSettings.status === 200 && adminSettingsHtml.includes("Deposit wallets"),
+    `status ${adminSettings.status}`,
+  );
+
+  // Admin-configured wallets must reach the client payment page.
+  const walletsBeforeRes = await request("/api/admin/deposits/wallets", { jar: adminJar });
+  const walletsBeforeBody = await walletsBeforeRes.json().catch(() => ({}));
+  const originalWallets = Array.isArray(walletsBeforeBody.wallets) ? walletsBeforeBody.wallets : [];
+  check(
+    "GET /api/admin/deposits/wallets returns all rails",
+    walletsBeforeRes.status === 200 && originalWallets.length === 4,
+    `status ${walletsBeforeRes.status}`,
+  );
+  const smokeWallets = originalWallets.map((wallet) =>
+    wallet.method === "usdt_trc20"
+      ? {
+          ...wallet,
+          coin: "USDT",
+          network: "TRON (TRC20)",
+          address: "TDemoSmokeWallet123456",
+          active: true,
+        }
+      : wallet,
+  );
+  const walletPut = await request("/api/admin/deposits/wallets", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(smokeWallets),
+    jar: adminJar,
+  });
+  const walletPutBody = await walletPut.json().catch(() => ({}));
+  check(
+    "PUT /api/admin/deposits/wallets saves a method-specific address",
+    walletPut.status === 200 && walletPutBody.ok === true,
+    `status ${walletPut.status} ${JSON.stringify(walletPutBody).slice(0, 120)}`,
+  );
+
+  const walletPaymentPage = await request(`/wallet/deposit/${depBody.deposit?.id ?? "missing"}/pay`, {
+    jar: userJar,
+  });
+  const walletPaymentHtml = await walletPaymentPage.text();
+  check(
+    "Payment page shows the configured address and QR code",
+    walletPaymentPage.status === 200 &&
+      walletPaymentHtml.includes("TDemoSmokeWallet123456") &&
+      walletPaymentHtml.includes("data:image"),
+    `status ${walletPaymentPage.status}`,
+  );
+
+  const proofForm = new FormData();
+  proofForm.set(
+    "proof",
+    new Blob([Buffer.from("89504e470d0a1a0a", "hex")], { type: "image/png" }),
+    "smoke-proof.png",
+  );
+  const proofUpload = await request(`/api/deposits/${depBody.deposit?.id ?? "missing"}/proof`, {
+    method: "POST",
+    body: proofForm,
+    jar: userJar,
+  });
+  const proofBody = await proofUpload.json().catch(() => ({}));
+  check(
+    "Payment page can upload proof of payment",
+    proofUpload.status === 200 && proofBody.ok === true && Boolean(proofBody.deposit?.proofKey),
+    `status ${proofUpload.status} ${JSON.stringify(proofBody).slice(0, 120)}`,
+  );
+
+  const clientWalletPut = await request("/api/admin/deposits/wallets", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(smokeWallets),
+    jar: userJar,
+  });
+  check(
+    "Client cannot change deposit wallets",
+    [401, 403].includes(clientWalletPut.status),
+    `status ${clientWalletPut.status}`,
+  );
+
+  if (originalWallets.length === 4) {
+    await request("/api/admin/deposits/wallets", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(originalWallets),
+      jar: adminJar,
+    });
+  }
 
   for (const [path, marker] of [
     ["/admin/kyc", "KYC review queue"],

@@ -12,6 +12,8 @@ export const runtime = "nodejs";
 const PROOF_MIME_EXTENSIONS: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
   "application/pdf": "pdf",
 };
 const MAX_PROOF_BYTES = 10 * 1024 * 1024;
@@ -59,7 +61,7 @@ export async function POST(
   }
   const extension = PROOF_MIME_EXTENSIONS[file.type];
   if (!extension) {
-    return NextResponse.json({ error: "Upload a PDF, PNG or JPEG file." }, { status: 400 });
+    return NextResponse.json({ error: "Upload a PDF, PNG, JPEG, WEBP or GIF file." }, { status: 400 });
   }
 
   try {

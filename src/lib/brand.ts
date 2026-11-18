@@ -54,7 +54,7 @@ export const APP_NAV: NavGroup[] = [
     items: [
       { label: "Demo Trading", href: "/trade/demo", icon: "FlaskConical" },
       { label: "Demo Dashboard", href: "/trade/demo/dashboard", icon: "Gauge" },
-      { label: "Live Markets", href: "/trade/markets", icon: "CandlestickChart" },
+      { label: "Live Trading", href: "/trade/markets", icon: "CandlestickChart" },
       { label: "Trading History", href: "/trade/history", icon: "History" },
       { label: "Copy Trading", href: "/trade/copy", icon: "Users" },
       { label: "AI Trading Bots", href: "/trade/bots", icon: "Bot" },

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, Stat } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { DepositWalletForm } from "@/components/admin/deposit-wallet-form";
 import { PlatformStatusForm } from "@/components/admin/platform-status-form";
 import { requireStaff } from "@/lib/auth/session";
 import { getDb, databaseDriver, getSetting, isDemoMode, listSettings } from "@/lib/db";
+import { getDepositWallets } from "@/lib/deposit-wallets";
 import { can, PERMISSIONS, ROLE_LABELS, ROLE_PERMISSIONS } from "@/lib/rbac";
 import { formatDateTime } from "@/lib/utils";
 
@@ -16,6 +18,7 @@ export default async function AdminSettingsPage() {
   const settings = await listSettings(db);
   const demo = await isDemoMode(db);
   const status = (await getSetting(db, "platform_status")) ?? "operational";
+  const depositWallets = await getDepositWallets(db);
   const canManage = can(staff.role, "settings.manage");
 
   const env = [
@@ -76,6 +79,17 @@ export default async function AdminSettingsPage() {
           </CardBody>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader
+          title="Deposit wallets"
+          subtitle="Address, network and QR target shown per payment method"
+          icon={<Icon name="Wallet" size={16} />}
+        />
+        <CardBody>
+          <DepositWalletForm initialWallets={depositWallets} canManage={canManage} />
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader title="Role / permission matrix" subtitle="Code-defined permissions enforced server-side" />

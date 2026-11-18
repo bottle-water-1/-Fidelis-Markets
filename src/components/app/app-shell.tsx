@@ -206,7 +206,8 @@ export function AppShell({
       )}
 
       <div className="lg:pl-[268px]">
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/90 backdrop-blur-xl">
+        {/* Only the sidebar is fixed; the header and ticker scroll with the page. */}
+        <header className="relative z-30 border-b border-line/70 bg-ink/90 backdrop-blur-xl">
           <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
