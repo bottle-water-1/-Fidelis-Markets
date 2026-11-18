@@ -290,11 +290,12 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="border-t border-line/50 bg-ink-2/40 px-4 py-1.5 sm:px-6">
+          <div className="border-t border-line/50 bg-ink-2/40 px-4 py-0.5 sm:px-6">
             <TradingViewWidget
               scriptSrc={TRADINGVIEW_SCRIPTS.tickerTape}
               config={TICKER_CONFIG}
-              height={46}
+              height={58}
+              compact
             />
           </div>
         </header>

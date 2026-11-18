@@ -1,14 +1,16 @@
 /**
  * Shared configuration for the TradingView embed widgets.
  *
- * `backgroundColor` mirrors the `--color-panel` token declared in
- * src/app/globals.css (#0a111e) — the same colour used by the dashboard
- * cards (`bg-panel/80`). Reading it from the stylesheet rather than guessing
- * keeps the embeds visually consistent with the existing dark theme.
+ * `backgroundColor` matches the dashboard card surface: `--color-panel`
+ * (#0a111e) declared in src/app/globals.css. The embeds are deliberately
+ * opaque (`isTransparent: false`): TradingView's transparent mode leaves the
+ * iframe document's canvas unset, which Chromium paints white — clashing
+ * badly with the dark navy theme. An opaque card-coloured surface blends
+ * seamlessly instead.
  */
 export const TRADINGVIEW_BASE_CONFIG = {
   colorTheme: "dark",
-  isTransparent: true,
+  isTransparent: false,
   locale: "en",
   backgroundColor: "#0a111e",
 } as const;

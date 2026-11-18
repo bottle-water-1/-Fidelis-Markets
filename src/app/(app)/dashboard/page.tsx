@@ -46,34 +46,39 @@ const CHART_CONFIG = {
 
 const MARKET_QUOTES_CONFIG = {
   ...TRADINGVIEW_BASE_CONFIG,
-  groups: [
+  // TradingView's embed script only accepts `symbolsGroups` (camelCase), with
+  // `name`/`displayName` on each entry. `groups` / `proName` are silently
+  // dropped and the widget falls back to default indices.
+  symbolsGroups: [
     {
-      title: "Crypto",
+      name: "Crypto",
+      originalName: "Crypto",
       symbols: [
-        { proName: "BINANCE:BTCUSDT", title: "Bitcoin" },
-        { proName: "BINANCE:ETHUSDT", title: "Ethereum" },
-        { proName: "BINANCE:SOLUSDT", title: "Solana" },
+        { name: "BINANCE:BTCUSDT", displayName: "Bitcoin" },
+        { name: "BINANCE:ETHUSDT", displayName: "Ethereum" },
+        { name: "BINANCE:SOLUSDT", displayName: "Solana" },
       ],
     },
     {
-      title: "Forex",
+      name: "Forex",
+      originalName: "Forex",
       symbols: [
-        { proName: "FX:EURUSD", title: "Euro / US Dollar" },
-        { proName: "FX:GBPUSD", title: "British Pound / US Dollar" },
+        { name: "FX:EURUSD", displayName: "Euro / US Dollar" },
+        { name: "FX:GBPUSD", displayName: "British Pound / US Dollar" },
       ],
     },
   ],
   showSymbolLogo: true,
-  displayMode: "regular",
 };
 
 const TIMELINE_CONFIG = {
   ...TRADINGVIEW_BASE_CONFIG,
-  feedMode: "market",
+  // `feedMode` is not a supported embed property — `market` alone selects the
+  // market feed. Explicit dimensions stop the 830px default from overflowing.
   market: "crypto",
   displayMode: "regular",
   width: "100%",
-  height: "100%",
+  height: 420,
 };
 
 export default async function DashboardPage() {
