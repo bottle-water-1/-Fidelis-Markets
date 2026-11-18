@@ -12,7 +12,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DEMO_MODE: z.string().trim().optional(),
   PROVIDER_MODE: z.enum(["mock", "live"]).default("mock"),
-  DATABASE_URL: z.string().trim().min(1).optional(),
+  DATABASE_URL: z.string().trim().optional(),
+  HEALTH_PROBE_TOKEN: z.string().trim().optional(),
   APP_NAME: z.string().trim().min(1).default("Fidelis Markets"),
 });
 
@@ -24,6 +25,10 @@ export type AppConfig = {
   /** True only when mock providers are deliberately exposing demo tokens/codes. */
   demoSinkEnabled: boolean;
   databaseUrl?: string;
+  /** Full health probes are disabled in live mode unless this token is supplied. */
+  healthProbeToken?: string;
+  /** Live mode never forwards arbitrary UI text to a public translation proxy. */
+  translationProxyEnabled: boolean;
   appName: string;
 };
 
@@ -45,6 +50,8 @@ export function parseConfig(env: Record<string, string | undefined> = process.en
   const raw = parsed.data;
   const demoMode = parseBoolean("DEMO_MODE", raw.DEMO_MODE, true);
   const liveMode = raw.PROVIDER_MODE === "live";
+  const databaseUrl = raw.DATABASE_URL || undefined;
+  const healthProbeToken = raw.HEALTH_PROBE_TOKEN || undefined;
 
   if (liveMode && demoMode) {
     throw new Error("DEMO_MODE must be false when PROVIDER_MODE=live");
@@ -52,7 +59,7 @@ export function parseConfig(env: Record<string, string | undefined> = process.en
   if (!liveMode && !demoMode) {
     throw new Error("PROVIDER_MODE=mock requires DEMO_MODE=true");
   }
-  if (liveMode && !raw.DATABASE_URL) {
+  if (liveMode && !databaseUrl) {
     throw new Error("DATABASE_URL is required when PROVIDER_MODE=live");
   }
 
@@ -62,7 +69,9 @@ export function parseConfig(env: Record<string, string | undefined> = process.en
     providerMode: raw.PROVIDER_MODE,
     liveMode,
     demoSinkEnabled: !liveMode && demoMode,
-    databaseUrl: raw.DATABASE_URL,
+    databaseUrl,
+    healthProbeToken,
+    translationProxyEnabled: !liveMode,
     appName: raw.APP_NAME,
   };
 }

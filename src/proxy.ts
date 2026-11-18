@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { config as appConfig } from "@/lib/config";
 
 /**
  * Request correlation, baseline security headers and cheap cookie-presence
@@ -16,6 +17,18 @@ export function proxy(request: NextRequest) {
   const cookie = request.headers.get("cookie") ?? "";
   const hasUser = /(?:^|;\s*)fm_user=/.test(cookie);
   const hasAdmin = /(?:^|;\s*)fm_admin=/.test(cookie);
+  const method = request.method.toUpperCase();
+  const mutatingApi =
+    pathname.startsWith("/api/") && ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+  let sameOrigin = false;
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      sameOrigin = new URL(origin).host === url.host;
+    } catch {
+      sameOrigin = false;
+    }
+  }
 
   function decorate(response: NextResponse): NextResponse {
     response.headers.set("x-request-id", requestId);
@@ -33,7 +46,14 @@ export function proxy(request: NextRequest) {
   }
 
   let response: NextResponse;
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+  if (appConfig.liveMode && mutatingApi && !sameOrigin) {
+    // Live deployments require a browser Origin header on state changes. This
+    // blocks cross-site writes while leaving same-origin browser flows intact.
+    response = NextResponse.json(
+      { error: "Cross-site requests are not allowed." },
+      { status: 403 },
+    );
+  } else if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     response = hasAdmin
       ? NextResponse.next({ request: { headers } })
       : NextResponse.redirect(new URL("/admin/login", url));

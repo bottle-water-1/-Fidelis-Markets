@@ -48,7 +48,7 @@ is `DATABASE_URL`.
 | Mode | Settings | Behaviour |
 | --- | --- | --- |
 | Demo (default) | `PROVIDER_MODE=mock`, `DEMO_MODE=true` | All providers are simulated. The local demo works with PGlite and may show demo verification tokens/codes through the explicit demo sink. |
-| Live (fail-closed) | `PROVIDER_MODE=live`, `DEMO_MODE=false`, real `DATABASE_URL` | Demo token/code responses are suppressed. `providers()` throws until real payment, KYC, market data, execution, wallet and notification adapters are installed. |
+| Live (fail-closed) | `PROVIDER_MODE=live`, `DEMO_MODE=false`, real `DATABASE_URL` | Demo token/code responses are suppressed. `providers()` throws until real payment, KYC, market data, execution, wallet and notification adapters are installed. State changes require a same-origin browser request, detailed health probes require `HEALTH_PROBE_TOKEN`, and arbitrary UI text is never forwarded to the public translation proxy. |
 
 Live mode is a technical gate, not a real-money launch. Licensing, KYC/AML, custody,
 legal review, disclosures and audits are still required; see `SITE_SPECIFICATION.md` §13.2.
@@ -57,6 +57,7 @@ legal review, disclosures and audits are still required; see `SITE_SPECIFICATION
 | --- | --- |
 | `PROVIDER_MODE` | `mock` (default) or `live`. Live fails closed until real adapters exist. |
 | `DATABASE_URL` | PostgreSQL connection string. Omit to use local PGlite; required in live mode. |
+| `HEALTH_PROBE_TOKEN` | Enables detailed health probes in live mode via `x-health-token` or `?token=`. Leave unset to disable them. |
 | `PGSSL` | `true` / `false`. Defaults to on for non-localhost hosts. |
 | `PG_POOL_MAX` | Connection pool size (default `5`). |
 | `AUTO_MIGRATE` | Run migrations on connect (default `false`; prefer `npm run db:migrate` on deploy). |

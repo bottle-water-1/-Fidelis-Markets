@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { ledgerStats } from "@/lib/ledger";
 import { pendingMigrationFiles } from "@/db/migrate";
 import { providers } from "@/lib/providers";
+import { config } from "@/lib/config";
 import { increment, observeDuration, observabilitySnapshot } from "@/lib/observability";
 import { sql } from "drizzle-orm";
 
@@ -57,6 +58,17 @@ export async function GET(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? "unknown";
   const started = Date.now();
   increment("health.requests", { probe: request.nextUrl.searchParams.get("probe") ?? "full" });
+
+  if (config.liveMode && request.nextUrl.searchParams.get("probe") !== "live") {
+    const supplied =
+      request.headers.get("x-health-token") ?? request.nextUrl.searchParams.get("token");
+    if (!config.healthProbeToken || supplied !== config.healthProbeToken) {
+      return NextResponse.json(
+        { error: "Not found" },
+        { status: 404, headers: { "cache-control": "no-store" } },
+      );
+    }
+  }
 
   if (request.nextUrl.searchParams.get("probe") === "live") {
     return NextResponse.json(

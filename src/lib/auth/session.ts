@@ -15,6 +15,7 @@ import { findStaffById } from "@/lib/staff";
 import { findUserById } from "@/lib/users";
 import { activeImpersonation, IMPERSONATION_COOKIE } from "@/lib/hardening";
 import { can, type Permission, type StaffRole } from "@/lib/rbac";
+import { config } from "@/lib/config";
 
 export type SessionUser = {
   id: string;
@@ -47,6 +48,15 @@ async function requestMeta() {
   };
 }
 
+function cookieOptions() {
+  return {
+    httpOnly: true as const,
+    sameSite: config.liveMode ? ("strict" as const) : ("lax" as const),
+    secure: config.liveMode || process.env.NODE_ENV === "production",
+    path: "/",
+  };
+}
+
 export async function startUserSession(userId: string) {
   const meta = await requestMeta();
   const db = await getDb();
@@ -56,12 +66,7 @@ export async function startUserSession(userId: string) {
     ...meta,
   });
   const jar = await cookies();
-  jar.set(SESSION_COOKIE.user, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  jar.set(SESSION_COOKIE.user, token, cookieOptions());
   return expiresAt;
 }
 
@@ -74,12 +79,7 @@ export async function startAdminSession(staffId: string) {
     ...meta,
   });
   const jar = await cookies();
-  jar.set(SESSION_COOKIE.admin, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  jar.set(SESSION_COOKIE.admin, token, cookieOptions());
   return expiresAt;
 }
 
@@ -90,13 +90,7 @@ export async function endSession(audience: Audience) {
     const db = await getDb();
     await revokeSession(db, token);
   }
-  jar.set(SESSION_COOKIE[audience], "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 0,
-  });
+  jar.set(SESSION_COOKIE[audience], "", { ...cookieOptions(), maxAge: 0 });
   if (audience === "user") await setViewAsCookie(null);
 }
 

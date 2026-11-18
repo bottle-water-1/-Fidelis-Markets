@@ -9,6 +9,7 @@ test("defaults to mock demo mode with the demo sink enabled", () => {
   assert.equal(config.demoMode, true);
   assert.equal(config.liveMode, false);
   assert.equal(config.demoSinkEnabled, true);
+  assert.equal(config.translationProxyEnabled, true);
 });
 
 test("accepts an explicit mock demo configuration", () => {
@@ -18,6 +19,16 @@ test("accepts an explicit mock demo configuration", () => {
   assert.equal(config.demoSinkEnabled, true);
 });
 
+test("treats empty optional strings as unset", () => {
+  const config = parseConfig({
+    PROVIDER_MODE: "mock",
+    DATABASE_URL: "",
+    HEALTH_PROBE_TOKEN: "",
+  });
+  assert.equal(config.databaseUrl, undefined);
+  assert.equal(config.healthProbeToken, undefined);
+});
+
 test("accepts live configuration only with demo disabled and a database", () => {
   const databaseUrl = "postgresql://user:pass@localhost:5432/fidelis";
   const config = parseConfig({
@@ -25,12 +36,15 @@ test("accepts live configuration only with demo disabled and a database", () => 
     PROVIDER_MODE: "live",
     DEMO_MODE: "false",
     DATABASE_URL: databaseUrl,
+    HEALTH_PROBE_TOKEN: "probe-token",
   });
   assert.equal(config.providerMode, "live");
   assert.equal(config.liveMode, true);
   assert.equal(config.demoMode, false);
   assert.equal(config.demoSinkEnabled, false);
   assert.equal(config.databaseUrl, databaseUrl);
+  assert.equal(config.healthProbeToken, "probe-token");
+  assert.equal(config.translationProxyEnabled, false);
 });
 
 test("rejects live mode while demo mode is enabled", () => {

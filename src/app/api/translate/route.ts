@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isLocale } from "@/lib/i18n";
 import { OFFLINE_LOCALES, offlineTranslation } from "@/lib/offline-catalogues";
 import { clientIp } from "@/lib/rate-limit";
+import { config } from "@/lib/config";
 import {
   chunkTexts,
   parseGoogleTranslation,
@@ -134,9 +135,9 @@ export async function POST(request: Request) {
   }
 
   if (missing.length > 0) {
-    if (offlineLocale) {
-      // Curated offline locales never call the upstream provider. Strings
-      // outside the core catalogue keep the English source text.
+    if (offlineLocale || !config.translationProxyEnabled) {
+      // Curated offline locales and live deployments never call the upstream
+      // provider. Strings outside the core catalogue keep the English source.
       for (const text of missing) translations[text] = text;
     } else {
       for (const chunk of chunkTexts(missing)) {
