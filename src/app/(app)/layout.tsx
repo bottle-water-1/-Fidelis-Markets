@@ -3,7 +3,6 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { userCashBalanceCents } from "@/lib/ledger";
 import { listNotifications, unreadNotificationCount } from "@/lib/notifications";
-import { getQuotes } from "@/lib/market";
 import { getLocale } from "@/lib/i18n-server";
 import { AppShell } from "@/components/app/app-shell";
 
@@ -23,7 +22,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={user}
       balanceCents={balanceCents}
       locale={locale}
-      quotes={getQuotes(["BTC", "ETH", "SOL", "EURUSD", "GBPUSD", "AAPL", "TSLA"])}
       notifications={notifications}
       unread={unread}
     >

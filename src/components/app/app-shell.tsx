@@ -11,12 +11,26 @@ import { APP_NAV, BRAND } from "@/lib/brand";
 import type { Locale } from "@/lib/i18n";
 import { cn, formatMoney, initials, titleCase } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth/session";
-import type { Quote } from "@/lib/market";
 import type { NotificationItem } from "@/lib/notifications";
-import { MarketTicker } from "@/components/app/market-ticker";
+import { TRADINGVIEW_BASE_CONFIG, TRADINGVIEW_SCRIPTS } from "@/lib/tradingview";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
+import { TradingViewWidget } from "@/components/app/tradingview-widget";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
+
+const TICKER_CONFIG = {
+  ...TRADINGVIEW_BASE_CONFIG,
+  symbols: [
+    { proName: "BINANCE:BTCUSDT", title: "BTC/USD" },
+    { proName: "BINANCE:ETHUSDT", title: "ETH/USD" },
+    { proName: "BINANCE:SOLUSDT", title: "SOL/USD" },
+    { proName: "FX:EURUSD", title: "EUR/USD" },
+    { proName: "FX:GBPUSD", title: "GBP/USD" },
+    { proName: "NASDAQ:AAPL", title: "AAPL" },
+  ],
+  showSymbolLogo: true,
+  displayMode: "adaptive",
+};
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
@@ -102,7 +116,6 @@ export function AppShell({
   user,
   balanceCents,
   locale,
-  quotes,
   notifications,
   unread,
   children,
@@ -110,7 +123,6 @@ export function AppShell({
   user: SessionUser;
   balanceCents: number;
   locale: Locale;
-  quotes: Quote[];
   notifications: NotificationItem[];
   unread: number;
   children: React.ReactNode;
@@ -279,7 +291,11 @@ export function AppShell({
           </div>
 
           <div className="border-t border-line/50 bg-ink-2/40 px-4 py-1.5 sm:px-6">
-            <MarketTicker initial={quotes} />
+            <TradingViewWidget
+              scriptSrc={TRADINGVIEW_SCRIPTS.tickerTape}
+              config={TICKER_CONFIG}
+              height={46}
+            />
           </div>
         </header>
 

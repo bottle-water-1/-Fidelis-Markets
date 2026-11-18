@@ -12,7 +12,8 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { accountBalanceCents, ensureUserAccount, userCashBalanceCents } from "@/lib/ledger";
 import { isKycApproved, kycStatusForUser } from "@/lib/kyc";
-import { getQuotes, formatQuotePrice } from "@/lib/market";
+import { TRADINGVIEW_BASE_CONFIG, TRADINGVIEW_SCRIPTS } from "@/lib/tradingview";
+import { TradingViewWidget } from "@/components/app/tradingview-widget";
 import { demoStats, listDemoTrades } from "@/lib/demo-trading";
 import { getReferralSummary } from "@/lib/referrals";
 import { listUserDeposits } from "@/lib/deposits";
@@ -27,6 +28,52 @@ const TRADE_META: Record<string, { label: string; tone: string }> = {
   won: { label: "Won", tone: "text-teal" },
   lost: { label: "Lost", tone: "text-rose" },
   closed: { label: "Closed", tone: "text-muted" },
+};
+
+const CHART_CONFIG = {
+  ...TRADINGVIEW_BASE_CONFIG,
+  autosize: true,
+  symbol: "BINANCE:BTCUSDT",
+  interval: "30",
+  timezone: "Etc/UTC",
+  theme: "dark",
+  style: "1",
+  allow_symbol_change: true,
+  hide_side_toolbar: false,
+  calendar: false,
+  support_host: "https://www.tradingview.com",
+};
+
+const MARKET_QUOTES_CONFIG = {
+  ...TRADINGVIEW_BASE_CONFIG,
+  groups: [
+    {
+      title: "Crypto",
+      symbols: [
+        { proName: "BINANCE:BTCUSDT", title: "Bitcoin" },
+        { proName: "BINANCE:ETHUSDT", title: "Ethereum" },
+        { proName: "BINANCE:SOLUSDT", title: "Solana" },
+      ],
+    },
+    {
+      title: "Forex",
+      symbols: [
+        { proName: "FX:EURUSD", title: "Euro / US Dollar" },
+        { proName: "FX:GBPUSD", title: "British Pound / US Dollar" },
+      ],
+    },
+  ],
+  showSymbolLogo: true,
+  displayMode: "regular",
+};
+
+const TIMELINE_CONFIG = {
+  ...TRADINGVIEW_BASE_CONFIG,
+  feedMode: "market",
+  market: "crypto",
+  displayMode: "regular",
+  width: "100%",
+  height: "100%",
 };
 
 export default async function DashboardPage() {
@@ -71,7 +118,6 @@ export default async function DashboardPage() {
   });
   const chartValues = curve.length > 1 ? curve : [0, 0];
 
-  const quotes = getQuotes(["BTC", "ETH", "EURUSD", "GBPUSD", "AAPL", "TSLA"]);
   const firstName = user.firstName || user.displayName.split(" ")[0] || "there";
   const dateLabel = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -141,6 +187,20 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
+          <Card className="overflow-hidden">
+            <CardHeader
+              title="Live chart"
+              subtitle="Bitcoin / US Dollar · 30-minute candles"
+            />
+            <CardBody className="pt-0">
+              <TradingViewWidget
+                scriptSrc={TRADINGVIEW_SCRIPTS.advancedChart}
+                config={CHART_CONFIG}
+                height={520}
+              />
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader
               title="Portfolio performance"
@@ -221,39 +281,18 @@ export default async function DashboardPage() {
         </div>
 
         <div className="space-y-4">
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader
               title="Market watch"
               subtitle="Indicative pricing"
               action={<Link href="/trade/markets" className="text-[0.72rem] font-semibold text-brand-soft hover:underline">All markets</Link>}
             />
-            <CardBody className="space-y-1 px-2">
-              {quotes.map((quote) => {
-                const up = quote.changePct >= 0;
-                return (
-                  <Link
-                    key={quote.symbol}
-                    href={`/trade/markets?symbol=${encodeURIComponent(quote.symbol)}`}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-white/[0.03]"
-                  >
-                    <span className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-ink-2/70 text-muted">
-                      <Icon name={quote.class === "crypto" ? "Bitcoin" : quote.class === "stocks" ? "BarChart3" : "Globe"} size={14} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[0.78rem] font-semibold text-white">{quote.symbol}</span>
-                      <span className="block truncate text-[0.64rem] text-muted">{quote.name}</span>
-                    </span>
-                    <span className="text-right">
-                      <span className="tabular block text-[0.78rem] font-semibold text-white">
-                        {formatQuotePrice(quote.price, quote.decimals)}
-                      </span>
-                      <span className={cn("tabular block text-[0.64rem] font-semibold", up ? "text-teal" : "text-rose")}>
-                        {up ? "+" : ""}{quote.changePct.toFixed(2)}%
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
+            <CardBody className="pt-0">
+              <TradingViewWidget
+                scriptSrc={TRADINGVIEW_SCRIPTS.marketQuotes}
+                config={MARKET_QUOTES_CONFIG}
+                height={360}
+              />
             </CardBody>
           </Card>
 
@@ -300,6 +339,20 @@ export default async function DashboardPage() {
             </ButtonLink>
           </div>
         </div>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <CardHeader
+          title="Top stories"
+          subtitle="Crypto market headlines"
+        />
+        <CardBody className="pt-0">
+          <TradingViewWidget
+            scriptSrc={TRADINGVIEW_SCRIPTS.timeline}
+            config={TIMELINE_CONFIG}
+            height={420}
+          />
+        </CardBody>
       </Card>
     </div>
   );
