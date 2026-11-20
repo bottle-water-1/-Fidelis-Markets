@@ -444,6 +444,50 @@ async function main() {
     `status ${adminUserDetail?.status ?? "no user link"}`,
   );
 
+  if (firstUserId) {
+    const loginActivity = await request(`/api/admin/users/${firstUserId}/sessions`, { jar: adminJar });
+    const loginActivityBody = await loginActivity.json().catch(() => ({}));
+    check(
+      "Admin can inspect user login activity",
+      loginActivity.status === 200 && loginActivityBody.ok === true && Array.isArray(loginActivityBody.sessions),
+      `status ${loginActivity.status}`,
+    );
+
+    const dashboardNotice = await request(`/api/admin/users/${firstUserId}/notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        channel: "in_app",
+        title: "Smoke dashboard notice",
+        body: "Admin action smoke check.",
+      }),
+      jar: adminJar,
+    });
+    const dashboardNoticeBody = await dashboardNotice.json().catch(() => ({}));
+    check(
+      "Admin can notify a user dashboard",
+      dashboardNotice.status === 200 && dashboardNoticeBody.ok === true,
+      `status ${dashboardNotice.status} ${JSON.stringify(dashboardNoticeBody).slice(0, 120)}`,
+    );
+
+    const emailNotice = await request(`/api/admin/users/${firstUserId}/notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        channel: "email",
+        title: "Smoke demo email",
+        body: "Admin action smoke check.",
+      }),
+      jar: adminJar,
+    });
+    const emailNoticeBody = await emailNotice.json().catch(() => ({}));
+    check(
+      "Admin can queue a demo email",
+      emailNotice.status === 200 && emailNoticeBody.ok === true && emailNoticeBody.channel === "email",
+      `status ${emailNotice.status} ${JSON.stringify(emailNoticeBody).slice(0, 120)}`,
+    );
+  }
+
   const adminAudit = await request("/admin/audit", { jar: adminJar });
   check("GET /admin/audit renders audit log", adminAudit.status === 200, `status ${adminAudit.status}`);
 
