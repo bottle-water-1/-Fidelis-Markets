@@ -18,6 +18,9 @@ export type UserRecord = {
   displayName: string;
   username: string | null;
   country: string | null;
+  phone: string | null;
+  adminNotes: string;
+  locale: string;
   referralId: string | null;
 };
 
@@ -37,6 +40,9 @@ type UserJoinRow = {
   displayName: string | null;
   username: string | null;
   country: string | null;
+  phone: string | null;
+  adminNotes: string;
+  locale: string;
   referralId: string | null;
 };
 
@@ -54,6 +60,9 @@ function mapUser(row: UserJoinRow): UserRecord {
     displayName: row.displayName ?? `${row.firstName ?? ""} ${row.lastName ?? ""}`.trim(),
     username: row.username ?? null,
     country: row.country ?? null,
+    phone: row.phone ?? null,
+    adminNotes: row.adminNotes ?? "",
+    locale: row.locale ?? "en",
     referralId: row.referralId ?? null,
   };
 }
@@ -73,6 +82,9 @@ function baseQuery(exec: Executor) {
       displayName: userProfiles.displayName,
       username: userProfiles.username,
       country: userProfiles.country,
+      phone: userProfiles.phone,
+      adminNotes: users.adminNotes,
+      locale: users.locale,
       referralId: userProfiles.referralId,
     })
     .from(users)

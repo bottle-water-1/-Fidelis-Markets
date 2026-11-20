@@ -11,11 +11,19 @@ export function UserRowActions({
   userEmail,
   status,
   canWrite,
+  profile,
 }: {
   userId: string;
   userEmail: string;
   status: string;
   canWrite: boolean;
+  profile?: {
+    firstName: string;
+    lastName: string;
+    displayName: string;
+    phone: string | null;
+    country: string | null;
+  };
 }) {
   const pathname = usePathname();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -106,6 +114,7 @@ export function UserRowActions({
               notes=""
               canWrite={canWrite}
               compact
+              profile={profile}
             />
           </div>,
           document.body,

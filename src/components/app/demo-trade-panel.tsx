@@ -18,9 +18,11 @@ const DURATIONS = [
 export function DemoTradePanel({
   balanceCents,
   initialSymbol,
+  tradingPaused = false,
 }: {
   balanceCents: number;
   initialSymbol?: string;
+  tradingPaused?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -41,6 +43,7 @@ export function DemoTradePanel({
   const amountNum = Number(amount) || 0;
 
   function place() {
+    if (tradingPaused) return;
     setError(null);
     setMessage(null);
     startTransition(async () => {
@@ -73,6 +76,12 @@ export function DemoTradePanel({
     <div className="space-y-3">
       {error && <div className="rounded-lg border border-rose/30 bg-rose/10 px-3 py-2 text-[0.74rem] text-rose">{error}</div>}
       {message && <div className="rounded-lg border border-teal/30 bg-teal/10 px-3 py-2 text-[0.74rem] text-teal">{message}</div>}
+      {tradingPaused && (
+        <div className="rounded-lg border border-gold/30 bg-gold/[0.07] px-3 py-2 text-[0.74rem] leading-relaxed text-gold/90">
+          Trading is paused by a demo control. No payment is requested here — contact support in
+          this demo portal if you need the flag changed.
+        </div>
+      )}
 
       <label className="space-y-1 block">
         <span className="text-[0.7rem] font-medium text-soft">Asset</span>
@@ -153,7 +162,13 @@ export function DemoTradePanel({
         </div>
       </div>
 
-      <Button type="button" className="w-full" loading={pending} onClick={place} disabled={pending || amountNum < 10}>
+      <Button
+        type="button"
+        className="w-full"
+        loading={pending}
+        onClick={place}
+        disabled={tradingPaused || pending || amountNum < 10}
+      >
         <Icon name="CandlestickChart" size={16} /> Place demo trade
       </Button>
       <p className="text-[0.66rem] text-muted/70">Demo environment — simulated trades and virtual funds only. Payouts are illustrative.</p>

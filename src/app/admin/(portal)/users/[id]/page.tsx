@@ -176,8 +176,15 @@ export default async function AdminUserDetailPage({
                 userId={user.id}
                 userEmail={user.email}
                 status={user.status}
-                notes={profileRow?.adminNotes ?? ""}
+                notes={profileRow?.adminNotes ?? user.adminNotes}
                 canWrite={canWrite}
+                profile={{
+                  firstName: user.firstName,
+                  lastName: user.lastName,
+                  displayName: user.displayName,
+                  phone: user.phone,
+                  country: user.country,
+                }}
               />
             </CardBody>
           </Card>

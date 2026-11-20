@@ -106,6 +106,8 @@ export function csvResponse(
 }
 
 export function intParam(value: string | null | undefined, fallback: number, max = 200): number {
+  const safeFallback = Math.min(Math.floor(fallback), max);
+  if (value === null || value === undefined || value === "") return safeFallback;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? Math.min(Math.floor(parsed), max) : fallback;
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.min(Math.floor(parsed), max) : safeFallback;
 }

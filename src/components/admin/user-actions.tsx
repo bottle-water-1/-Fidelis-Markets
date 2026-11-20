@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Select, Textarea } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
+import { INSTRUMENTS } from "@/lib/market";
 import { formatDateTime } from "@/lib/utils";
 
 const STATUSES = ["pending_verification", "active", "restricted", "suspended", "closed"];
@@ -16,12 +17,44 @@ const STATUSES = ["pending_verification", "active", "restricted", "suspended", "
 type Panel =
   | null
   | "account"
+  | "edit"
   | "sessions"
   | "ban"
   | "credit"
+  | "upgradeSignal"
+  | "upgradePlan"
+  | "signalStrength"
+  | "demoTrade"
+  | "tradesRequired"
+  | "withdrawalCode"
+  | "planHistory"
+  | "referral"
+  | "clear"
   | "reset"
   | "notify"
-  | "email";
+  | "email"
+  | "delete";
+
+type ControlPanel = Extract<
+  Panel,
+  "upgradeSignal" | "upgradePlan" | "signalStrength" | "tradesRequired" | "withdrawalCode"
+>;
+
+const CONTROL_PANELS: ControlPanel[] = [
+  "upgradeSignal",
+  "upgradePlan",
+  "signalStrength",
+  "tradesRequired",
+  "withdrawalCode",
+];
+
+const DURATIONS = [
+  { label: "1 minute", value: 60 },
+  { label: "5 minutes", value: 300 },
+  { label: "15 minutes", value: 900 },
+  { label: "30 minutes", value: 1800 },
+  { label: "1 hour", value: 3600 },
+];
 
 type UserSession = {
   id: string;
@@ -32,6 +65,27 @@ type UserSession = {
   active: boolean;
 };
 
+type UserControlsState = {
+  upgradeSignal: boolean;
+  upgradePlan: boolean;
+  signalStrength: number;
+  tradesRequiredForWithdrawal: number;
+  withdrawalCodeRequired: boolean;
+  withdrawalCodeIssuedAt: string | null;
+};
+
+type UserProfile = {
+  firstName: string;
+  lastName: string;
+  displayName: string;
+  phone: string | null;
+  country: string | null;
+};
+
+function isControlPanel(panel: Panel): panel is ControlPanel {
+  return panel !== null && (CONTROL_PANELS as Panel[]).includes(panel);
+}
+
 export function UserActions({
   userId,
   userEmail,
@@ -39,6 +93,7 @@ export function UserActions({
   notes,
   canWrite,
   compact = false,
+  profile,
 }: {
   userId: string;
   userEmail: string;
@@ -46,6 +101,7 @@ export function UserActions({
   notes: string;
   canWrite: boolean;
   compact?: boolean;
+  profile?: UserProfile;
 }) {
   const action = useAdminAction();
   const [panel, setPanel] = useState<Panel>(null);
@@ -60,6 +116,40 @@ export function UserActions({
   const [copied, setCopied] = useState(false);
   const [notifyTitle, setNotifyTitle] = useState("");
   const [notifyBody, setNotifyBody] = useState("");
+
+  const [edit, setEdit] = useState({
+    email: userEmail,
+    firstName: profile?.firstName ?? "",
+    lastName: profile?.lastName ?? "",
+    displayName: profile?.displayName ?? "",
+    phone: profile?.phone ?? "",
+    country: profile?.country ?? "",
+  });
+
+  const [controls, setControls] = useState<UserControlsState | null>(null);
+  const [controlsError, setControlsError] = useState<string | null>(null);
+  const [signalStrength, setSignalStrength] = useState("0");
+  const [tradesRequired, setTradesRequired] = useState("0");
+  const [withdrawalCode, setWithdrawalCode] = useState("");
+
+  const [demoTrade, setDemoTrade] = useState({
+    symbol: INSTRUMENTS[0]?.symbol ?? "BTC",
+    direction: "buy" as "buy" | "sell",
+    amount: "100",
+    leverage: "1",
+    durationSeconds: "300",
+    outcome: "win" as "win" | "loss",
+  });
+  const [planHistory, setPlanHistory] = useState({
+    planId: "",
+    amount: "1000",
+    durationDays: "",
+    status: "active" as "active" | "matured",
+    note: "",
+  });
+  const [referral, setReferral] = useState({ referrer: "", bonus: "50", note: "" });
+  const [clearConfirmation, setClearConfirmation] = useState("");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   useEffect(() => {
     if (panel !== "sessions") return;
@@ -85,6 +175,33 @@ export function UserActions({
     };
   }, [panel, userId]);
 
+  useEffect(() => {
+    if (!isControlPanel(panel)) return;
+    let active = true;
+    setControls(null);
+    setControlsError(null);
+    void (async () => {
+      try {
+        const response = await fetch(`/api/admin/users/${userId}/controls`, { cache: "no-store" });
+        const json = await response.json().catch(() => ({}));
+        if (!active) return;
+        if (!response.ok || !json.controls) {
+          setControlsError(json.error ?? "Could not load demo controls.");
+          return;
+        }
+        const next = json.controls as UserControlsState;
+        setControls(next);
+        setSignalStrength(String(next.signalStrength));
+        setTradesRequired(String(next.tradesRequiredForWithdrawal));
+      } catch {
+        if (active) setControlsError("Network error — please try again.");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [panel, userId]);
+
   function open(next: Panel) {
     action.setNotice(null);
     setPanel((current) => (current === next ? null : next));
@@ -94,6 +211,23 @@ export function UserActions({
     return [adminNotes.trim(), message].filter(Boolean).join("\n").slice(0, 5000);
   }
 
+  function applyControls(data: Record<string, unknown>) {
+    const next = data.controls as UserControlsState | undefined;
+    if (!next) return;
+    setControls(next);
+    setSignalStrength(String(next.signalStrength));
+    setTradesRequired(String(next.tradesRequiredForWithdrawal));
+    setWithdrawalCode("");
+  }
+
+  function saveControls(patch: Record<string, unknown>, success: string) {
+    void action.run<Record<string, unknown>>(
+      `/api/admin/users/${userId}/controls`,
+      { method: "PUT", body: JSON.stringify(patch) },
+      { success, reason: `Update demo controls for ${userEmail}`, onSuccess: applyControls },
+    );
+  }
+
   function saveProfile(event: React.FormEvent) {
     event.preventDefault();
     if (!canWrite) return;
@@ -101,6 +235,29 @@ export function UserActions({
       `/api/admin/users/${userId}`,
       { method: "PATCH", body: JSON.stringify({ status: nextStatus, adminNotes }) },
       { success: "Account status and notes saved.", reason: `Update account ${userEmail}` },
+    );
+  }
+
+  function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    const patch: Record<string, unknown> = {};
+    if (edit.email.trim().toLowerCase() !== userEmail) patch.email = edit.email.trim();
+    if (edit.firstName.trim() && edit.firstName !== profile?.firstName) patch.firstName = edit.firstName.trim();
+    if (edit.lastName.trim() && edit.lastName !== profile?.lastName) patch.lastName = edit.lastName.trim();
+    if (edit.displayName !== (profile?.displayName ?? "")) patch.displayName = edit.displayName.trim();
+    if ((edit.phone || null) !== (profile?.phone ?? null)) patch.phone = edit.phone.trim() || null;
+    if ((edit.country || null) !== (profile?.country ?? null)) patch.country = edit.country.trim() || null;
+    if (Object.keys(patch).length === 0) {
+      action.setNotice({ tone: "info", title: "No changes", message: "Edit a field before saving." });
+      return;
+    }
+    void action.run(
+      `/api/admin/users/${userId}`,
+      { method: "PATCH", body: JSON.stringify(patch) },
+      {
+        success: "Profile details saved. Email changes require re-verification and sign out the client.",
+        reason: `Edit profile for ${userEmail}`,
+      },
     );
   }
 
@@ -153,6 +310,102 @@ export function UserActions({
     );
   }
 
+  function enterDemoTrade(event: React.FormEvent) {
+    event.preventDefault();
+    const value = Number(demoTrade.amount);
+    if (!Number.isFinite(value) || value < 10 || value > 25_000) return;
+    void action.run(
+      `/api/admin/users/${userId}/demo-trade`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          symbol: demoTrade.symbol,
+          direction: demoTrade.direction,
+          amount: value,
+          leverage: Number(demoTrade.leverage),
+          durationSeconds: Number(demoTrade.durationSeconds),
+          outcome: demoTrade.outcome,
+        }),
+      },
+      {
+        success: "Simulated demo trade recorded with the selected outcome. No real order was placed.",
+        reason: `Enter demo ${demoTrade.outcome} for ${userEmail}`,
+      },
+    );
+  }
+
+  function addPlanHistory(event: React.FormEvent) {
+    event.preventDefault();
+    if (!planHistory.planId.trim() || Number(planHistory.amount) <= 0) return;
+    void action.run(
+      `/api/admin/users/${userId}/plan-history`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          planId: planHistory.planId.trim(),
+          amount: Number(planHistory.amount),
+          ...(planHistory.durationDays ? { durationDays: Number(planHistory.durationDays) } : {}),
+          status: planHistory.status,
+          note: planHistory.note.trim(),
+        }),
+      },
+      {
+        success: "Demo plan history added. No real funds were moved.",
+        reason: `Add demo plan history for ${userEmail}`,
+      },
+    );
+  }
+
+  function addReferral(event: React.FormEvent) {
+    event.preventDefault();
+    if (referral.referrer.trim().length < 3 || Number(referral.bonus) <= 0) return;
+    void action.run(
+      `/api/admin/users/${userId}/referral`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          referrer: referral.referrer.trim(),
+          bonus: Number(referral.bonus),
+          note: referral.note.trim(),
+        }),
+      },
+      {
+        success: "Demo referral linked and bonus credited to the referrer.",
+        reason: `Add referral for ${userEmail}`,
+      },
+    );
+  }
+
+  function clearAccount() {
+    if (clearConfirmation !== "CLEAR") return;
+    void action.run(
+      `/api/admin/users/${userId}/clear-account`,
+      {
+        method: "POST",
+        body: JSON.stringify({ confirmation: "CLEAR" }),
+      },
+      {
+        success: "Demo balances and trade history cleared. Ledger, deposit and audit history retained.",
+        reason: `Clear demo account ${userEmail}`,
+      },
+    );
+  }
+
+  function deleteAccount() {
+    if (deleteConfirmation !== "DELETE") return;
+    void action.run(
+      `/api/admin/users/${userId}`,
+      {
+        method: "DELETE",
+        body: JSON.stringify({ confirmation: "DELETE" }),
+      },
+      {
+        success: "Account anonymized and access disabled. Audit and ledger history retained.",
+        reason: `Delete account ${userEmail}`,
+      },
+    );
+  }
+
   function resetPassword() {
     setTempPassword(null);
     void action.run<{ password?: string }>(
@@ -184,7 +437,9 @@ export function UserActions({
       {
         reason: `${channel === "email" ? "Send demo email to" : "Notify"} ${userEmail}`,
         onSuccess: (data) => {
-          if (typeof data.message === "string") action.setNotice({ tone: "success", title: "Done", message: data.message });
+          if (typeof data.message === "string") {
+            action.setNotice({ tone: "success", title: "Done", message: data.message });
+          }
           setNotifyTitle("");
           setNotifyBody("");
         },
@@ -215,15 +470,40 @@ export function UserActions({
     id: Exclude<Panel, null>;
     label: string;
     hint: string;
-    icon: "UserCog" | "History" | "Shield" | "Coins" | "Lock" | "Bell" | "Mail";
+    icon:
+      | "UserCog"
+      | "History"
+      | "Shield"
+      | "Coins"
+      | "Zap"
+      | "Gauge"
+      | "CandlestickChart"
+      | "ClipboardList"
+      | "Lock"
+      | "Receipt"
+      | "Gift"
+      | "AlertCircle"
+      | "Bell"
+      | "Mail";
   }> = [
     { id: "account", label: "Account status & notes", hint: "Change status or edit internal notes", icon: "UserCog" },
+    { id: "edit", label: "Edit", hint: "Name, email, phone or country", icon: "UserCog" },
     { id: "sessions", label: "Login Activity", hint: "Review active and past client sessions", icon: "History" },
     { id: "ban", label: "Ban / Disable Account", hint: "Suspend access and revoke sessions", icon: "Shield" },
-    { id: "credit", label: "Credit / Debit", hint: "Apply a ledger adjustment with dual control", icon: "Coins" },
+    { id: "credit", label: "Credit/Debit", hint: "Apply a ledger adjustment with dual control", icon: "Coins" },
+    { id: "upgradeSignal", label: "Turn on Upgrade Signal status", hint: "Demo notice and trading gate", icon: "Zap" },
+    { id: "upgradePlan", label: "Turn on Upgrade Plan status", hint: "Demo notice and withdrawal gate", icon: "Zap" },
+    { id: "signalStrength", label: "Signal Strength", hint: "Admin-set percentage shown to the client", icon: "Gauge" },
+    { id: "tradesRequired", label: "Set Number of trade for Withdrawal", hint: "Demo trades required before withdrawal", icon: "ClipboardList" },
+    { id: "withdrawalCode", label: "Set Withdrawal Code for client", hint: "Admin-issued 6-digit demo code", icon: "Lock" },
+    { id: "demoTrade", label: "Trade for this client", hint: "Enter a simulated win or loss", icon: "CandlestickChart" },
+    { id: "planHistory", label: "Add Plan History", hint: "Record a demo plan purchase", icon: "Receipt" },
+    { id: "referral", label: "Add Referral", hint: "Link a referrer and credit a demo bonus", icon: "Gift" },
+    { id: "clear", label: "Clear Account", hint: "Zero demo balances and clear trade history", icon: "AlertCircle" },
     { id: "reset", label: "Reset Password", hint: "Generate a one-time temporary password", icon: "Lock" },
     { id: "notify", label: "Notify User dashboard", hint: "Create an in-app notification", icon: "Bell" },
     { id: "email", label: "Send Email", hint: "Record a demo email in the dev sink", icon: "Mail" },
+    { id: "delete", label: "Delete …", hint: "Anonymize account and preserve audit history", icon: "AlertCircle" },
   ];
 
   return (
@@ -276,6 +556,27 @@ export function UserActions({
             </form>
           )}
 
+          {panel === "edit" && (
+            <form onSubmit={saveEdit} className="space-y-2">
+              <p className="text-[0.7rem] leading-relaxed text-muted">
+                Demo profile edits only. Changing email resets verification and signs out the client.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="First name" value={edit.firstName} onChange={(e) => setEdit({ ...edit, firstName: e.target.value })} maxLength={60} />
+                <Field label="Last name" value={edit.lastName} onChange={(e) => setEdit({ ...edit, lastName: e.target.value })} maxLength={60} />
+              </div>
+              <Field label="Display name" value={edit.displayName} onChange={(e) => setEdit({ ...edit, displayName: e.target.value })} maxLength={80} />
+              <Field label="Email" type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} maxLength={254} />
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Phone" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} maxLength={40} />
+                <Field label="Country" value={edit.country} onChange={(e) => setEdit({ ...edit, country: e.target.value })} maxLength={80} />
+              </div>
+              <Button type="submit" size="sm" loading={action.busy} className="w-full">
+                <Icon name="UserCog" size={14} /> Save profile
+              </Button>
+            </form>
+          )}
+
           {panel === "sessions" && (
             <div className="space-y-3">
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
@@ -285,12 +586,8 @@ export function UserActions({
                 {sessions?.map((session) => (
                   <div key={session.id} className="rounded-lg border border-line bg-ink-2/40 p-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[0.73rem] font-semibold text-white">
-                        {session.ip ?? "Unknown IP"}
-                      </span>
-                      <Badge tone={session.active ? "teal" : "neutral"}>
-                        {session.active ? "Active" : "Ended"}
-                      </Badge>
+                      <span className="text-[0.73rem] font-semibold text-white">{session.ip ?? "Unknown IP"}</span>
+                      <Badge tone={session.active ? "teal" : "neutral"}>{session.active ? "Active" : "Ended"}</Badge>
                     </div>
                     <p className="mt-0.5 truncate text-[0.66rem] text-muted" title={session.userAgent ?? undefined}>
                       {session.userAgent ?? "Unknown device"}
@@ -313,22 +610,8 @@ export function UserActions({
                 Suspending this account blocks client access and revokes all active sessions.
                 This does not delete any records.
               </p>
-              <Field
-                label="Reason"
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                placeholder="Reason for suspension"
-                maxLength={500}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                loading={action.busy}
-                disabled={reason.trim().length < 8}
-                onClick={banAccount}
-                className="w-full"
-              >
+              <Field label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Reason for suspension" maxLength={500} />
+              <Button type="button" size="sm" variant="danger" loading={action.busy} disabled={reason.trim().length < 8} onClick={banAccount} className="w-full">
                 <Icon name="Shield" size={14} /> Suspend account
               </Button>
             </div>
@@ -336,43 +619,246 @@ export function UserActions({
 
           {panel === "credit" && (
             <form onSubmit={adjustBalance} className="space-y-2">
-              <Select
-                label="Direction"
-                value={direction}
-                onChange={(event) => setDirection(event.target.value as "credit" | "debit")}
-              >
+              <Select label="Direction" value={direction} onChange={(event) => setDirection(event.target.value as "credit" | "debit")}>
                 <option value="credit">Credit — add demo balance</option>
                 <option value="debit">Debit — remove demo balance</option>
               </Select>
-              <Field
-                label="Amount (USD)"
-                type="number"
-                min="0.01"
-                max="1000000"
-                step="0.01"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-              <Field
-                label="Reason"
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                placeholder="At least 8 characters"
-                maxLength={500}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                loading={action.busy}
-                disabled={!Number.isFinite(Number(amount)) || Number(amount) <= 0 || reason.trim().length < 8}
-                className="w-full"
-              >
+              <Field label="Amount (USD)" type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
+              <Field label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="At least 8 characters" maxLength={500} />
+              <Button type="submit" size="sm" loading={action.busy} disabled={!Number.isFinite(Number(amount)) || Number(amount) <= 0 || reason.trim().length < 8} className="w-full">
                 <Icon name="Coins" size={14} /> Submit adjustment
               </Button>
               <p className="text-[0.64rem] leading-relaxed text-muted">
                 Uses the double-entry ledger. Large adjustments require a second staff approval.
               </p>
             </form>
+          )}
+
+          {isControlPanel(panel) && (
+            <div className="space-y-3">
+              <p className="rounded-lg border border-gold/25 bg-gold/[0.06] px-3 py-2 text-[0.68rem] leading-relaxed text-gold/90">
+                Demo-only control. No real payment, profit unlock or trade execution is involved.
+              </p>
+              {controlsError && <p className="text-[0.74rem] text-rose">{controlsError}</p>}
+              {controls === null && !controlsError && (
+                <p className="text-[0.74rem] text-muted">Loading demo controls…</p>
+              )}
+
+              {controls && panel === "upgradeSignal" && (
+                <div className="space-y-2">
+                  <p className="text-[0.74rem] leading-relaxed text-soft">
+                    Current state: <strong className="text-white">{controls.upgradeSignal ? "on" : "off"}</strong>.
+                    When on, the client sees an upgrade-signal notice and new demo trades are blocked.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={controls.upgradeSignal ? "secondary" : "danger"}
+                    loading={action.busy}
+                    onClick={() => saveControls({ upgradeSignal: !controls.upgradeSignal }, `Upgrade signal notice turned ${controls.upgradeSignal ? "off" : "on"}.`)}
+                    className="w-full"
+                  >
+                    <Icon name="Zap" size={14} />
+                    {controls.upgradeSignal ? "Turn off Upgrade Signal status" : "Turn on Upgrade Signal status"}
+                  </Button>
+                </div>
+              )}
+
+              {controls && panel === "upgradePlan" && (
+                <div className="space-y-2">
+                  <p className="text-[0.74rem] leading-relaxed text-soft">
+                    Current state: <strong className="text-white">{controls.upgradePlan ? "on" : "off"}</strong>.
+                    When on, the client sees an upgrade-plan notice and withdrawals are blocked.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={controls.upgradePlan ? "secondary" : "danger"}
+                    loading={action.busy}
+                    onClick={() => saveControls({ upgradePlan: !controls.upgradePlan }, `Upgrade plan notice turned ${controls.upgradePlan ? "off" : "on"}.`)}
+                    className="w-full"
+                  >
+                    <Icon name="Zap" size={14} />
+                    {controls.upgradePlan ? "Turn off Upgrade Plan status" : "Turn on Upgrade Plan status"}
+                  </Button>
+                </div>
+              )}
+
+              {controls && panel === "signalStrength" && (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const value = Number(signalStrength);
+                    if (!Number.isFinite(value) || value < 0 || value > 100) return;
+                    saveControls({ signalStrength: value }, `Demo signal strength set to ${value}%.`);
+                  }}
+                  className="space-y-2"
+                >
+                  <Field
+                    label="Signal strength (%)"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={signalStrength}
+                    onChange={(event) => setSignalStrength(event.target.value)}
+                    hint="Display value only — not a performance claim."
+                  />
+                  <Button type="submit" size="sm" loading={action.busy} className="w-full">
+                    <Icon name="Gauge" size={14} /> Save signal strength
+                  </Button>
+                </form>
+              )}
+
+              {controls && panel === "tradesRequired" && (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const value = Number(tradesRequired);
+                    if (!Number.isInteger(value) || value < 0 || value > 1000) return;
+                    saveControls({ tradesRequiredForWithdrawal: value }, `Withdrawal trade requirement set to ${value}.`);
+                  }}
+                  className="space-y-2"
+                >
+                  <Field
+                    label="Completed demo trades required"
+                    type="number"
+                    min={0}
+                    max={1000}
+                    step={1}
+                    value={tradesRequired}
+                    onChange={(event) => setTradesRequired(event.target.value)}
+                    hint="Use 0 to remove the requirement."
+                  />
+                  <Button type="submit" size="sm" loading={action.busy} className="w-full">
+                    <Icon name="ClipboardList" size={14} /> Save requirement
+                  </Button>
+                </form>
+              )}
+
+              {controls && panel === "withdrawalCode" && (
+                <div className="space-y-2">
+                  <p className="text-[0.74rem] leading-relaxed text-soft">
+                    Current state: <strong className="text-white">{controls.withdrawalCodeRequired ? "code required" : "no code required"}</strong>.
+                    {controls.withdrawalCodeIssuedAt ? ` Issued ${formatDateTime(controls.withdrawalCodeIssuedAt)}.` : ""}
+                  </p>
+                  <Field
+                    label="New 6-digit demo code"
+                    value={withdrawalCode}
+                    onChange={(event) => setWithdrawalCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000"
+                    inputMode="numeric"
+                    maxLength={6}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    loading={action.busy}
+                    disabled={withdrawalCode.length !== 6}
+                    onClick={() => saveControls({ withdrawalCode }, "Demo withdrawal code set.")}
+                    className="w-full"
+                  >
+                    <Icon name="Lock" size={14} /> Set code
+                  </Button>
+                  {controls.withdrawalCodeRequired && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      loading={action.busy}
+                      onClick={() => saveControls({ withdrawalCode: "" }, "Demo withdrawal code cleared.")}
+                      className="w-full"
+                    >
+                      Clear existing code
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {panel === "demoTrade" && (
+            <form onSubmit={enterDemoTrade} className="space-y-2">
+              <p className="text-[0.68rem] leading-relaxed text-muted">
+                Creates a simulated trade with the chosen outcome. No real order is routed.
+              </p>
+              <Select label="Asset" value={demoTrade.symbol} onChange={(e) => setDemoTrade({ ...demoTrade, symbol: e.target.value })}>
+                {INSTRUMENTS.map((instrument) => (
+                  <option key={instrument.symbol} value={instrument.symbol}>{instrument.symbol} — {instrument.name}</option>
+                ))}
+              </Select>
+              <div className="grid grid-cols-2 gap-2">
+                <Select label="Direction" value={demoTrade.direction} onChange={(e) => setDemoTrade({ ...demoTrade, direction: e.target.value as "buy" | "sell" })}>
+                  <option value="buy">Buy</option>
+                  <option value="sell">Sell</option>
+                </Select>
+                <Select label="Outcome" value={demoTrade.outcome} onChange={(e) => setDemoTrade({ ...demoTrade, outcome: e.target.value as "win" | "loss" })}>
+                  <option value="win">Win</option>
+                  <option value="loss">Loss</option>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Amount (USD)" type="number" min={10} max={25000} value={demoTrade.amount} onChange={(e) => setDemoTrade({ ...demoTrade, amount: e.target.value })} />
+                <Select label="Leverage" value={demoTrade.leverage} onChange={(e) => setDemoTrade({ ...demoTrade, leverage: e.target.value })}>
+                  {[1, 2, 5, 10, 25, 50, 100].map((x) => <option key={x} value={x}>{x}x</option>)}
+                </Select>
+              </div>
+              <Select label="Duration" value={demoTrade.durationSeconds} onChange={(e) => setDemoTrade({ ...demoTrade, durationSeconds: e.target.value })}>
+                {DURATIONS.map((duration) => <option key={duration.value} value={duration.value}>{duration.label}</option>)}
+              </Select>
+              <Button type="submit" size="sm" loading={action.busy} className="w-full">
+                <Icon name="CandlestickChart" size={14} /> Record demo trade
+              </Button>
+            </form>
+          )}
+
+          {panel === "planHistory" && (
+            <form onSubmit={addPlanHistory} className="space-y-2">
+              <p className="text-[0.68rem] leading-relaxed text-muted">
+                Adds a demo subscription record only. No cash movement or real payment is recorded.
+              </p>
+              <Field label="Plan ID" value={planHistory.planId} onChange={(e) => setPlanHistory({ ...planHistory, planId: e.target.value })} placeholder="p1111111-…" maxLength={120} required />
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Amount (USD)" type="number" min={1} max={5000000} value={planHistory.amount} onChange={(e) => setPlanHistory({ ...planHistory, amount: e.target.value })} />
+                <Field label="Duration days" type="number" min={1} max={3650} value={planHistory.durationDays} onChange={(e) => setPlanHistory({ ...planHistory, durationDays: e.target.value })} placeholder="Plan default" />
+              </div>
+              <Select label="Status" value={planHistory.status} onChange={(e) => setPlanHistory({ ...planHistory, status: e.target.value as "active" | "matured" })}>
+                <option value="active">Active</option>
+                <option value="matured">Matured</option>
+              </Select>
+              <Field label="Note" value={planHistory.note} onChange={(e) => setPlanHistory({ ...planHistory, note: e.target.value })} maxLength={500} placeholder="Optional admin note" />
+              <Button type="submit" size="sm" loading={action.busy} disabled={!planHistory.planId.trim()} className="w-full">
+                <Icon name="Receipt" size={14} /> Add plan history
+              </Button>
+            </form>
+          )}
+
+          {panel === "referral" && (
+            <form onSubmit={addReferral} className="space-y-2">
+              <p className="text-[0.68rem] leading-relaxed text-muted">
+                Links this client to a referrer. The bonus is credited to the referrer from the demo
+                clearing account.
+              </p>
+              <Field label="Referrer ID, email or code" value={referral.referrer} onChange={(e) => setReferral({ ...referral, referrer: e.target.value })} maxLength={120} required />
+              <Field label="Bonus (USD)" type="number" min={1} max={1000000} value={referral.bonus} onChange={(e) => setReferral({ ...referral, bonus: e.target.value })} />
+              <Field label="Note" value={referral.note} onChange={(e) => setReferral({ ...referral, note: e.target.value })} maxLength={500} placeholder="Optional admin note" />
+              <Button type="submit" size="sm" loading={action.busy} disabled={referral.referrer.trim().length < 3} className="w-full">
+                <Icon name="Gift" size={14} /> Add referral
+              </Button>
+            </form>
+          )}
+
+          {panel === "clear" && (
+            <div className="space-y-2">
+              <p className="text-[0.74rem] leading-relaxed text-soft">
+                Zeroes demo and cash balances and deletes demo trade history. Deposit, ledger and
+                audit records are retained for integrity.
+              </p>
+              <Field label="Type CLEAR to confirm" value={clearConfirmation} onChange={(e) => setClearConfirmation(e.target.value)} maxLength={10} />
+              <Button type="button" size="sm" variant="danger" loading={action.busy} disabled={clearConfirmation !== "CLEAR"} onClick={clearAccount} className="w-full">
+                <Icon name="AlertCircle" size={14} /> Clear account
+              </Button>
+            </div>
           )}
 
           {panel === "reset" && (
@@ -400,28 +886,9 @@ export function UserActions({
 
           {panel === "notify" && (
             <form onSubmit={(event) => sendMessage("in_app", event)} className="space-y-2">
-              <Field
-                label="Title"
-                value={notifyTitle}
-                onChange={(event) => setNotifyTitle(event.target.value)}
-                placeholder="Dashboard notification title"
-                maxLength={140}
-              />
-              <Textarea
-                label="Message"
-                value={notifyBody}
-                onChange={(event) => setNotifyBody(event.target.value)}
-                placeholder="Message shown in the client dashboard"
-                maxLength={2000}
-                rows={3}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                loading={action.busy}
-                disabled={notifyTitle.trim().length < 3 || notifyBody.trim().length < 3}
-                className="w-full"
-              >
+              <Field label="Title" value={notifyTitle} onChange={(event) => setNotifyTitle(event.target.value)} placeholder="Dashboard notification title" maxLength={140} />
+              <Textarea label="Message" value={notifyBody} onChange={(event) => setNotifyBody(event.target.value)} placeholder="Message shown in the client dashboard" maxLength={2000} rows={3} />
+              <Button type="submit" size="sm" loading={action.busy} disabled={notifyTitle.trim().length < 3 || notifyBody.trim().length < 3} className="w-full">
                 <Icon name="Bell" size={14} /> Send dashboard notification
               </Button>
             </form>
@@ -429,29 +896,9 @@ export function UserActions({
 
           {panel === "email" && (
             <form onSubmit={(event) => sendMessage("email", event)} className="space-y-2">
-              <Field
-                label="Subject"
-                value={notifyTitle}
-                onChange={(event) => setNotifyTitle(event.target.value)}
-                placeholder="Demo email subject"
-                maxLength={140}
-              />
-              <Textarea
-                label="Message"
-                value={notifyBody}
-                onChange={(event) => setNotifyBody(event.target.value)}
-                placeholder="Demo email body"
-                maxLength={2000}
-                rows={3}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                variant="secondary"
-                loading={action.busy}
-                disabled={notifyTitle.trim().length < 3 || notifyBody.trim().length < 3}
-                className="w-full"
-              >
+              <Field label="Subject" value={notifyTitle} onChange={(event) => setNotifyTitle(event.target.value)} placeholder="Demo email subject" maxLength={140} />
+              <Textarea label="Message" value={notifyBody} onChange={(event) => setNotifyBody(event.target.value)} placeholder="Demo email body" maxLength={2000} rows={3} />
+              <Button type="submit" size="sm" variant="secondary" loading={action.busy} disabled={notifyTitle.trim().length < 3 || notifyBody.trim().length < 3} className="w-full">
                 <Icon name="Mail" size={14} /> Queue demo email
               </Button>
               <p className="text-[0.64rem] leading-relaxed text-muted">
@@ -459,6 +906,19 @@ export function UserActions({
                 and audit log.
               </p>
             </form>
+          )}
+
+          {panel === "delete" && (
+            <div className="space-y-2">
+              <p className="text-[0.74rem] leading-relaxed text-rose">
+                This anonymizes the account, disables sign-in and preserves ledger, deposit and audit
+                history. It cannot be undone from the portal.
+              </p>
+              <Field label="Type DELETE to confirm" value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} maxLength={10} />
+              <Button type="button" size="sm" variant="danger" loading={action.busy} disabled={deleteConfirmation !== "DELETE"} onClick={deleteAccount} className="w-full">
+                <Icon name="AlertCircle" size={14} /> Delete account
+              </Button>
+            </div>
           )}
         </div>
       ) : (
@@ -486,7 +946,7 @@ export function UserActions({
           <ButtonLink href={`/admin/users/${userId}`} variant="outline" size="sm" className="w-full">
             <Icon name="Eye" size={14} /> View full profile
           </ButtonLink>
-          <ImpersonateButton userId={userId} label={`Login as ${userEmail}`} />
+          <ImpersonateButton userId={userId} label={`Login as … ${userEmail}`} />
 
           <Link
             href="/admin/audit"

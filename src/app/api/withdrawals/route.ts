@@ -6,7 +6,17 @@ import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
-import { moneyToCents, parseJson, withdrawalRequestSchema } from "@/lib/validation";
+import { moneyToCents, parseJson } from "@/lib/validation";
+import { withdrawalWithCodeSchema } from "@/lib/validation-extended";
+import { settleExpiredTrades } from "@/lib/demo-trading";
+import {
+  UserControlGateError,
+  assertWithdrawalAllowed,
+  assertWithdrawalCodeAllowed,
+  assertWithdrawalTradesAllowed,
+  completedDemoTradeCount,
+  getUserControls,
+} from "@/lib/user-controls";
 import { WithdrawalError, createWithdrawalRequest, listUserWithdrawals } from "@/lib/withdrawals";
 
 export const runtime = "nodejs";
@@ -32,12 +42,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many requests. Please wait a moment." }, { status: 429 });
   }
 
-  const parsed = await parseJson(request, withdrawalRequestSchema);
+  const parsed = await parseJson(request, withdrawalWithCodeSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   try {
     const db = await getDb();
     await requireKycFor(db, user.id, "withdrawals");
+
+    await settleExpiredTrades(db, user.id);
+    const controls = await getUserControls(db, user.id);
+    assertWithdrawalAllowed(controls);
+    assertWithdrawalTradesAllowed(controls, await completedDemoTradeCount(db, user.id));
+    await assertWithdrawalCodeAllowed(db, controls, parsed.data.code);
 
     const result = await createWithdrawalRequest(db, {
       userId: user.id,
@@ -84,6 +100,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof KycGateError) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
+    }
+    if (error instanceof UserControlGateError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: 403 });
     }
     if (error instanceof WithdrawalError) {
       const status = error.code === "insufficient_funds" ? 409 : 400;

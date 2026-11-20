@@ -15,20 +15,28 @@ const METHODS = [{ value: "crypto", label: "Crypto wallet" }] as const;
 export function WithdrawClient({
   initialWithdrawals,
   balanceCents,
+  withdrawalPaused = false,
+  withdrawalCodeRequired = false,
+  tradeRequirement = { required: 0, completed: 0 },
 }: {
   initialWithdrawals: WithdrawalRecord[];
   balanceCents: number;
+  withdrawalPaused?: boolean;
+  withdrawalCodeRequired?: boolean;
+  tradeRequirement?: { required: number; completed: number };
 }) {
   const router = useRouter();
   const [withdrawals, setWithdrawals] = useState(initialWithdrawals);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [form, setForm] = useState({ method: "crypto", amount: "100", destination: "" });
+  const [form, setForm] = useState({ method: "crypto", amount: "100", destination: "", code: "" });
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [demoCode, setDemoCode] = useState<string | null>(null);
 
   const openCount = withdrawals.filter((w) => w.status === "awaiting_code" || w.status === "pending").length;
+  const tradesRemaining = Math.max(0, tradeRequirement.required - tradeRequirement.completed);
+  const blocked = withdrawalPaused || tradesRemaining > 0;
 
   async function createWithdrawal(e: React.FormEvent) {
     e.preventDefault();
@@ -39,7 +47,12 @@ export function WithdrawClient({
       const response = await fetch("/api/withdrawals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, amount: Number(form.amount) }),
+        body: JSON.stringify({
+          method: form.method,
+          amount: Number(form.amount),
+          destination: form.destination,
+          ...(withdrawalCodeRequired ? { code: form.code.trim() } : {}),
+        }),
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -51,7 +64,7 @@ export function WithdrawClient({
         setDemoCode(json.verificationCode);
         setNotice(`Verification code issued: ${json.verificationCode}. Enter it below to move the request to staff review.`);
       }
-      setForm({ ...form, amount: "100", destination: "" });
+      setForm({ ...form, amount: "100", destination: "", code: "" });
       router.refresh();
     });
   }
@@ -129,6 +142,26 @@ export function WithdrawClient({
         </div>
       )}
 
+      {withdrawalPaused && (
+        <div className="rounded-xl border border-gold/30 bg-gold/[0.07] px-4 py-3 text-[0.8rem] leading-relaxed text-gold/90">
+          Withdrawals are paused by a demo control. No payment is requested in this portal; contact
+          support in the demo if you need the flag changed.
+        </div>
+      )}
+      {tradesRemaining > 0 && (
+        <div className="rounded-xl border border-brand/25 bg-brand/[0.06] px-4 py-3 text-[0.8rem] leading-relaxed text-soft">
+          Demo withdrawal requirement: {tradeRequirement.completed} of {tradeRequirement.required}{" "}
+          trades completed. Complete {tradesRemaining} more demo trade{tradesRemaining === 1 ? "" : "s"}{" "}
+          before requesting a withdrawal.
+        </div>
+      )}
+      {withdrawalCodeRequired && !withdrawalPaused && (
+        <div className="rounded-xl border border-brand/25 bg-brand/[0.06] px-4 py-3 text-[0.8rem] leading-relaxed text-soft">
+          An administrator must issue a 6-digit demo withdrawal code before a request can be
+          submitted. No real payment is involved.
+        </div>
+      )}
+
       <div className="grid gap-4 xl:grid-cols-[420px_1fr]">
         <Card>
           <CardHeader title="New withdrawal" subtitle="Funds are held immediately" icon={<Icon name="ArrowUpFromLine" size={16} />} />
@@ -139,7 +172,24 @@ export function WithdrawClient({
               </Select>
               <Field label="Amount (USD)" type="number" min={50} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} hint="Minimum $50.00 · debited from available cash and held for review." required />
               <Field label="Destination" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} placeholder={form.method === "crypto" ? "Wallet address or network details" : "Bank account / IBAN details"} required />
-              <Button type="submit" className="w-full" loading={pending} disabled={pending}>
+              {withdrawalCodeRequired && (
+                <Field
+                  label="Admin demo code"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                  placeholder="6-digit code"
+                  inputMode="numeric"
+                  maxLength={6}
+                  hint="Issued by an administrator for this demo account."
+                  required
+                />
+              )}
+              <Button
+                type="submit"
+                className="w-full"
+                loading={pending}
+                disabled={pending || blocked || (withdrawalCodeRequired && form.code.trim().length !== 6)}
+              >
                 <Icon name="Lock" size={15} /> Request withdrawal
               </Button>
               <ul className="space-y-1 text-[0.68rem] leading-relaxed text-muted">

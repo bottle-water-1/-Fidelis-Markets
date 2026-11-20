@@ -43,6 +43,13 @@
       "when": 1794870000000,
       "tag": "0005_identity_catalogs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795173623835,
+      "tag": "0006_user_controls",
+      "breakpoints": true
     }
   ]
 }

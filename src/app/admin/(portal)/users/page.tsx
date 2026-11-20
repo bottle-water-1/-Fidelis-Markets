@@ -179,6 +179,13 @@ export default async function AdminUsersPage({
                           userEmail={u.email}
                           status={u.status}
                           canWrite={canWrite}
+                          profile={{
+                            firstName: u.firstName,
+                            lastName: u.lastName,
+                            displayName: u.displayName,
+                            phone: u.phone,
+                            country: u.country,
+                          }}
                         />
                       </td>
                     </tr>

@@ -257,6 +257,81 @@ export async function placeDemoTrade(
   return mapTrade(row[0]);
 }
 
+/**
+ * Admin-entered demo trade. The stake is debited by `placeDemoTrade`; this
+ * function immediately records an explicitly chosen simulated outcome and
+ * credits the demo payout. No real order is routed anywhere.
+ */
+export async function placeAdminDemoTrade(
+  db: Db,
+  input: {
+    userId: string;
+    symbol: string;
+    direction: "buy" | "sell";
+    amountCents: number;
+    leverage: number;
+    durationSeconds: number;
+    outcome: "win" | "loss";
+  },
+): Promise<DemoTrade> {
+  const trade = await placeDemoTrade(db, {
+    userId: input.userId,
+    symbol: input.symbol,
+    direction: input.direction,
+    amountCents: input.amountCents,
+    leverage: input.leverage,
+    durationSeconds: input.durationSeconds,
+  });
+
+  const now = new Date();
+  const entry = Number(trade.entryPrice);
+  const favourable = input.outcome === "win";
+  const priceFactor = favourable ? 1.02 : 0.98;
+  const exit = trade.direction === "buy" ? entry * priceFactor : entry / priceFactor;
+  const exitPrice = String(Number(exit.toFixed(8)));
+
+  const profitCents =
+    input.outcome === "win"
+      ? Math.round(input.amountCents * 0.85 * Math.min(input.leverage, 10))
+      : -input.amountCents;
+  const payoutCents = input.outcome === "win" ? input.amountCents + profitCents : 0;
+  const status = input.outcome === "win" ? "won" : "lost";
+
+  await db.transaction(async (tx) => {
+    const current = await tx
+      .select({ status: demoTrades.status })
+      .from(demoTrades)
+      .where(eq(demoTrades.id, trade.id))
+      .limit(1);
+    if (current[0]?.status !== "open") {
+      throw new DemoTradeError("not_open", "Demo trade is no longer open.");
+    }
+    await tx
+      .update(demoTrades)
+      .set({
+        status,
+        exitPrice,
+        profitCents,
+        payoutCents,
+        closedAt: now,
+      })
+      .where(eq(demoTrades.id, trade.id));
+    if (payoutCents > 0) {
+      await tx
+        .update(demoAccounts)
+        .set({
+          balanceCents: sql`${demoAccounts.balanceCents} + ${payoutCents}`,
+          updatedAt: now,
+        })
+        .where(eq(demoAccounts.userId, input.userId));
+    }
+  });
+
+  const row = await db.select().from(demoTrades).where(eq(demoTrades.id, trade.id)).limit(1);
+  if (!row[0]) throw new DemoTradeError("not_found", "Demo trade not found.");
+  return mapTrade(row[0]);
+}
+
 export async function listDemoTrades(
   db: Db,
   userId: string,

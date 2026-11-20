@@ -105,6 +105,42 @@ export const staffUsers = pgTable(
   ],
 );
 
+/**
+ * Demo-only, per-client controls operated from the admin user action menu.
+ * These flags deliberately do not represent real payment, execution or
+ * custody state — they only drive notices and gates inside the demo portal.
+ */
+export const userControls = pgTable(
+  "user_controls",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    upgradeSignal: boolean("upgrade_signal").notNull().default(false),
+    upgradePlan: boolean("upgrade_plan").notNull().default(false),
+    signalStrength: integer("signal_strength").notNull().default(0),
+    tradesRequiredForWithdrawal: integer("trades_required_for_withdrawal").notNull().default(0),
+    /** SHA-256 of an admin-issued demo code. Never returned to clients. */
+    withdrawalCodeHash: text("withdrawal_code_hash"),
+    withdrawalCodeIssuedAt: timestamp("withdrawal_code_issued_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedBy: text("updated_by").references(() => staffUsers.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    check(
+      "user_controls_signal_strength_check",
+      sql`${table.signalStrength} >= 0 and ${table.signalStrength} <= 100`,
+    ),
+    check(
+      "user_controls_trades_required_check",
+      sql`${table.tradesRequiredForWithdrawal} >= 0 and ${table.tradesRequiredForWithdrawal} <= 1000`,
+    ),
+  ],
+);
+
 export const sessions = pgTable(
   "sessions",
   {

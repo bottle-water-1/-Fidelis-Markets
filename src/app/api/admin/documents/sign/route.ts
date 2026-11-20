@@ -59,7 +59,10 @@ export async function GET(request: Request) {
       ip,
     });
 
-    if (searchParams.get("inline") === "1") return NextResponse.redirect(url);
+    if (searchParams.get("inline") === "1") {
+      // Mock-mode document links are relative; route-handler redirects must be absolute.
+      return NextResponse.redirect(new URL(url, request.url));
+    }
     return NextResponse.json({ ok: true, url, expiresIn: 300 });
   } catch (error) {
     if (error instanceof StorageError) {

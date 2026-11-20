@@ -64,6 +64,32 @@ function check(name, condition, detail = "") {
   console.log(`  [${icon}] ${name}${detail && !condition ? ` — ${detail}` : ""}`);
 }
 
+/** Registers a disposable client with its own forwarded IP so rate limits stay isolated. */
+async function registerSmokeUser(label) {
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `smoke-${label}-${suffix}@fidelismarkets.demo`;
+  const password = "Password123!";
+  const forwardedFor = `198.51.100.${Math.floor(Math.random() * 200) + 10}`;
+  const response = await request("/api/auth/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-forwarded-for": forwardedFor,
+    },
+    body: JSON.stringify({
+      firstName: "Smoke",
+      lastName: "Control",
+      email,
+      password,
+      country: "Demo",
+      acceptTerms: true,
+    }),
+    jar: {},
+  });
+  const body = await response.json().catch(() => ({}));
+  return { response, body, email, password, forwardedFor };
+}
+
 async function main() {
   console.log("");
   console.log(`  Fidelis Markets smoke test → ${BASE}`);
@@ -365,7 +391,10 @@ async function main() {
   // Staff auth
   const adminLogin = await request("/api/admin/auth/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 200) + 10}`,
+    },
     body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
     jar: {},
   });
@@ -443,6 +472,32 @@ async function main() {
     adminUserDetail?.status === 200,
     `status ${adminUserDetail?.status ?? "no user link"}`,
   );
+  const adminUserDetailHtml = adminUserDetail ? await adminUserDetail.text() : "";
+  const requestedActionLabels = [
+    "Login Activity",
+    "Ban / Disable Account",
+    "Credit/Debit",
+    "Turn on Upgrade Signal status",
+    "Turn on Upgrade Plan status",
+    "Trade for this client",
+    "Set Number of trade for Withdrawal",
+    "Add Plan History",
+    "Signal Strength",
+    "Set Withdrawal Code for client",
+    "Reset Password",
+    "Clear Account",
+    "Edit",
+    "Add Referral",
+    "Notify User dashboard",
+    "Send Email",
+    "Login as …",
+    "Delete …",
+  ];
+  check(
+    "Admin user menu exposes the requested per-user actions",
+    requestedActionLabels.every((label) => adminUserDetailHtml.includes(label)),
+    `missing: ${requestedActionLabels.filter((label) => !adminUserDetailHtml.includes(label)).join(", ")}`,
+  );
 
   if (firstUserId) {
     const loginActivity = await request(`/api/admin/users/${firstUserId}/sessions`, { jar: adminJar });
@@ -486,6 +541,301 @@ async function main() {
       emailNotice.status === 200 && emailNoticeBody.ok === true && emailNoticeBody.channel === "email",
       `status ${emailNotice.status} ${JSON.stringify(emailNoticeBody).slice(0, 120)}`,
     );
+  }
+
+  // Per-user demo controls and destructive actions use disposable accounts so
+  // seeded demo data is never suspended, cleared or anonymized.
+  const targetAccount = await registerSmokeUser("target");
+  check(
+    "POST /api/auth/register creates a throwaway control subject",
+    targetAccount.response.status === 201 &&
+      targetAccount.body.ok === true &&
+      Boolean(targetAccount.body.user?.id),
+    `status ${targetAccount.response.status} ${JSON.stringify(targetAccount.body).slice(0, 140)}`,
+  );
+  const referrerAccount = await registerSmokeUser("referrer");
+  check(
+    "POST /api/auth/register creates a throwaway referrer",
+    referrerAccount.response.status === 201 &&
+      referrerAccount.body.ok === true &&
+      Boolean(referrerAccount.body.user?.id),
+    `status ${referrerAccount.response.status} ${JSON.stringify(referrerAccount.body).slice(0, 140)}`,
+  );
+
+  const controlUserId = targetAccount.body.user?.id;
+  const referrerUserId = referrerAccount.body.user?.id;
+
+  if (controlUserId && referrerUserId) {
+    if (targetAccount.body.verificationToken) {
+      const verify = await request("/api/auth/verify-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": targetAccount.forwardedFor,
+        },
+        body: JSON.stringify({ token: targetAccount.body.verificationToken }),
+        jar: {},
+      });
+      const verifyBody = await verify.json().catch(() => ({}));
+      check(
+        "Throwaway client can verify its demo email",
+        verify.status === 200 && verifyBody.ok === true,
+        `status ${verify.status} ${JSON.stringify(verifyBody).slice(0, 120)}`,
+      );
+    } else {
+      check("Demo registration exposes a verification token", false, "no token returned");
+    }
+
+    const targetLogin = await request("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-forwarded-for": targetAccount.forwardedFor,
+      },
+      body: JSON.stringify({ email: targetAccount.email, password: targetAccount.password }),
+      jar: {},
+    });
+    const targetJar = jarFrom(targetLogin);
+    check(
+      "Throwaway client can sign in after verification",
+      targetLogin.status === 200 && Boolean(targetJar.fm_user),
+      `status ${targetLogin.status}`,
+    );
+
+    const controlsInitial = await request(`/api/admin/users/${controlUserId}/controls`, { jar: adminJar });
+    const controlsInitialBody = await controlsInitial.json().catch(() => ({}));
+    check(
+      "GET /api/admin/users/[id]/controls returns safe defaults",
+      controlsInitial.status === 200 &&
+        controlsInitialBody.ok === true &&
+        controlsInitialBody.controls?.upgradeSignal === false &&
+        controlsInitialBody.controls?.upgradePlan === false &&
+        controlsInitialBody.controls?.signalStrength === 0 &&
+        controlsInitialBody.controls?.withdrawalCodeRequired === false &&
+        !("withdrawalCodeHash" in (controlsInitialBody.controls ?? {})),
+      `status ${controlsInitial.status}`,
+    );
+
+    const controlsPut = await request(`/api/admin/users/${controlUserId}/controls`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        upgradeSignal: true,
+        upgradePlan: true,
+        signalStrength: 42,
+        tradesRequiredForWithdrawal: 1,
+        withdrawalCode: "135790",
+      }),
+      jar: adminJar,
+    });
+    const controlsPutBody = await controlsPut.json().catch(() => ({}));
+    const savedControls = controlsPutBody.controls ?? {};
+    check(
+      "PUT /api/admin/users/[id]/controls saves demo controls without returning the code",
+      controlsPut.status === 200 &&
+        controlsPutBody.ok === true &&
+        savedControls.upgradeSignal === true &&
+        savedControls.upgradePlan === true &&
+        savedControls.signalStrength === 42 &&
+        savedControls.tradesRequiredForWithdrawal === 1 &&
+        savedControls.withdrawalCodeRequired === true &&
+        !("withdrawalCodeHash" in savedControls) &&
+        !JSON.stringify(savedControls).includes("135790"),
+      `status ${controlsPut.status} ${JSON.stringify(controlsPutBody).slice(0, 140)}`,
+    );
+
+    const controlsReload = await request(`/api/admin/users/${controlUserId}/controls`, { jar: adminJar });
+    const controlsReloadBody = await controlsReload.json().catch(() => ({}));
+    check(
+      "Demo controls persist for the client",
+      controlsReload.status === 200 && controlsReloadBody.controls?.signalStrength === 42,
+      `status ${controlsReload.status}`,
+    );
+
+    const clientControlsBlocked = await request(`/api/admin/users/${controlUserId}/controls`, { jar: targetJar });
+    check(
+      "Client cannot read or change admin controls",
+      [401, 403].includes(clientControlsBlocked.status),
+      `status ${clientControlsBlocked.status}`,
+    );
+
+    const controlledDashboard = await request("/dashboard", { jar: targetJar });
+    const controlledHtml = await controlledDashboard.text();
+    const controlNotices = [
+      "Demo control: upgrade signal required",
+      "Demo control: upgrade plan required",
+      "Admin-set demo signal strength: 42%",
+    ];
+    check(
+      "Client dashboard shows the admin demo-control notices",
+      controlledDashboard.status === 200 && controlNotices.every((notice) => controlledHtml.includes(notice)),
+      `status ${controlledDashboard.status}; missing: ${controlNotices.filter((notice) => !controlledHtml.includes(notice)).join(", ")}`,
+    );
+
+    const forcedTrade = await request(`/api/admin/users/${controlUserId}/demo-trade`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        symbol: "BTC",
+        direction: "buy",
+        amount: 100,
+        leverage: 1,
+        durationSeconds: 300,
+        outcome: "win",
+      }),
+      jar: adminJar,
+    });
+    const forcedTradeBody = await forcedTrade.json().catch(() => ({}));
+    check(
+      "Admin can enter a forced demo trade outcome",
+      forcedTrade.status === 201 &&
+        forcedTradeBody.ok === true &&
+        forcedTradeBody.trade?.status === "won" &&
+        forcedTradeBody.trade?.profitCents > 0,
+      `status ${forcedTrade.status} ${JSON.stringify(forcedTradeBody).slice(0, 140)}`,
+    );
+
+    const adminPlans = await request("/api/admin/plans", { jar: adminJar });
+    const adminPlansBody = await adminPlans.json().catch(() => ({}));
+    let planId = adminPlansBody.plans?.[0]?.id;
+
+    // A local database may not have the seed catalogue loaded. Create a small
+    // demo-only plan so the plan-history check can still exercise the route.
+    if (!planId) {
+      const createdPlan = await request("/api/admin/plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: "smoke-history-plan",
+          category: "other",
+          name: "Smoke Demo Plan",
+          minAmount: 1,
+          maxAmount: 10_000,
+          durationDays: 7,
+          roiPct: "1.0",
+          payoutCadence: "end",
+          bonus: 0,
+          description: "Demo-only plan created by the smoke test.",
+          active: true,
+        }),
+        jar: adminJar,
+      });
+      const createdPlanBody = await createdPlan.json().catch(() => ({}));
+      planId = createdPlanBody.id;
+      check(
+        "Admin can create a demo plan when the catalogue is empty",
+        [200, 201].includes(createdPlan.status) && Boolean(planId),
+        `status ${createdPlan.status} ${JSON.stringify(createdPlanBody).slice(0, 140)}`,
+      );
+    }
+
+    const plansForHistory = await request("/api/admin/plans", { jar: adminJar });
+    const plansForHistoryBody = await plansForHistory.json().catch(() => ({}));
+    planId = plansForHistoryBody.plans?.[0]?.id ?? planId;
+    check(
+      "Admin plans list supplies a plan for history entry",
+      plansForHistory.status === 200 && Boolean(planId),
+      `status ${plansForHistory.status} plans ${plansForHistoryBody.plans?.length ?? 0}`,
+    );
+
+    if (planId) {
+      const planHistory = await request(`/api/admin/users/${controlUserId}/plan-history`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planId,
+          amount: 250,
+          status: "matured",
+          note: "Smoke demo plan history",
+        }),
+        jar: adminJar,
+      });
+      const planHistoryBody = await planHistory.json().catch(() => ({}));
+      check(
+        "Admin can add demo plan history without moving funds",
+        planHistory.status === 201 && planHistoryBody.ok === true,
+        `status ${planHistory.status} ${JSON.stringify(planHistoryBody).slice(0, 140)}`,
+      );
+    }
+
+    const referral = await request(`/api/admin/users/${controlUserId}/referral`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        referrer: referrerUserId,
+        bonus: 25,
+        note: "Smoke demo referral bonus",
+      }),
+      jar: adminJar,
+    });
+    const referralBody = await referral.json().catch(() => ({}));
+    check(
+      "Admin can link a referral and credit a demo bonus",
+      referral.status === 201 &&
+        referralBody.ok === true &&
+        referralBody.referral?.referrerId === referrerUserId,
+      `status ${referral.status} ${JSON.stringify(referralBody).slice(0, 140)}`,
+    );
+
+    const clearAccount = await request(`/api/admin/users/${controlUserId}/clear-account`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "CLEAR" }),
+      jar: adminJar,
+    });
+    const clearAccountBody = await clearAccount.json().catch(() => ({}));
+    check(
+      "Admin can clear a throwaway demo account",
+      clearAccount.status === 200 &&
+        clearAccountBody.ok === true &&
+        clearAccountBody.clearedTrades >= 1,
+      `status ${clearAccount.status} ${JSON.stringify(clearAccountBody).slice(0, 140)}`,
+    );
+
+    const deleteAccount = await request(`/api/admin/users/${controlUserId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "DELETE" }),
+      jar: adminJar,
+    });
+    const deleteAccountBody = await deleteAccount.json().catch(() => ({}));
+    check(
+      "Admin can soft-delete a throwaway account",
+      deleteAccount.status === 200 &&
+        deleteAccountBody.ok === true &&
+        deleteAccountBody.user?.anonymized === true &&
+        deleteAccountBody.user?.status === "closed",
+      `status ${deleteAccount.status} ${JSON.stringify(deleteAccountBody).slice(0, 140)}`,
+    );
+
+    const deletedLogin = await request("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-forwarded-for": targetAccount.forwardedFor,
+      },
+      body: JSON.stringify({ email: targetAccount.email, password: targetAccount.password }),
+      jar: {},
+    });
+    check(
+      "Soft-deleted throwaway can no longer sign in",
+      [401, 403].includes(deletedLogin.status),
+      `status ${deletedLogin.status}`,
+    );
+
+    const deleteReferrer = await request(`/api/admin/users/${referrerUserId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "DELETE" }),
+      jar: adminJar,
+    });
+    check(
+      "Throwaway referrer is anonymized after the check",
+      deleteReferrer.status === 200,
+      `status ${deleteReferrer.status}`,
+    );
+  } else {
+    check("Throwaway control accounts were created", false, "missing user id");
   }
 
   const adminAudit = await request("/admin/audit", { jar: adminJar });
@@ -559,11 +909,36 @@ async function main() {
     jar: userJar,
   });
   const proofBody = await proofUpload.json().catch(() => ({}));
+  const proofKey = proofBody.deposit?.proofKey;
   check(
     "Payment page can upload proof of payment",
-    proofUpload.status === 200 && proofBody.ok === true && Boolean(proofBody.deposit?.proofKey),
+    proofUpload.status === 200 && proofBody.ok === true && Boolean(proofKey),
     `status ${proofUpload.status} ${JSON.stringify(proofBody).slice(0, 120)}`,
   );
+
+  if (proofKey) {
+    const localProof = await request(
+      `/api/demo/documents?path=${encodeURIComponent(proofKey)}&expires=${Math.floor(Date.now() / 1000) + 300}`,
+      { jar: userJar },
+    );
+    const proofBytes = Buffer.from(await localProof.arrayBuffer());
+    check(
+      "Demo document route serves an uploaded proof to its owner",
+      localProof.status === 200 && proofBytes.subarray(0, 4).toString("hex") === "89504e47",
+      `status ${localProof.status}`,
+    );
+
+    const signedProof = await request(
+      `/api/admin/documents/sign?path=${encodeURIComponent(proofKey)}&inline=1`,
+      { jar: adminJar },
+    );
+    check(
+      "Admin can open the uploaded demo proof",
+      [302, 307, 308].includes(signedProof.status) &&
+        (signedProof.headers.get("location") ?? "").includes("/api/demo/documents"),
+      `status ${signedProof.status} location ${signedProof.headers.get("location") ?? "none"}`,
+    );
+  }
 
   const clientWalletPut = await request("/api/admin/deposits/wallets", {
     method: "PUT",

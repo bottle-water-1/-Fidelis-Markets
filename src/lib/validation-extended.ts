@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isLocale } from "@/lib/i18n";
-import { emailSchema, passwordSchema } from "@/lib/validation";
+import { emailSchema, passwordSchema, withdrawalRequestSchema } from "@/lib/validation";
 
 /**
  * Additional request schemas shared by the Phase 1–4 API surface. Existing
@@ -74,6 +74,12 @@ export const updateUserAdminSchema = z.object({
     .optional(),
   adminNotes: z.string().max(5000).optional(),
   locale: z.enum(["en", "et"]).optional(),
+  email: emailSchema.optional(),
+  firstName: z.string().trim().min(1).max(60).optional(),
+  lastName: z.string().trim().min(1).max(60).optional(),
+  displayName: z.string().trim().max(80).optional(),
+  phone: z.string().trim().max(40).nullable().optional(),
+  country: z.string().trim().max(80).nullable().optional(),
 });
 
 export const impersonateSchema = z.object({
@@ -208,4 +214,56 @@ export const reportQuerySchema = z.object({
   from: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   type: z.string().trim().max(60).optional(),
+});
+
+/* --------------------------- per-user demo controls --------------------------- */
+
+export const userControlsUpdateSchema = z.object({
+  upgradeSignal: z.boolean().optional(),
+  upgradePlan: z.boolean().optional(),
+  signalStrength: z.coerce.number().int().min(0).max(100).optional(),
+  tradesRequiredForWithdrawal: z.coerce.number().int().min(0).max(1000).optional(),
+  withdrawalCode: z
+    .union([z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit code"), z.literal("")])
+    .nullable()
+    .optional(),
+});
+
+export const adminDemoTradeSchema = z.object({
+  symbol: z.string().trim().min(1).max(30),
+  direction: z.enum(["buy", "sell"]),
+  amount: z.coerce.number().finite().positive().min(10).max(25_000),
+  leverage: z.coerce.number().int().min(1).max(100).default(1),
+  durationSeconds: z.coerce
+    .number()
+    .int()
+    .refine((v) => [60, 300, 900, 1800, 3600].includes(v), "Select a valid duration"),
+  outcome: z.enum(["win", "loss"]),
+});
+
+export const adminPlanHistorySchema = z.object({
+  planId: z.string().trim().min(1, "Select a plan"),
+  amount: z.coerce.number().finite().positive().min(1).max(5_000_000),
+  durationDays: z.coerce.number().int().min(1).max(3650).optional(),
+  status: z.enum(["active", "matured"]).default("active"),
+  note: z.string().trim().max(500).optional().default(""),
+});
+
+export const adminReferralSchema = z.object({
+  referrer: z.string().trim().min(3, "Enter a referrer ID, email or referral code").max(120),
+  bonus: z.coerce.number().finite().positive().min(1).max(1_000_000),
+  note: z.string().trim().max(500).optional().default(""),
+});
+
+export const clearAccountSchema = z.object({
+  confirmation: z.literal("CLEAR"),
+});
+
+export const deleteUserSchema = z.object({
+  confirmation: z.literal("DELETE"),
+});
+
+/** Extends the client withdrawal schema without changing its existing contract. */
+export const withdrawalWithCodeSchema = withdrawalRequestSchema.extend({
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit admin code").optional(),
 });

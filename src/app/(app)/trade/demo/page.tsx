@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { demoStats, ensureDemoAccount, getDemoAccount, listDemoTrades, settleExpiredTrades } from "@/lib/demo-trading";
 import { INSTRUMENTS } from "@/lib/market";
+import { getUserControls } from "@/lib/user-controls";
 import { cn, formatMoney, timeAgo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Demo Trading" };
@@ -28,9 +29,13 @@ export default async function DemoTradingPage({
   const user = await requireUser("/trade/demo");
   const db = await getDb();
   await settleExpiredTrades(db, user.id);
-  const account = (await getDemoAccount(db, user.id)) ?? (await ensureDemoAccount(db, user.id));
-  const stats = await demoStats(db, user.id);
-  const trades = await listDemoTrades(db, user.id, 20);
+  const [accountResult, stats, trades, controls] = await Promise.all([
+    getDemoAccount(db, user.id),
+    demoStats(db, user.id),
+    listDemoTrades(db, user.id, 20),
+    getUserControls(db, user.id),
+  ]);
+  const account = accountResult ?? (await ensureDemoAccount(db, user.id));
   const active = trades.filter((t) => t.status === "open");
 
   return (
@@ -78,7 +83,11 @@ export default async function DemoTradingPage({
         <Card>
           <CardHeader title="Place demo trade" subtitle="Simulated duration trade" icon={<Icon name="CandlestickChart" size={16} />} />
           <CardBody>
-            <DemoTradePanel balanceCents={account.balanceCents} initialSymbol={initialSymbol} />
+            <DemoTradePanel
+              balanceCents={account.balanceCents}
+              initialSymbol={initialSymbol}
+              tradingPaused={controls.upgradeSignal}
+            />
           </CardBody>
         </Card>
 

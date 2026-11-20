@@ -1,18 +1,21 @@
 import "server-only";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { config } from "@/lib/config";
 
 /**
- * Supabase Storage adapter.
+ * Document storage adapter.
  *
- * The bucket is private: documents are never served from a public URL. Server
- * routes upload with the service role key and hand clients short-lived signed
- * URLs. The key must never reach the browser.
- *
- * The underlying client is a singleton so warm serverless instances reuse the
- * connection instead of rebuilding it on every request.
+ * Live mode uses a private Supabase bucket. Mock mode keeps the demo fully
+ * self-contained by writing uploads under `data/demo-uploads`, so the demo
+ * deposit/KYC flows keep working without an external storage service. The
+ * bucket is private in both modes: documents are only served through
+ * server-side routes after authorisation.
  */
 
 export const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET ?? "fidelis-documents";
+const DEMO_BUCKET = "demo-local";
 
 /** Max upload size enforced by the bucket (25 MB). */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -26,7 +29,27 @@ export const ALLOWED_UPLOAD_TYPES = [
 
 let cached: SupabaseClient | null | undefined;
 
+function demoUploadRoot(): string {
+  return path.resolve(process.env.DEMO_UPLOAD_DIR ?? path.join(process.cwd(), "data", "demo-uploads"));
+}
+
+/** Resolves a caller-supplied object key inside the demo upload root. */
+function demoObjectPath(key: string): string {
+  const normalized = path.posix.normalize(key.replace(/\\/g, "/"));
+  if (!normalized || normalized === "." || normalized.includes("..") || path.posix.isAbsolute(normalized)) {
+    throw new StorageError("Invalid document path.");
+  }
+  const root = demoUploadRoot();
+  const full = path.resolve(root, normalized);
+  if (full !== root && !full.startsWith(root + path.sep)) {
+    throw new StorageError("Invalid document path.");
+  }
+  return full;
+}
+
 export function storageConfigured(): boolean {
+  // Mock mode has a local filesystem sink; live mode still requires Supabase.
+  if (!config.liveMode) return true;
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
@@ -56,7 +79,7 @@ export class StorageError extends Error {
 }
 
 /**
- * Uploads a document to the private bucket and returns its object path.
+ * Uploads a document and returns its object path.
  * Paths are caller-defined, e.g. `kyc/<userId>/<documentId>.pdf`.
  */
 export async function uploadDocument(input: {
@@ -74,6 +97,20 @@ export async function uploadDocument(input: {
     throw new StorageError("Upload a PDF, PNG, JPEG or WebP file.");
   }
 
+  if (!config.liveMode) {
+    const full = demoObjectPath(input.path);
+    await mkdir(path.dirname(full), { recursive: true });
+    try {
+      await writeFile(full, Buffer.from(input.data), { flag: "wx" });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+        throw new StorageError("A document with this path already exists.");
+      }
+      throw error;
+    }
+    return { path: input.path };
+  }
+
   const { error } = await getStorageClient()
     .storage.from(STORAGE_BUCKET)
     .upload(input.path, input.data, {
@@ -85,8 +122,18 @@ export async function uploadDocument(input: {
   return { path: input.path };
 }
 
-/** Short-lived signed URL for staff review or a client re-download. */
+/** Short-lived URL for staff review or a client re-download. */
 export async function signedDocumentUrl(path: string, expiresInSeconds = 300): Promise<string> {
+  if (!config.liveMode) {
+    const full = demoObjectPath(path);
+    await readFile(full);
+    const params = new URLSearchParams({
+      path,
+      expires: String(Math.floor(Date.now() / 1000) + expiresInSeconds),
+    });
+    return `/api/demo/documents?${params.toString()}`;
+  }
+
   const { data, error } = await getStorageClient()
     .storage.from(STORAGE_BUCKET)
     .createSignedUrl(path, expiresInSeconds);
@@ -97,13 +144,40 @@ export async function signedDocumentUrl(path: string, expiresInSeconds = 300): P
   return data.signedUrl;
 }
 
-export async function deleteDocument(path: string): Promise<void> {
-  const { error } = await getStorageClient().storage.from(STORAGE_BUCKET).remove([path]);
+/** Reads a mock-mode document for the authenticated demo document route. */
+export async function readDemoDocument(key: string): Promise<{ data: Buffer; contentType: string }> {
+  if (config.liveMode) throw new StorageError("Demo document storage is disabled in live mode.");
+  const full = demoObjectPath(key);
+  const data = await readFile(full);
+  const extension = path.posix.extname(key).toLowerCase();
+  const contentType: Record<string, string> = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".pdf": "application/pdf",
+  };
+  return { data, contentType: contentType[extension] ?? "application/octet-stream" };
+}
+
+export async function deleteDocument(key: string): Promise<void> {
+  if (!config.liveMode) {
+    try {
+      await unlink(demoObjectPath(key));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    return;
+  }
+  const { error } = await getStorageClient().storage.from(STORAGE_BUCKET).remove([key]);
   if (error) throw new StorageError(error.message);
 }
 
 /** Verifies the bucket is reachable and private. Used by admin diagnostics. */
 export async function storageHealth(): Promise<{ ok: boolean; bucket: string; detail?: string }> {
+  if (!config.liveMode) {
+    return { ok: true, bucket: DEMO_BUCKET, detail: "local demo upload directory" };
+  }
   if (!storageConfigured()) {
     return { ok: false, bucket: STORAGE_BUCKET, detail: "not configured" };
   }

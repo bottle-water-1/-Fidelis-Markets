@@ -14,6 +14,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { demoStats, ensureDemoAccount, getDemoAccount, listDemoTrades, settleExpiredTrades } from "@/lib/demo-trading";
 import { formatQuotePrice, getQuotes } from "@/lib/market";
+import { getUserControls } from "@/lib/user-controls";
 import { cn, formatDate, formatMoney, timeAgo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Demo Dashboard" };
@@ -30,10 +31,11 @@ export default async function DemoDashboardPage() {
   const db = await getDb();
   await settleExpiredTrades(db, user.id);
 
-  const [account, stats, trades] = await Promise.all([
+  const [account, stats, trades, controls] = await Promise.all([
     getDemoAccount(db, user.id).then((value) => value ?? ensureDemoAccount(db, user.id)),
     demoStats(db, user.id),
     listDemoTrades(db, user.id, 100),
+    getUserControls(db, user.id),
   ]);
 
   const open = trades.filter((trade) => trade.status === "open");
@@ -236,7 +238,7 @@ export default async function DemoDashboardPage() {
           <Card>
             <CardHeader title="Quick demo trade" subtitle="Simulated duration trade" icon={<Icon name="CandlestickChart" size={16} />} />
             <CardBody>
-              <DemoTradePanel balanceCents={account.balanceCents} />
+              <DemoTradePanel balanceCents={account.balanceCents} tradingPaused={controls.upgradeSignal} />
             </CardBody>
           </Card>
 

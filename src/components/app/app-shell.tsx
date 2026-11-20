@@ -15,6 +15,7 @@ import type { NotificationItem } from "@/lib/notifications";
 import { TRADINGVIEW_BASE_CONFIG, TRADINGVIEW_SCRIPTS } from "@/lib/tradingview";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
+import { Alert } from "@/components/ui/alert";
 import { TradingViewWidget } from "@/components/app/tradingview-widget";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
 
@@ -118,6 +119,7 @@ export function AppShell({
   locale,
   notifications,
   unread,
+  controls,
   children,
 }: {
   user: SessionUser;
@@ -125,6 +127,11 @@ export function AppShell({
   locale: Locale;
   notifications: NotificationItem[];
   unread: number;
+  controls: {
+    upgradeSignal: boolean;
+    upgradePlan: boolean;
+    signalStrength: number;
+  };
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -300,6 +307,31 @@ export function AppShell({
             />
           </div>
         </header>
+
+        {(controls.upgradeSignal || controls.upgradePlan || controls.signalStrength > 0) && (
+          <div className="mx-auto w-full max-w-[1400px] space-y-2 px-4 pt-5 sm:px-6 lg:px-8">
+            {controls.upgradeSignal && (
+              <Alert tone="warning" title="Demo control: upgrade signal required">
+                This demo control simulates an “upgrade signal” prompt to continue trading. No
+                payment is requested here and no real funds are held.
+              </Alert>
+            )}
+            {controls.upgradePlan && (
+              <Alert tone="warning" title="Demo control: upgrade plan required">
+                This demo control simulates an “upgrade plan” prompt affecting withdrawals. No
+                payment is requested here and no real funds are held.
+              </Alert>
+            )}
+            {controls.signalStrength > 0 && (
+              <Alert tone="info" title="Demo signal strength">
+                <p className="mt-1">
+                  <strong className="text-white">{`Admin-set demo signal strength: ${controls.signalStrength}%.`}</strong>{" "}
+                  This display value is not investment advice.
+                </p>
+              </Alert>
+            )}
+          </div>
+        )}
 
         <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 

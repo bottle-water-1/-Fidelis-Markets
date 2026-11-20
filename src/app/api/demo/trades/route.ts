@@ -7,6 +7,11 @@ import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
 import { demoTradeSchema, moneyToCents, parseJson } from "@/lib/validation";
 import { DemoTradeError, listDemoTrades, placeDemoTrade } from "@/lib/demo-trading";
+import {
+  UserControlGateError,
+  assertTradingAllowed,
+  getUserControls,
+} from "@/lib/user-controls";
 
 export const runtime = "nodejs";
 
@@ -37,6 +42,7 @@ export async function POST(request: Request) {
   try {
     const db = await getDb();
     await requireKycFor(db, user.id, "trading");
+    assertTradingAllowed(await getUserControls(db, user.id));
 
     const trade = await placeDemoTrade(db, {
       userId: user.id,
@@ -69,6 +75,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof KycGateError) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
+    }
+    if (error instanceof UserControlGateError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: 403 });
     }
     if (error instanceof DemoTradeError) {
       const status = error.code === "insufficient_funds" ? 409 : error.code === "invalid" ? 400 : 404;
