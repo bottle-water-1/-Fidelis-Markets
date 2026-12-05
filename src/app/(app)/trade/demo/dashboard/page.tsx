@@ -9,15 +9,15 @@ import { Icon } from "@/components/ui/icon";
 import { Table, TableScroll, Td, Th } from "@/components/ui/table";
 import { DemoTradeCountdown } from "@/components/app/demo-trade-countdown";
 import { DemoTradePanel } from "@/components/app/demo-trade-panel";
-import { ResetDemoButton } from "@/components/app/reset-demo-button";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { demoStats, ensureDemoAccount, getDemoAccount, listDemoTrades, settleExpiredTrades } from "@/lib/demo-trading";
+import { demoStats, listDemoTrades, settleExpiredTrades } from "@/lib/demo-trading";
+import { userCashBalanceCents } from "@/lib/ledger";
 import { formatQuotePrice, getQuotes } from "@/lib/market";
 import { getUserControls } from "@/lib/user-controls";
 import { cn, formatDate, formatMoney, timeAgo } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Demo Dashboard" };
+export const metadata: Metadata = { title: "Trading Dashboard" };
 
 const OUTCOME_COLORS = {
   wins: "#22d3a7",
@@ -31,8 +31,8 @@ export default async function DemoDashboardPage() {
   const db = await getDb();
   await settleExpiredTrades(db, user.id);
 
-  const [account, stats, trades, controls] = await Promise.all([
-    getDemoAccount(db, user.id).then((value) => value ?? ensureDemoAccount(db, user.id)),
+  const [balanceCents, stats, trades, controls] = await Promise.all([
+    userCashBalanceCents(db, user.id),
     demoStats(db, user.id),
     listDemoTrades(db, user.id, 100),
     getUserControls(db, user.id),
@@ -70,20 +70,19 @@ export default async function DemoDashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="teal" dot>Demo mode — simulated funds</Badge>
-            <Badge tone="neutral">Virtual balance</Badge>
+            <Badge tone="teal" dot>Trading dashboard</Badge>
+            <Badge tone="neutral">Duration trades</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
-            Demo trading dashboard
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
+            Trading dashboard
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
-            Track positions, review simulated results and explore indicative prices in one workspace.
+            Track positions, review results and explore prices in one workspace.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ResetDemoButton />
           <ButtonLink href="/trade/demo" size="md">
-            <Icon name="CandlestickChart" size={16} /> New demo trade
+            <Icon name="CandlestickChart" size={16} /> New trade
           </ButtonLink>
           <ButtonLink href="/trade/history" variant="outline" size="md">
             <Icon name="History" size={16} /> Trade history
@@ -92,7 +91,7 @@ export default async function DemoDashboardPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Stat label="Demo balance" value={formatMoney(account.balanceCents)} sub="Virtual USD" icon={<Icon name="Wallet" size={17} />} />
+        <Stat label="Trading balance" value={formatMoney(balanceCents)} sub="USD" icon={<Icon name="Wallet" size={17} />} />
         <Stat label="Open positions" value={String(stats.active)} sub={`${stats.total} trades all time`} icon={<Icon name="Radio" size={17} />} tone={stats.active > 0 ? "gold" : undefined} />
         <Stat label="Win rate" value={`${stats.winRate}%`} sub={`${stats.wins}W / ${stats.losses}L`} tone="up" icon={<Icon name="TrendingUp" size={17} />} />
         <Stat label="Total P&L" value={`${stats.pnlCents >= 0 ? "+" : "−"}${formatMoney(Math.abs(stats.pnlCents))}`} sub="Closed trades" tone={stats.pnlCents >= 0 ? "up" : "down"} icon={<Icon name="LineChart" size={17} />} />
@@ -100,11 +99,11 @@ export default async function DemoDashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader
               title="Cumulative P&L"
-              subtitle="Running realised result from closed demo trades"
+              subtitle="Running realised result from closed trades"
               action={<Badge tone={stats.pnlCents >= 0 ? "teal" : "rose"} dot>{stats.winRate}% win rate</Badge>}
               icon={<Icon name="LineChart" size={16} />}
             />
@@ -119,14 +118,11 @@ export default async function DemoDashboardPage() {
               </div>
               <AreaChart
                 values={chartValues}
-                label="Cumulative realised profit and loss from closed demo trades"
+                label="Cumulative realised profit and loss from closed trades"
                 tone={stats.pnlCents >= 0 ? "teal" : "rose"}
                 height={210}
                 points={chartPoints}
               />
-              <p className="mt-2 text-[0.66rem] text-muted/70">
-                Illustrative results from simulated pricing. Past performance is not a reliable indicator of future results.
-              </p>
             </CardBody>
           </Card>
 
@@ -142,11 +138,11 @@ export default async function DemoDashboardPage() {
                 <EmptyState
                   icon="Radio"
                   title="No open positions"
-                  description="Place a demo trade to see a live countdown here."
-                  action={{ label: "Open demo trade", href: "/trade/demo" }}
+                  description="Place a trade to see a live countdown here."
+                  action={{ label: "Open trade", href: "/trade/demo" }}
                 />
               ) : (
-                <TableScroll label="Open demo positions" className="rounded-none border-0">
+                <TableScroll label="Open positions" className="rounded-none border-0">
                   <Table>
                     <thead>
                       <tr>
@@ -162,7 +158,7 @@ export default async function DemoDashboardPage() {
                       {open.map((trade) => (
                         <tr key={trade.id} className="hover:bg-white/[0.02]">
                           <Td>
-                            <p className="font-semibold text-white">{trade.symbol}</p>
+                            <p className="font-semibold text-fg">{trade.symbol}</p>
                             <p className="text-[0.66rem] text-muted">{trade.assetName}</p>
                           </Td>
                           <Td>
@@ -186,7 +182,7 @@ export default async function DemoDashboardPage() {
           <Card>
             <CardHeader
               title="Recent results"
-              subtitle="Most recently settled demo trades"
+              subtitle="Most recently settled trades"
               action={<Link href="/trade/history" className="inline-flex items-center gap-1 text-[0.76rem] font-semibold text-brand-soft hover:underline">View all <Icon name="ArrowRight" size={13} /></Link>}
               icon={<Icon name="History" size={16} />}
             />
@@ -198,7 +194,7 @@ export default async function DemoDashboardPage() {
                   description="Trade outcomes will appear here once a position reaches its duration."
                 />
               ) : (
-                <TableScroll label="Recent demo results" className="rounded-none border-0">
+                <TableScroll label="Recent results" className="rounded-none border-0">
                   <Table>
                     <thead>
                       <tr>
@@ -214,7 +210,7 @@ export default async function DemoDashboardPage() {
                       {recent.map((trade) => (
                         <tr key={trade.id} className="hover:bg-white/[0.02]">
                           <Td>
-                            <p className="font-semibold text-white">{trade.symbol}</p>
+                            <p className="font-semibold text-fg">{trade.symbol}</p>
                             <p className="text-[0.66rem] text-muted">{timeAgo(trade.closedAt ?? trade.expiresAt)}</p>
                           </Td>
                           <Td className="uppercase">{trade.direction} {trade.leverage}x</Td>
@@ -234,18 +230,18 @@ export default async function DemoDashboardPage() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
-            <CardHeader title="Quick demo trade" subtitle="Simulated duration trade" icon={<Icon name="CandlestickChart" size={16} />} />
+            <CardHeader title="Quick trade" subtitle="Duration trade" icon={<Icon name="CandlestickChart" size={16} />} />
             <CardBody>
-              <DemoTradePanel balanceCents={account.balanceCents} tradingPaused={controls.upgradeSignal} />
+              <DemoTradePanel balanceCents={balanceCents} tradingPaused={controls.upgradeSignal} />
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader
               title="Market watch"
-              subtitle="Indicative demo pricing"
+              subtitle="Market pricing"
               action={<Link href="/trade/markets" className="text-[0.72rem] font-semibold text-brand-soft hover:underline">All markets</Link>}
               icon={<Icon name="Globe" size={16} />}
             />
@@ -262,11 +258,11 @@ export default async function DemoDashboardPage() {
                       <Icon name={quote.class === "crypto" ? "Bitcoin" : quote.class === "stocks" ? "BarChart3" : "Globe"} size={14} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[0.78rem] font-semibold text-white">{quote.symbol}</span>
-                      <span className="block truncate text-[0.64rem] text-muted">{quote.name}</span>
+                      <span className="block text-[0.78rem] font-semibold text-fg">{quote.symbol}</span>
+                      <span className="block break-words text-[0.64rem] text-muted">{quote.name}</span>
                     </span>
                     <span className="text-right">
-                      <span className="tabular block text-[0.78rem] font-semibold text-white">
+                      <span className="tabular block text-[0.78rem] font-semibold text-fg">
                         {formatQuotePrice(quote.price, quote.decimals)}
                       </span>
                       <span className={cn("tabular block text-[0.64rem] font-semibold", up ? "text-teal" : "text-rose")}>
@@ -280,21 +276,17 @@ export default async function DemoDashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Outcome mix" subtitle="Distribution of all demo trades" icon={<Icon name="PieChart" size={16} />} />
+            <CardHeader title="Outcome mix" subtitle="Distribution of all trades" icon={<Icon name="PieChart" size={16} />} />
             <CardBody>
               {outcome.length === 0 ? (
                 <EmptyState icon="PieChart" title="No outcomes yet" description="Your trade outcomes will be summarised here." />
               ) : (
-                <DonutChart segments={outcome} label="Distribution of demo trade outcomes" />
+                <DonutChart segments={outcome} label="Distribution of trade outcomes" />
               )}
             </CardBody>
           </Card>
         </div>
       </div>
-
-      <p className="text-[0.68rem] text-muted/70">
-        Demo trades are simulated and settle against indicative demo pricing. No real funds, orders, custody or market execution are involved.
-      </p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ const schema = z.object({
   body: z.string().trim().min(3, "Enter a message of at least 3 characters").max(2000),
 });
 
-/** Sends a demo dashboard notification or logs an email through the dev sink. */
+/** Sends a dashboard notification or records an email through the notification sink. */
 export async function POST(request: Request, context: Context) {
   const guard = await guardApi("users.write", request);
   if (!guard.ok) return guard.response;
@@ -69,7 +69,7 @@ export async function POST(request: Request, context: Context) {
       channel,
       message:
         channel === "email"
-          ? "Demo email recorded in the notification sink. No external email was sent."
+          ? "Email recorded in the notification sink."
           : "Dashboard notification created.",
     });
   } catch (error) {

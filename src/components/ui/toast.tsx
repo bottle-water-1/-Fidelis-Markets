@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             )}
           >
             <Icon name={toneStyles[item.tone].icon} size={16} className="mt-0.5 shrink-0" />
-            <span className="flex-1 text-white">{item.message}</span>
+            <span className="flex-1 text-fg">{item.message}</span>
             <button
               type="button"
               onClick={() => dismiss(item.id)}

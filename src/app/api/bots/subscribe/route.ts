@@ -17,15 +17,22 @@ import {
 } from "@/lib/ledger";
 import { botSubscribeSchema, moneyToCents, parseJson } from "@/lib/validation";
 import { listBotProducts, subscribeBotProduct } from "@/lib/bots";
+import {
+  UPGRADE_SIGNAL_STRENGTH,
+  isUpgradeSignalProduct,
+} from "@/lib/signal-packages";
+import { updateUserControls } from "@/lib/user-controls";
 
 export const runtime = "nodejs";
 
 class BotSubscriptionError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "BotSubscriptionError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -60,6 +67,8 @@ export async function POST(request: Request) {
         ? Number(product.priceMonthlyCents)
         : requestedCents;
 
+    const clearsUpgradeSignal = product.kind === "signal" && isUpgradeSignalProduct(product);
+
     const active = await db
       .select({ id: botSubscriptions.id })
       .from(botSubscriptions)
@@ -88,7 +97,11 @@ export async function POST(request: Request) {
           assertSufficientFunds(balance, chargeCents);
         } catch (error) {
           if (error instanceof LedgerError && error.code === "insufficient_funds") {
-            throw new BotSubscriptionError(409, "Insufficient available balance.");
+            throw new BotSubscriptionError(
+              409,
+              "Insufficient available balance.",
+              "insufficient_funds",
+            );
           }
           throw error;
         }
@@ -108,6 +121,13 @@ export async function POST(request: Request) {
         });
       }
 
+      if (clearsUpgradeSignal) {
+        await updateUserControls(tx as unknown as Db, user.id, {
+          signalStrength: UPGRADE_SIGNAL_STRENGTH,
+          upgradeSignal: false,
+        });
+      }
+
       return id;
     });
 
@@ -119,7 +139,12 @@ export async function POST(request: Request) {
       targetType: "bot_subscription",
       targetId: subscriptionId,
       ip,
-      after: { productId: parsed.data.productId, amountCents: chargeCents, kind: product.kind },
+      after: {
+        productId: parsed.data.productId,
+        amountCents: chargeCents,
+        kind: product.kind,
+        clearedUpgradeSignal: clearsUpgradeSignal,
+      },
     });
 
     await notify(db, {
@@ -135,7 +160,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
     }
     if (error instanceof BotSubscriptionError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        { error: error.message, ...(error.code ? { code: error.code } : {}) },
+        { status: error.status },
+      );
     }
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

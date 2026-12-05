@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTheme } from "@/components/ui/theme-provider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,17 +23,24 @@ export function TradingViewWidget({
   scriptSrc,
   config,
   height,
+  mobileHeight,
   className,
 }: {
   scriptSrc: string;
   config: Record<string, unknown>;
   height: number;
+  mobileHeight?: number;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const configJson = JSON.stringify(config);
+  const { theme } = useTheme();
+  const configJson = JSON.stringify({
+    ...config,
+    colorTheme: theme,
+    backgroundColor: theme === "light" ? "#ffffff" : "#0a111e",
+  });
 
   // Only download and initialise the widget once it is near the viewport.
   // A generous margin means it is usually ready by the time it is scrolled to.
@@ -89,11 +97,19 @@ export function TradingViewWidget({
     };
   }, [visible, scriptSrc, configJson]);
 
+  const mobileH = mobileHeight ?? height;
   return (
     <div className={cn("w-full", className)}>
       <div
-        className="relative w-full overflow-hidden rounded-lg border border-line/60"
-        style={{ height }}
+        className={cn(
+          "relative w-full overflow-hidden rounded-lg border border-line/60",
+          mobileHeight !== undefined ? "h-[var(--tv-h-m)] sm:h-[var(--tv-h)]" : "",
+        )}
+        style={
+          mobileHeight !== undefined
+            ? ({ "--tv-h": `${height}px`, "--tv-h-m": `${mobileH}px` } as CSSProperties)
+            : { height }
+        }
       >
         {status !== "ready" && status !== "error" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-panel/40">

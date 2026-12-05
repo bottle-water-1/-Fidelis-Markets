@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { formatMoney } from "@/lib/utils";
+import { isInsufficientFunds, redirectToDeposit } from "@/lib/purchase-error";
 
 export function PlanInvestForm({
   planId,
@@ -58,6 +59,11 @@ export function PlanInvestForm({
         });
         const json = await response.json().catch(() => ({}));
         if (!response.ok) {
+          if (isInsufficientFunds(response.status, json)) {
+            setError("No funds available — opening the deposit page.");
+            redirectToDeposit(router);
+            return;
+          }
           if (json.code === "kyc_required") {
             setNeedsKyc(true);
             setError(json.error ?? "Identity verification is required before investing.");
@@ -109,10 +115,10 @@ export function PlanInvestForm({
       <dl className="grid gap-2 rounded-xl border border-line bg-ink-2/50 p-3 text-[0.74rem]">
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted">Term</dt>
-          <dd className="font-semibold text-white">{durationDays} days</dd>
+          <dd className="font-semibold text-fg">{durationDays} days</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted">Indicative ROI</dt>
+          <dt className="text-muted">Plan ROI</dt>
           <dd className="font-semibold text-gold">{roi.toFixed(2)}%</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
@@ -128,9 +134,6 @@ export function PlanInvestForm({
       <Button type="button" className="w-full" onClick={submit} loading={pending} disabled={!amountValid || pending}>
         <Icon name="ArrowRight" size={15} /> Subscribe
       </Button>
-      <p className="text-[0.68rem] leading-relaxed text-muted/80">
-        ROI and returns are indicative figures, not guaranteed income.
-      </p>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function ProfilePage() {
     { label: "Username", value: user.username ?? "—" },
     { label: "Country", value: user.country ?? "—" },
     { label: "Member since", value: formatDate(user.createdAt) },
-    { label: "Email verified", value: user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : "Not yet" },
+    { label: "Email verification", value: user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : "Not required" },
   ];
 
   return (
@@ -32,7 +32,7 @@ export default async function ProfilePage() {
           <Badge tone="brand">Account</Badge>
           <StatusBadge status={user.status} />
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Profile settings
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
@@ -46,8 +46,8 @@ export default async function ProfilePage() {
           <CardBody className="space-y-2.5">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-                <span className="text-[0.74rem] text-muted">{row.label}</span>
-                <span className="truncate text-[0.78rem] font-medium text-white">{row.value}</span>
+                <span className="shrink-0 text-[0.74rem] text-muted">{row.label}</span>
+                <span className="min-w-0 break-all text-right text-[0.78rem] font-medium text-fg">{row.value}</span>
               </div>
             ))}
           </CardBody>

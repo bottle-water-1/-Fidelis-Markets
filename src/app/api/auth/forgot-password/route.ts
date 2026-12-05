@@ -31,19 +31,22 @@ export async function POST(request: Request) {
   const db = await getDb();
   const user = await findUserByEmail(db, email);
 
+  let resetToken: string | undefined;
+
   if (user) {
     const token = await createAuthToken(db, user.id, "password_reset");
-    const demo = await canExposeDemoSecrets(db);
+    const exposeToken = await canExposeDemoSecrets(db);
     await notify(db, {
       userId: user.id,
       type: "security",
       title: "Reset your password",
-      body: demo
+      body: exposeToken
         ? `Use this one-time token to reset your password: ${token}`
-        : "If that account exists, a password reset link has been sent.",
+        : "If that account exists, reset instructions have been issued.",
     });
-    if (demo) {
+    if (exposeToken) {
       logger.info("auth.forgot_password.dev_sink", { userId: user.id });
+      resetToken = token;
     }
     await recordAudit(db, {
       actorType: "user",
@@ -56,6 +59,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // Never reveal whether the address is registered.
-  return NextResponse.json({ ok: true });
+  // Never reveal whether the address is registered; the token is only handed
+  // to the caller when local mock mode allows one-time secrets to be shown.
+  return NextResponse.json(resetToken ? { ok: true, resetToken } : { ok: true });
 }

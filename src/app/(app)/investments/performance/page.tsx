@@ -22,11 +22,11 @@ export default async function PerformancePage() {
 
   return (
     <div className="space-y-5">
-      <div><Badge tone="brand">Performance</Badge><h1 className="mt-3 font-display text-[1.75rem] font-extrabold text-white">Performance history</h1><p className="mt-1 text-[0.85rem] text-muted">Portfolio performance across your investment plans.</p></div>
+      <div><Badge tone="brand">Performance</Badge><h1 className="mt-3 font-display text-[1.75rem] font-extrabold text-fg">Performance history</h1><p className="mt-1 text-[0.85rem] text-muted">Portfolio performance across your investment plans.</p></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Invested capital" value={formatMoney(invested)} icon={<Icon name="Wallet" size={17}/>} />
         <Stat label="Projected returns" value={formatMoney(expected)} tone="up" icon={<Icon name="TrendingUp" size={17}/>} />
-        <Stat label="Realized" value={formatMoney(realized)} tone="up" icon={<Icon name="BadgeCheck" size={17}/>} />
+        <Stat label="Realized" value={formatMoney(realized)} tone="up" icon={<Icon name="CheckCircle2" size={17}/>} />
         <Stat label="Active plans" value={String(active)} icon={<Icon name="PieChart" size={17}/>} />
       </div>
       <Card>
@@ -38,7 +38,7 @@ export default async function PerformancePage() {
                 const pct = s.principalCents ? Math.min(100, Math.round((s.expectedReturnCents / s.principalCents) * 100)) : 0;
                 return (
                   <div key={s.id} className="rounded-xl border border-line bg-ink-2/40 p-4">
-                    <div className="flex items-center justify-between gap-3"><div><p className="text-[0.84rem] font-semibold text-white">{s.planName || "Plan"}</p><p className="text-[0.68rem] text-muted capitalize">{s.status} · principal {formatMoney(s.principalCents)}</p></div><p className="text-[0.82rem] font-semibold text-teal">+{formatMoney(s.expectedReturnCents)}</p></div>
+                    <div className="flex items-center justify-between gap-3"><div><p className="text-[0.84rem] font-semibold text-fg">{s.planName || "Plan"}</p><p className="text-[0.68rem] text-muted capitalize">{s.status} · principal {formatMoney(s.principalCents)}</p></div><p className="text-[0.82rem] font-semibold text-teal">+{formatMoney(s.expectedReturnCents)}</p></div>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-3"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(4, pct)}%` }} /></div>
                     <p className="mt-1 text-[0.66rem] text-muted">Projected ROI {pct}%</p>
                   </div>

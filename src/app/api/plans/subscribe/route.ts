@@ -33,6 +33,7 @@ export async function POST(request: Request) {
       userId: user.id,
       planId: parsed.data.planId,
       amountCents,
+      clearUpgradePlan: true,
     });
 
     // Commission is best-effort: a referral failure must never roll back or

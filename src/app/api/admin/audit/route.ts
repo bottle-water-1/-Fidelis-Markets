@@ -2,11 +2,24 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, gte, ilike, lte, or, type SQL } from "drizzle-orm";
 import { apiError, csvResponse, guardApi, intParam } from "@/lib/admin-api";
 import { listAuditEvents, recordAudit } from "@/lib/audit";
+import { auditActionLabel, auditTargetLabel } from "@/lib/audit-labels";
 import { auditEvents } from "@/db/schema";
 
 export const runtime = "nodejs";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function cleanPayload(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(cleanPayload);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => !/demo|simulated/i.test(key))
+        .map(([key, nested]) => [key, cleanPayload(nested)]),
+    );
+  }
+  return value;
+}
 
 export async function GET(request: Request) {
   const guard = await guardApi("audit.read", request);
@@ -84,6 +97,15 @@ export async function GET(request: Request) {
         })()
       : await listAuditEvents(db, { limit, offset });
 
+    const displayItems = items.map((item) => ({
+      ...item,
+      action: auditActionLabel(item.action),
+      actionKey: item.action,
+      targetType: auditTargetLabel(item.targetType),
+      before: cleanPayload(item.before),
+      after: cleanPayload(item.after),
+    }));
+
     await recordAudit(db, {
       actorType: "staff",
       actorId: staff.id,
@@ -96,7 +118,7 @@ export async function GET(request: Request) {
     });
 
     if (format === "csv") {
-      const csvRows = items.map((item) => ({
+      const csvRows = displayItems.map((item) => ({
         id: item.id,
         createdAt: item.createdAt,
         actorType: item.actorType,
@@ -115,8 +137,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      events: items,
-      total: items.length,
+      events: displayItems,
+      total: displayItems.length,
       limit,
       offset,
     });

@@ -13,7 +13,7 @@ export function DeniedBanner() {
         <Icon name="Shield" size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[0.8rem] font-semibold text-white">Access denied</p>
+        <p className="text-[0.8rem] font-semibold text-fg">Access denied</p>
         <p className="text-[0.72rem] text-muted">
           Your role does not include the permission required for that area. Contact a super admin if
           you need additional access.

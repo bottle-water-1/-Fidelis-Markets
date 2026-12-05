@@ -22,7 +22,7 @@ export function LoanApplyForm() {
     });
   }
 
-  const cls = "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-white focus:border-brand/60 focus:outline-none";
+  const cls = "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-fg focus:border-brand/60 focus:outline-none";
   return (
     <form onSubmit={submit} className="space-y-3 max-w-2xl">
       {err && <p className="text-[0.74rem] text-rose">{err}</p>}

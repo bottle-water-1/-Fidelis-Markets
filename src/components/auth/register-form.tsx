@@ -38,6 +38,10 @@ export function RegisterForm() {
       setError("Please accept the terms to continue");
       return;
     }
+    if (!form.country.trim()) {
+      setError("Country is required");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -51,14 +55,9 @@ export function RegisterForm() {
         setLoading(false);
         return;
       }
-      // Keep the one-time verification code out of the URL/history, but hand it to the
-      // verification screen so the user can actually activate the account.
-      // No session is started until verification succeeds.
-      sessionStorage.setItem(
-        "fm_pending_verification",
-        JSON.stringify({ email: form.email.trim(), token: data.verificationToken ?? "" }),
-      );
-      router.push("/verify-email");
+      // The account is active as soon as it is created, so send the client
+      // straight to sign in with the email prefilled.
+      router.replace(`/login?registered=1&email=${encodeURIComponent(form.email.trim())}`);
     } catch {
       setError("Network error — please try again");
       setLoading(false);
@@ -122,7 +121,7 @@ export function RegisterForm() {
             <button
               type="button"
               onClick={() => setShow((v) => !v)}
-              className="text-muted transition-colors hover:text-white"
+              className="text-muted transition-colors hover:text-fg"
               aria-label={show ? "Hide password" : "Show password"}
             >
               <Icon name={show ? "EyeOff" : "Eye"} size={16} />
@@ -167,13 +166,15 @@ export function RegisterForm() {
       </div>
 
       <Field
-        label="Country (optional)"
+        label="Country"
         name="country"
-        placeholder="Nigeria"
+        placeholder="USA"
         autoComplete="country-name"
         icon={<Icon name="Globe" size={16} />}
         value={form.country}
         onChange={update("country")}
+        maxLength={80}
+        required
       />
 
       <Checkbox

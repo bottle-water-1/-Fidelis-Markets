@@ -30,7 +30,7 @@ export default async function StatementPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand">Statement</Badge>
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Account statement
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
@@ -51,7 +51,7 @@ export default async function StatementPage() {
           {transactions.length === 0 ? (
             <p className="px-5 pb-6 text-[0.82rem] text-muted">No activity to display.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
                 <thead>
                   <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -65,7 +65,7 @@ export default async function StatementPage() {
                   {transactions.map((tx) => (
                     <tr key={tx.id}>
                       <td className="px-5 py-2.5 text-[0.74rem] text-soft">{formatDateTime(tx.createdAt)}</td>
-                      <td className="px-3 py-2.5 text-[0.76rem] font-medium text-white">{titleCase(tx.type)}</td>
+                      <td className="px-3 py-2.5 text-[0.76rem] font-medium text-fg">{titleCase(tx.type)}</td>
                       <td className="px-3 py-2.5 text-[0.72rem] text-muted">{tx.reference ?? tx.memo ?? "—"}</td>
                       <td className={`px-5 py-2.5 text-right tabular text-[0.78rem] font-semibold ${tx.amountCents >= 0 ? "text-teal" : "text-rose"}`}>
                         {tx.amountCents >= 0 ? "+" : "−"}{formatMoney(Math.abs(tx.amountCents))}

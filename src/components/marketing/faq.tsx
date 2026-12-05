@@ -20,11 +20,11 @@ const faqs = [
   },
   {
     q: "How do CFDs and leverage work?",
-    a: "A CFD is a contract that settles the difference in an asset's price between entry and exit. Leverage lets you open a larger position with less capital — it magnifies both gains and losses, so risk management is essential.",
+    a: "A CFD is a contract that settles the difference in an asset's price between entry and exit. Leverage controls position size relative to the amount allocated.",
   },
   {
     q: "Which markets can I access?",
-    a: "Crypto, forex, equities, commodities and bonds are grouped in one workspace, with searchable instrument lists and indicative pricing.",
+    a: "Crypto, forex, equities, commodities and bonds are grouped in one workspace, with searchable instrument lists and current pricing.",
   },
   {
     q: "How do deposits and withdrawals work?",
@@ -52,7 +52,7 @@ export function Faq() {
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               aria-expanded={isOpen}
             >
-              <span className="text-[0.92rem] font-semibold text-white">{item.q}</span>
+              <span className="text-[0.92rem] font-semibold text-fg">{item.q}</span>
               <span
                 className={cn(
                   "grid h-7 w-7 shrink-0 place-items-center rounded-full border transition-transform duration-300",

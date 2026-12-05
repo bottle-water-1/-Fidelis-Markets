@@ -20,7 +20,7 @@ export default async function CryptoPlansPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge tone="brand">Cryptocurrency</Badge>
-          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-white">Crypto investment plans</h1>
+          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-fg">Crypto investment plans</h1>
           <p className="mt-1 text-[0.85rem] text-muted">Compare crypto plans and estimate potential returns.</p>
         </div>
         <ButtonLink href="/investments" variant="secondary" size="md">

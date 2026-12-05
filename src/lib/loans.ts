@@ -94,7 +94,7 @@ export async function disburseLoan(
       type: "loan_disbursement",
       idempotencyKey: `loan:disburse:${row.id}`,
       reference: `LOAN-${row.id.slice(0, 8).toUpperCase()}`,
-      memo: "Demo loan disbursement",
+      memo: "Loan disbursement",
       createdBy: input.actorId,
       entries: [
         { accountId: clearing, direction: "debit", amountCents: principal },
@@ -167,7 +167,7 @@ export async function payLoanRepayment(db: Db, input: { repaymentId: string; use
       type: "loan_repayment",
       idempotencyKey: `loan:repay:${row.repayment.id}`,
       reference: `LOAN-REPAY-${row.repayment.id.slice(0, 8).toUpperCase()}`,
-      memo: "Demo loan repayment",
+      memo: "Loan repayment",
       createdBy: input.userId,
       entries: [
         { accountId: cash, direction: "debit", amountCents: amount },

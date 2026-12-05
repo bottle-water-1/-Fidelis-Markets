@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, Stat } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { AdminErrorState, AdminSkeleton } from "@/components/admin/admin-ui";
+import { auditActionLabel } from "@/lib/audit-labels";
 import { formatCompactMoney, formatDate, timeAgo, titleCase } from "@/lib/utils";
 
 type Kpis = {
@@ -181,18 +182,20 @@ export function AdminDashboard() {
                         {signup.email.slice(0, 2).toUpperCase()}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[0.8rem] font-semibold text-white">
+                        <p className="break-all text-[0.8rem] font-semibold text-fg">
                           {signup.email}
                         </p>
                         <p className="text-[0.66rem] text-muted">
                           Joined {formatDate(signup.createdAt)}
                         </p>
                       </div>
-                      <Badge
-                        tone={signup.status === "active" ? "teal" : signup.status === "suspended" ? "rose" : "gold"}
-                      >
-                        {titleCase(signup.status)}
-                      </Badge>
+                      <span className="shrink-0">
+                        <Badge
+                          tone={signup.status === "active" ? "teal" : signup.status === "suspended" ? "rose" : "gold"}
+                        >
+                          {titleCase(signup.status)}
+                        </Badge>
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -220,10 +223,10 @@ export function AdminDashboard() {
                         />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[0.78rem] font-medium text-soft">
-                          {titleCase(event.action)}
+                        <p className="break-words text-[0.78rem] font-medium text-soft">
+                          {auditActionLabel(event.action)}
                         </p>
-                        <p className="truncate text-[0.66rem] text-muted">
+                        <p className="break-all text-[0.66rem] text-muted">
                           {event.actorEmail ?? "system"}
                           {event.ip ? ` · ${event.ip}` : ""}
                         </p>
@@ -247,7 +250,7 @@ export function AdminDashboard() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-2 rounded-xl border border-line bg-ink-2/40 px-3 py-2.5 text-[0.74rem] font-medium text-soft transition hover:border-brand/40 hover:text-white"
+                  className="flex items-center gap-2 rounded-xl border border-line bg-ink-2/40 px-3 py-2.5 text-[0.74rem] font-medium text-soft transition hover:border-brand/40 hover:text-fg"
                 >
                   <Icon name={link.icon} size={15} className="text-brand-soft" />
                   {link.label}
@@ -276,7 +279,7 @@ export function AdminDashboard() {
                     </span>
                     {row.label}
                   </span>
-                  <span className="tabular text-[0.76rem] font-semibold text-white">{row.value}</span>
+                  <span className="tabular text-[0.76rem] font-semibold text-fg">{row.value}</span>
                 </div>
               ))}
               <div className="border-t border-line/70 pt-3 text-[0.68rem] leading-relaxed text-muted">

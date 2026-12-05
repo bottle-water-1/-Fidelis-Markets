@@ -60,8 +60,9 @@ legal review, disclosures and audits are still required; see `SITE_SPECIFICATION
 | `HEALTH_PROBE_TOKEN` | Enables detailed health probes in live mode via `x-health-token` or `?token=`. Leave unset to disable them. |
 | `PGSSL` | `true` / `false`. Defaults to on for non-localhost hosts. |
 | `PG_POOL_MAX` | Connection pool size (default `5`). |
-| `AUTO_MIGRATE` | Run migrations on connect (default `false`; prefer `npm run db:migrate` on deploy). |
+| `AUTO_MIGRATE` | Run migrations on connect (default `false`; prefer `npm run db:migrate` on deploy, or `true` for a single-instance host such as Railway). |
 | `PGLITE_DIR` | Local PGlite data directory (default `data/pglite`). |
+| `DEMO_UPLOAD_DIR` | Mock-mode document directory (default `data/demo-uploads`). On a host with a persistent disk, point this at the volume. |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase Storage credentials. |
 | `SUPABASE_STORAGE_BUCKET` | Private bucket name (default `fidelis-documents`). |
 | `DEMO_MODE` | Must be `true` with `PROVIDER_MODE=mock` and `false` in live mode. Safe default is demo. |
@@ -79,6 +80,10 @@ npm run db:migrate
 npm run db:seed
 npm run build && npm start
 ```
+
+For the chosen Railway deployment — a persistent volume for mock-mode documents,
+Supabase Postgres, migrations and a free HTTPS hostname — follow
+[`docs/DEPLOY_RAILWAY.md`](docs/DEPLOY_RAILWAY.md).
 
 Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser; uploads are proxied through
 server routes and signed URLs are short-lived.
@@ -131,7 +136,7 @@ translation service is unavailable, so the demo is still usable offline.
   copy trading, bots/signals, investment plans, payouts and portfolio views.
 - **Credit & growth:** loan applications, underwriting, disbursement, repayments,
   referrals with tiers and ledger-backed commissions.
-- **Hardening:** client/staff TOTP, email verification and password reset, session
+- **Hardening:** client/staff TOTP, password reset and legacy email-verification tokens, session
   rotation and idle timeout, staff RBAC, step-up authentication, dual control,
   impersonation, IP allowlist, CSV exports, i18n (bottom-left picker with all ISO 639-1
   and ISO 639-3 languages; the whole interface auto-translates to the selected

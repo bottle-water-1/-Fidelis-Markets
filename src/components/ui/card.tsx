@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border border-line bg-panel/80 panel-glow",
+        "relative min-w-0 max-w-full rounded-2xl border border-line bg-panel/80 panel-glow",
         className,
       )}
       {...props}
@@ -33,27 +33,27 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start justify-between gap-4 px-5 py-4", className)}>
-      <div className="flex items-start gap-3">
+    <div className={cn("flex min-w-0 items-start justify-between gap-4 px-5 py-4", className)}>
+      <div className="flex min-w-0 items-start gap-3">
         {icon && (
-          <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-xl bg-brand/10 text-brand-soft ring-1 ring-brand/20">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-soft ring-1 ring-brand/20">
             {icon}
           </span>
         )}
-        <div>
-          <h3 className="font-display text-[0.98rem] font-bold tracking-tight text-white">
+        <div className="min-w-0">
+          <h3 className="break-words font-display text-[0.98rem] font-bold tracking-tight text-fg">
             {title}
           </h3>
-          {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 break-words text-xs text-muted">{subtitle}</p>}
         </div>
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
 export function CardBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("px-5 pb-5", className)}>{children}</div>;
+  return <div className={cn("min-w-0 px-5 pb-5", className)}>{children}</div>;
 }
 
 export function Stat({
@@ -76,18 +76,18 @@ export function Stat({
         ? "text-rose"
         : tone === "gold"
           ? "text-gold"
-          : "text-white";
+          : "text-fg";
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 transition-colors hover:border-line-2">
       <div className="absolute inset-x-0 top-0 h-px divider-gradient" />
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">{label}</p>
-        {icon && <span className="text-muted/80">{icon}</span>}
+        <p className="min-w-0 break-words text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">{label}</p>
+        {icon && <span className="shrink-0 text-muted/80">{icon}</span>}
       </div>
-      <p className={cn("mt-2 font-display text-[1.45rem] font-extrabold tabular", toneClass)}>
+      <p className={cn("mt-2 break-words font-display text-[1.3rem] font-extrabold tabular sm:text-[1.45rem]", toneClass)}>
         {value}
       </p>
-      {sub && <p className="mt-1 text-[0.7rem] text-muted">{sub}</p>}
+      {sub && <p className="mt-1 break-words text-[0.7rem] text-muted">{sub}</p>}
     </div>
   );
 }

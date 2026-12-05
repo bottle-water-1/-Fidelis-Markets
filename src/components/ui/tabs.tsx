@@ -75,7 +75,7 @@ export function Tabs({
             className={cn(
               "shrink-0 rounded-lg px-3.5 py-2 text-[0.78rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
               item.id === activeItem?.id
-                ? "bg-panel-3 text-white shadow-sm"
+                ? "bg-panel-3 text-fg shadow-sm"
                 : "text-muted hover:bg-white/[0.04] hover:text-soft",
             )}
           >

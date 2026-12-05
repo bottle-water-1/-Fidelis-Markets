@@ -7,31 +7,19 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { PriceTicker } from "@/components/ui/ticker";
 import { APP_NAV, BRAND } from "@/lib/brand";
 import type { Locale } from "@/lib/i18n";
 import { cn, formatMoney, initials, titleCase } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth/session";
 import type { NotificationItem } from "@/lib/notifications";
-import { TRADINGVIEW_BASE_CONFIG, TRADINGVIEW_SCRIPTS } from "@/lib/tradingview";
+import type { Quote } from "@/lib/market";
 import { NotificationsPanel } from "@/components/app/notifications-panel";
 import { QuickSearch } from "@/components/app/quick-search";
-import { Alert } from "@/components/ui/alert";
-import { TradingViewWidget } from "@/components/app/tradingview-widget";
+import { ViewAsBanner } from "@/components/admin/view-as-banner";
+import type { PlatformStatus } from "@/lib/platform-status";
 import { useDismissableMenu } from "@/lib/use-dismissable-menu";
-
-const TICKER_CONFIG = {
-  ...TRADINGVIEW_BASE_CONFIG,
-  symbols: [
-    { proName: "BINANCE:BTCUSDT", title: "BTC/USD" },
-    { proName: "BINANCE:ETHUSDT", title: "ETH/USD" },
-    { proName: "BINANCE:SOLUSDT", title: "SOL/USD" },
-    { proName: "FX:EURUSD", title: "EUR/USD" },
-    { proName: "FX:GBPUSD", title: "GBP/USD" },
-    { proName: "NASDAQ:AAPL", title: "AAPL" },
-  ],
-  showSymbolLogo: true,
-  displayMode: "adaptive",
-};
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
@@ -59,8 +47,8 @@ function NavLink({
       className={cn(
         "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[0.83rem] font-medium transition-all",
         active
-          ? "bg-brand/12 text-white ring-1 ring-brand/25"
-          : "text-muted hover:bg-white/[0.04] hover:text-white",
+          ? "bg-brand/12 text-fg ring-1 ring-brand/25"
+          : "text-muted hover:bg-white/[0.04] hover:text-fg",
       )}
     >
       {active && (
@@ -119,7 +107,9 @@ export function AppShell({
   locale,
   notifications,
   unread,
-  controls,
+  platformStatus,
+  quotes,
+  viewAs,
   children,
 }: {
   user: SessionUser;
@@ -127,11 +117,9 @@ export function AppShell({
   locale: Locale;
   notifications: NotificationItem[];
   unread: number;
-  controls: {
-    upgradeSignal: boolean;
-    upgradePlan: boolean;
-    signalStrength: number;
-  };
+  platformStatus: PlatformStatus;
+  quotes: Quote[];
+  viewAs?: { displayName: string; email?: string } | null;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -165,6 +153,17 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-ink">
+      {viewAs && <ViewAsBanner displayName={viewAs.displayName} email={viewAs.email} />}
+
+      {platformStatus !== "operational" && (
+        <div
+          role="status"
+          className="border-b border-amber-400/30 bg-amber-400/[0.08] px-4 py-2 text-center text-[0.76rem] text-amber-100"
+        >
+          Trading and withdrawals are paused. Your existing views remain available.
+        </div>
+      )}
+
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] border-r border-line/70 bg-ink-2/70 backdrop-blur-xl lg:block">
         <Sidebar locale={locale} />
       </aside>
@@ -187,7 +186,7 @@ export function AppShell({
               exit={reduce ? { x: 0 } : { x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
               id="app-navigation-drawer"
-              className="fixed inset-y-0 left-0 z-50 w-[280px] border-r border-line bg-ink-2 lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] border-r border-line bg-ink-2 lg:hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Account navigation"
@@ -196,7 +195,7 @@ export function AppShell({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation"
-                className="absolute right-3 top-4 z-10 grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:text-white"
+                className="absolute right-3 top-4 z-10 grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:text-fg"
               >
                 <Icon name="X" size={16} />
               </button>
@@ -206,16 +205,10 @@ export function AppShell({
         )}
       </AnimatePresence>
 
-      {!mobileOpen && (
-        <div className="fixed bottom-4 left-4 z-40 lg:hidden">
-          <LocaleSwitcher locale={locale} compact />
-        </div>
-      )}
-
-      <div className="lg:pl-[268px]">
-        {/* Only the sidebar is fixed; the header and ticker scroll with the page. */}
-        <header className="relative z-30 border-b border-line/70 bg-ink/90 backdrop-blur-xl">
-          <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6">
+      <div className="min-w-0 max-w-full lg:pl-[268px]">
+        {/* The header (nav + market ticker) stays pinned while content scrolls. */}
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/90 backdrop-blur-xl">
+          <div className="flex h-[68px] min-w-0 items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -228,15 +221,16 @@ export function AppShell({
             </button>
 
             <div className="hidden min-w-0 lg:block">
-              <p className="truncate text-[0.9rem] font-semibold text-white">{pageTitle}</p>
+              <p className="truncate text-[0.9rem] font-semibold text-fg">{pageTitle}</p>
               <p className="text-[0.64rem] text-muted">{BRAND.name}</p>
             </div>
 
-            <div className="ml-auto flex items-center gap-2.5">
+            <div className="ml-auto flex min-w-0 items-center gap-2.5">
+              <ThemeToggle />
               <QuickSearch />
               <div className="hidden rounded-xl border border-line bg-ink-2/70 px-3 py-1.5 text-right xl:block">
                 <p className="text-[0.58rem] uppercase tracking-[0.14em] text-muted">Available</p>
-                <p className="tabular text-[0.82rem] font-bold text-white">
+                <p className="tabular text-[0.82rem] font-bold text-fg">
                   {formatMoney(balanceCents)}
                 </p>
               </div>
@@ -271,17 +265,17 @@ export function AppShell({
                       className="absolute right-0 top-12 w-60 overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
                     >
                       <div className="border-b border-line px-4 py-3">
-                        <p className="truncate text-[0.82rem] font-semibold text-white">{name}</p>
-                        <p className="truncate text-[0.7rem] text-muted">{user.email}</p>
+                        <p className="break-words text-[0.82rem] font-semibold text-fg">{name}</p>
+                        <p className="break-all text-[0.7rem] text-muted">{user.email}</p>
                       </div>
                       <div className="p-1.5">
-                        <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-white">
+                        <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg">
                           <Icon name="UserCog" size={15} /> Profile settings
                         </Link>
-                        <Link href="/verify" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-white">
+                        <Link href="/verify" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg">
                           <Icon name="ShieldCheck" size={15} /> Identity verification
                         </Link>
-                        <Link href="/wallet/connect" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-white">
+                        <Link href="/wallet/connect" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg">
                           <Icon name="Wallet" size={15} /> Connect wallet
                         </Link>
                         <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[0.8rem] text-rose hover:bg-rose/10">
@@ -298,45 +292,15 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="border-t border-line/50 bg-ink-2/40 px-4 py-0.5 sm:px-6">
-            <TradingViewWidget
-              scriptSrc={TRADINGVIEW_SCRIPTS.tickerTape}
-              config={TICKER_CONFIG}
-              height={58}
-              className="tv-ticker-tint"
-            />
+          <div className="min-w-0 border-t border-line/50 bg-ink-2/40">
+            <PriceTicker quotes={quotes} className="border-t-0" />
           </div>
         </header>
 
-        {(controls.upgradeSignal || controls.upgradePlan || controls.signalStrength > 0) && (
-          <div className="mx-auto w-full max-w-[1400px] space-y-2 px-4 pt-5 sm:px-6 lg:px-8">
-            {controls.upgradeSignal && (
-              <Alert tone="warning" title="Demo control: upgrade signal required">
-                This demo control simulates an “upgrade signal” prompt to continue trading. No
-                payment is requested here and no real funds are held.
-              </Alert>
-            )}
-            {controls.upgradePlan && (
-              <Alert tone="warning" title="Demo control: upgrade plan required">
-                This demo control simulates an “upgrade plan” prompt affecting withdrawals. No
-                payment is requested here and no real funds are held.
-              </Alert>
-            )}
-            {controls.signalStrength > 0 && (
-              <Alert tone="info" title="Demo signal strength">
-                <p className="mt-1">
-                  <strong className="text-white">{`Admin-set demo signal strength: ${controls.signalStrength}%.`}</strong>{" "}
-                  This display value is not investment advice.
-                </p>
-              </Alert>
-            )}
-          </div>
-        )}
-
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto min-w-0 w-full max-w-[1400px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-8">{children}</main>
 
         <footer className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-2 px-4 pb-8 pt-2 text-[0.7rem] text-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} {BRAND.legalName} · Demonstration platform — no real funds are held</p>
+          <p>© {new Date().getFullYear()} {BRAND.legalName}</p>
           <div className="flex items-center gap-4">
             <Link href="/support" className="hover:text-soft">Support</Link>
             <Link href="/legal/terms" className="hover:text-soft">Terms</Link>

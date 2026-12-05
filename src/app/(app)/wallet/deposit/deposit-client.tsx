@@ -82,7 +82,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
             <Badge tone="brand">Wallet</Badge>
             <Badge tone="gold" dot>Funding</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Deposit funds
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
@@ -152,7 +152,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
                     key={amount}
                     type="button"
                     onClick={() => setForm({ ...form, amount: String(amount) })}
-                    className="rounded-lg border border-line bg-ink-2/70 px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-white"
+                    className="rounded-lg border border-line bg-ink-2/70 px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-fg"
                   >
                     ${amount.toLocaleString()}
                   </button>
@@ -182,10 +182,6 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
                   ? "You will be taken to the payment page to see the wallet address and upload your proof."
                   : "Select a payment method and enter an amount to continue."}
               </p>
-              <p className="text-[0.66rem] leading-relaxed text-muted/80">
-                Demonstration platform — no real funds are held. Balances change only
-                after a demo request is approved.
-              </p>
             </form>
           </CardBody>
         </Card>
@@ -196,7 +192,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
             {deposits.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line p-8 text-center">
                 <Icon name="ArrowDownToLine" size={22} className="mx-auto text-muted" />
-                <p className="mt-2 text-[0.84rem] font-semibold text-white">No deposits yet</p>
+                <p className="mt-2 text-[0.84rem] font-semibold text-fg">No deposits yet</p>
                 <p className="mt-1 text-[0.74rem] text-muted">Create a request to continue to payment instructions.</p>
               </div>
             ) : (
@@ -205,7 +201,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[0.84rem] font-semibold text-white">
+                        <p className="text-[0.84rem] font-semibold text-fg">
                           {formatMoney(deposit.amountCents)}
                         </p>
                         <StatusBadge status={deposit.status} />
@@ -216,7 +212,7 @@ export function DepositClient({ initialDeposits }: { initialDeposits: DepositRec
                       </p>
                       {deposit.decisionReason && (
                         <p className="mt-2 text-[0.74rem] text-soft">
-                          <span className="font-medium text-white">Review note:</span>{" "}
+                          <span className="font-medium text-fg">Review note:</span>{" "}
                           {deposit.decisionReason}
                         </p>
                       )}

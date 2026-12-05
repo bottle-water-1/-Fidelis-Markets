@@ -9,7 +9,7 @@ function strip(quote: Quote) {
       className="inline-flex items-center gap-2.5 border-r border-line/70 px-5 py-2.5 text-[0.78rem]"
     >
       <span className="font-semibold text-soft">{quote.symbol}</span>
-      <span className="tabular text-white">{formatQuotePrice(quote.price, quote.decimals)}</span>
+      <span className="tabular text-fg">{formatQuotePrice(quote.price, quote.decimals)}</span>
       <span className={cn("tabular font-medium", up ? "text-teal" : "text-rose")}>
         {up ? "+" : ""}
         {quote.changePct.toFixed(2)}%

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, type IconName } from "@/components/ui/icon";
-import { cn, formatDate, timeAgo } from "@/lib/utils";
+import { cn, timeAgo } from "@/lib/utils";
 import type { NotificationItem, NotificationType } from "@/lib/notifications";
 
 const ICONS: Record<string, IconName> = {
@@ -71,13 +71,7 @@ const FILTER_TYPES: Record<Exclude<FilterKey, "all" | "unread">, NotificationTyp
 
 function dayLabel(iso: string): string {
   const date = new Date(iso);
-  const today = new Date();
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const days = Math.round((startOfToday - startOfDate) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return formatDate(date);
+  return Number.isNaN(date.getTime()) ? "Earlier" : date.toISOString().slice(0, 10);
 }
 
 export function NotificationInbox({
@@ -94,6 +88,11 @@ export function NotificationInbox({
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setItems(initialNotifications);
@@ -124,29 +123,27 @@ export function NotificationInbox({
     return result;
   }, [filtered]);
 
-  function markRead(id?: string) {
+  async function markRead(id?: string) {
     setError(null);
-    startTransition(async () => {
-      try {
-        const response = await fetch("/api/notifications", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(id ? { id } : { all: true }),
-        });
-        if (!response.ok) throw new Error("Could not update notifications.");
-        const target = id ? items.find((item) => item.id === id) : null;
-        setItems((current) =>
-          current.map((item) => (!id || item.id === id ? { ...item, read: true } : item)),
-        );
-        setUnread((count) => {
-          if (!id) return 0;
-          return target && !target.read ? Math.max(0, count - 1) : count;
-        });
-        router.refresh();
-      } catch {
-        setError("We could not update your notifications. Please try again.");
-      }
-    });
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(id ? { id } : { all: true }),
+      });
+      if (!response.ok) throw new Error("Could not update notifications.");
+      const target = id ? items.find((item) => item.id === id) : null;
+      setItems((current) =>
+        current.map((item) => (!id || item.id === id ? { ...item, read: true } : item)),
+      );
+      setUnread((count) => {
+        if (!id) return 0;
+        return target && !target.read ? Math.max(0, count - 1) : count;
+      });
+      router.refresh();
+    } catch {
+      setError("We could not update your notifications. Please try again.");
+    }
   }
 
   function refresh() {
@@ -189,7 +186,7 @@ export function NotificationInbox({
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.76rem] font-semibold transition-colors",
                   active
                     ? "bg-brand/15 text-brand-soft ring-1 ring-brand/30"
-                    : "text-muted hover:bg-white/[0.04] hover:text-white",
+                    : "text-muted hover:bg-white/[0.04] hover:text-fg",
                 )}
               >
                 {entry.label}
@@ -208,7 +205,7 @@ export function NotificationInbox({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search notifications"
               aria-label="Search notifications"
-              className="h-9 w-full rounded-xl border border-line bg-ink-2/70 pl-9 pr-3 text-[0.78rem] text-white placeholder:text-muted focus:border-brand/50 focus:outline-none"
+              className="h-9 w-full rounded-xl border border-line bg-ink-2/70 pl-9 pr-3 text-[0.78rem] text-fg placeholder:text-muted focus:border-brand/50 focus:outline-none"
             />
           </label>
           <Button type="button" variant="ghost" size="sm" onClick={refresh} loading={pending} aria-label="Refresh notifications">
@@ -264,13 +261,19 @@ export function NotificationInbox({
                     </span>
                     <Link
                       href={HREFS[item.type] ?? "/dashboard"}
-                      onClick={() => {
-                        if (!item.read) markRead(item.id);
+                      onClick={(event) => {
+                        event.preventDefault();
+                        const href = HREFS[item.type] ?? "/dashboard";
+                        if (item.read) {
+                          router.push(href);
+                          return;
+                        }
+                        void markRead(item.id).finally(() => router.push(href));
                       }}
                       className="min-w-0 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[0.86rem] font-semibold text-white">{item.title}</p>
+                        <p className="text-[0.86rem] font-semibold text-fg">{item.title}</p>
                         {!item.read && <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-label="Unread" />}
                         <span className="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted">
                           {CATEGORY[item.type] ?? "Account"}
@@ -279,7 +282,9 @@ export function NotificationInbox({
                       {item.body && (
                         <p className="mt-1 max-w-3xl text-[0.78rem] leading-relaxed text-soft">{item.body}</p>
                       )}
-                      <p className="mt-1.5 text-[0.68rem] text-muted">{timeAgo(item.createdAt)}</p>
+                      <p className="mt-1.5 text-[0.68rem] text-muted">
+                        {mounted ? timeAgo(item.createdAt) : item.createdAt.slice(0, 10)}
+                      </p>
                     </Link>
                     {!item.read && (
                       <button

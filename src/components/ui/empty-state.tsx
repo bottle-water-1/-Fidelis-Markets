@@ -21,7 +21,7 @@ export function EmptyState({
       <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-ink-2/70 text-muted">
         <Icon name={icon} size={22} />
       </span>
-      <p className="mt-4 text-[0.92rem] font-semibold text-white">{title}</p>
+      <p className="mt-4 text-[0.92rem] font-semibold text-fg">{title}</p>
       {description && <p className="mx-auto mt-1.5 max-w-sm text-[0.8rem] leading-relaxed text-muted">{description}</p>}
       {action && (
         <Link
@@ -48,7 +48,7 @@ export function ErrorState({
       <span className="grid h-14 w-14 place-items-center rounded-2xl border border-rose/25 bg-rose/10 text-rose">
         <Icon name="AlertCircle" size={22} />
       </span>
-      <p className="mt-4 text-[0.92rem] font-semibold text-white">Something went wrong</p>
+      <p className="mt-4 text-[0.92rem] font-semibold text-fg">Something went wrong</p>
       <p className="mx-auto mt-1.5 max-w-sm text-[0.8rem] leading-relaxed text-muted">
         {message ?? "We could not load this information. Please try again in a moment."}
       </p>
@@ -56,7 +56,7 @@ export function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-panel px-4 text-[0.78rem] font-semibold text-white transition-colors hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          className="mt-5 inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-panel px-4 text-[0.78rem] font-semibold text-fg transition-colors hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
         >
           <Icon name="RotateCcw" size={14} /> Try again
         </button>
@@ -84,7 +84,7 @@ export function SectionHeading({
             {eyebrow}
           </p>
         )}
-        <h2 className="mt-1.5 font-display text-[1.35rem] font-extrabold tracking-tight text-white sm:text-[1.6rem]">
+        <h2 className="mt-1.5 font-display text-[1.35rem] font-extrabold tracking-tight text-fg sm:text-[1.6rem]">
           {title}
         </h2>
         {description && <p className="mt-1.5 max-w-2xl text-[0.84rem] leading-relaxed text-muted">{description}</p>}

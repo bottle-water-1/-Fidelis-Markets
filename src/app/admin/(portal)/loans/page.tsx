@@ -49,7 +49,7 @@ export default async function AdminLoansPage({ searchParams }: { searchParams: P
           {loans.length === 0 ? (
             <AdminEmpty icon="Inbox" title="No loan applications in this view" description="Choose another status to see more applications." />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[960px] text-left">
                 <thead>
                   <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -67,13 +67,13 @@ export default async function AdminLoansPage({ searchParams }: { searchParams: P
                     <tr key={loan.id} className="hover:bg-white/[0.02]">
                       <td className="px-5 py-3 text-[0.72rem] text-muted">{formatDateTime(loan.createdAt)}</td>
                       <td className="px-3 py-3">
-                        <p className="text-[0.78rem] font-semibold text-white">{loan.displayName || loan.userEmail || loan.userId}</p>
+                        <p className="text-[0.78rem] font-semibold text-fg">{loan.displayName || loan.userEmail || loan.userId}</p>
                         <p className="text-[0.66rem] text-muted">{loan.userEmail}</p>
                       </td>
                       <td className="px-3 py-3 text-[0.74rem] text-soft">
                         {loan.facilityType} · {loan.durationMonths} months
                       </td>
-                      <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-white">{formatMoney(loan.amountCents)}</td>
+                      <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-fg">{formatMoney(loan.amountCents)}</td>
                       <td className="max-w-[240px] truncate px-3 py-3 text-[0.72rem] text-muted" title={loan.purpose}>{loan.purpose}</td>
                       <td className="px-3 py-3"><StatusPill status={loan.status} /></td>
                       <td className="px-5 py-3 text-right">

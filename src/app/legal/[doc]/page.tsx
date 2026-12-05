@@ -3,29 +3,28 @@ import Link from "next/link";
 import { SiteNav } from "@/components/marketing/site-nav";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { Badge } from "@/components/ui/badge";
-import { BRAND } from "@/lib/brand";
 
 const DOCS: Record<string, { title: string; intro: string; sections: { h: string; p: string }[] }> = {
   terms: {
     title: "Terms of Service",
     intro:
-      "These demo terms describe how the Fidelis Markets demonstration environment may be used. They are illustrative and not a binding commercial agreement.",
+      "These terms explain how the Fidelis Markets platform may be used. Please read them before accessing the service.",
     sections: [
       {
-        h: "1. Demo environment",
-        p: "All balances, trades, deposits, withdrawals, plans and payouts shown in this application are simulated. No real money is accepted, held or transferred. No securities, derivatives or digital assets are bought or sold.",
+        h: "1. Use of the platform",
+        p: "Access is provided so you can evaluate the platform and its workflows. You are responsible for keeping your credentials secure and for any activity performed under your account.",
       },
       {
         h: "2. Eligibility",
-        p: "Access is provided for evaluation purposes. You are responsible for keeping your credentials secure and for any activity performed under your account.",
+        p: "You must be able to enter into a binding agreement in your jurisdiction. You are responsible for keeping your credentials secure and for any activity performed under your account.",
       },
       {
         h: "3. Acceptable use",
         p: "Do not attempt to disrupt the service, probe systems you are not authorised to access, or use the platform for unlawful activity. Automated abuse may result in suspension.",
       },
       {
-        h: "4. No financial advice",
-        p: "Content on the platform is provided for information and demonstration only and does not constitute investment, legal, tax or accounting advice.",
+        h: "4. Platform information",
+        p: "Platform content describes the available workflows, settings and instrument catalogue.",
       },
       {
         h: "5. Changes",
@@ -36,15 +35,15 @@ const DOCS: Record<string, { title: string; intro: string; sections: { h: string
   privacy: {
     title: "Privacy Policy",
     intro:
-      "This policy explains what the demo collects and how it is handled. It is written for a demonstration deployment, not a production financial institution.",
+      "This policy explains what information the platform collects and how it is handled.",
     sections: [
       {
         h: "1. What we collect",
         p: "Account details you provide (name, email, country), authentication metadata (session timestamps, IP address, user agent) and actions recorded in the audit log.",
       },
       {
-        h: "2. How data is used",
-        p: "To operate the demo, maintain security, investigate abuse and demonstrate the audit and compliance workflows described in the product.",
+        h: "2. How information is used",
+        p: "To operate the platform, maintain security, investigate abuse and support the workflows described in the product.",
       },
       {
         h: "3. Storage",
@@ -52,45 +51,37 @@ const DOCS: Record<string, { title: string; intro: string; sections: { h: string
       },
       {
         h: "4. Sharing",
-        p: "No data is sold. Data is not shared with third parties except where strictly required to run the demo infrastructure.",
+        p: "Information is not sold. Information is shared only where required to operate the service or where you authorise it.",
       },
       {
         h: "5. Your choices",
-        p: "You may request deletion of your demo account by contacting support. Audit records may be retained to preserve the integrity of the demo.",
+        p: "You may request deletion of your account by contacting support. Audit records may be retained to preserve the integrity of the service.",
       },
     ],
   },
   risk: {
-    title: "Risk Disclosure",
+    title: "Trading Reference",
     intro:
-      "Trading and investing involve substantial risk. This page summarises the principal risks referenced throughout the platform.",
+      "This page explains common terms used across the trading workspace.",
     sections: [
       {
         h: "Leverage",
-        p: "Leverage magnifies both gains and losses and can result in losses exceeding your initial deposit. Never risk capital you cannot afford to lose.",
+        p: "Leverage controls the notional size of a position relative to the amount allocated in the worksheet.",
       },
       {
-        h: "Market risk",
-        p: "Prices can move rapidly on news, liquidity conditions and macroeconomic events. Stops are not guaranteed to fill at the requested level.",
+        h: "Price movement",
+        p: "Quotes can change between review, submission and settlement as market conditions update.",
       },
       {
         h: "Digital assets",
-        p: "Crypto assets are volatile, trade continuously and may be subject to regulatory change. Custody and counterparty risks can be significant.",
-      },
-      {
-        h: "Illustrative figures",
-        p: "Plan returns, bot statistics and performance curves shown in this demo are illustrative configuration, not promises or forecasts.",
-      },
-      {
-        h: "No guarantee",
-        p: "Past performance is not a reliable indicator of future results. Nothing on this platform guarantees a return of capital or a profit.",
+        p: "Digital assets use different networks, address formats and confirmation times.",
       },
     ],
   },
   cookies: {
     title: "Cookie Policy",
     intro:
-      "The demo uses a minimal set of cookies required to keep you signed in and to protect the service.",
+      "The platform uses a minimal set of cookies required to keep you signed in and to protect the service.",
     sections: [
       {
         h: "Strictly necessary",
@@ -98,7 +89,7 @@ const DOCS: Record<string, { title: string; intro: string; sections: { h: string
       },
       {
         h: "No advertising cookies",
-        p: "The demo does not use advertising or cross-site tracking cookies.",
+        p: "The platform does not use advertising or cross-site tracking cookies.",
       },
       {
         h: "Managing cookies",
@@ -132,25 +123,22 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
         {content ? (
           <>
             <Badge tone="neutral">Legal</Badge>
-            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-fg">
               {content.title}
             </h1>
             <p className="mt-4 text-[0.92rem] leading-relaxed text-muted">{content.intro}</p>
             <div className="mt-10 space-y-7">
               {content.sections.map((s) => (
                 <section key={s.h}>
-                  <h2 className="font-display text-[1.05rem] font-bold text-white">{s.h}</h2>
+                  <h2 className="font-display text-[1.05rem] font-bold text-fg">{s.h}</h2>
                   <p className="mt-2 text-[0.88rem] leading-relaxed text-muted">{s.p}</p>
                 </section>
               ))}
             </div>
-            <div className="mt-10 rounded-xl border border-gold/20 bg-gold/[0.05] px-4 py-3 text-[0.76rem] leading-relaxed text-gold/90">
-              {BRAND.demoNotice}
-            </div>
           </>
         ) : (
           <div className="py-20 text-center">
-            <h1 className="font-display text-3xl font-extrabold text-white">Document not found</h1>
+            <h1 className="font-display text-3xl font-extrabold text-fg">Document not found</h1>
             <p className="mt-2 text-sm text-muted">
               The legal document you requested is not available.
             </p>

@@ -30,6 +30,12 @@ export async function POST(request: Request) {
   try {
     const user = await findUserById(db, parsed.data.userId);
     if (!user) throw new SecurityError("not_found", "User not found.");
+    if (user.status === "suspended" || user.status === "closed") {
+      return NextResponse.json(
+        { ok: false, error: "This account is not available for a view-as session." },
+        { status: 403 },
+      );
+    }
 
     const id = await startImpersonation(db, {
       staffId: staff.id,

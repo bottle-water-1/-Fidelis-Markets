@@ -64,7 +64,7 @@ export function ImpersonateButton({
             maxLength={500}
             required
             placeholder="e.g. Investigating support ticket SUP-1234"
-            className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.78rem] text-white placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.78rem] text-fg placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
           />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" loading={action.busy} disabled={reason.trim().length < 8}>

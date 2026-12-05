@@ -91,7 +91,7 @@ export async function POST(request: Request, context: Context) {
       type: "referral_bonus",
       idempotencyKey: `admin:referral:${eventId}`,
       reference: referralId,
-      memo: "Admin-entered demo referral bonus",
+      memo: "Admin-entered referral bonus",
       createdBy: staff.id,
       entries: [
         { accountId: clearingAccount, direction: "debit", amountCents: creditedCents },
@@ -102,14 +102,14 @@ export async function POST(request: Request, context: Context) {
     await notify(db, {
       userId: referrer.id,
       type: "referral",
-      title: "Demo referral bonus credited",
-      body: `An administrator credited a $${(creditedCents / 100).toFixed(2)} demo referral bonus for ${referee.email}. No real funds were held.`,
+      title: "Referral bonus credited",
+      body: `An administrator credited a $${(creditedCents / 100).toFixed(2)} referral bonus for ${referee.email}.`,
     });
     await notify(db, {
       userId: referee.id,
       type: "referral",
-      title: "Demo referral link added",
-      body: `An administrator linked ${referrer.email} as your referrer in the demo portal.`,
+      title: "Referral link added",
+      body: `An administrator linked ${referrer.email} as your referrer.`,
     });
 
     await recordAudit(db, {

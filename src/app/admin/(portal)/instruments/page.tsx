@@ -26,8 +26,8 @@ export default async function AdminInstrumentsPage() {
       <AdminPageHeader
         eyebrow="Market catalog"
         title="Instruments"
-        description="Symbols and indicative base prices in the instrument catalog."
-        badges={<Badge tone="gold" dot>Indicative prices</Badge>}
+        description="Symbols and base prices in the instrument catalog."
+        badges={<Badge tone="gold" dot>Market prices</Badge>}
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -45,7 +45,7 @@ export default async function AdminInstrumentsPage() {
         {rows.length === 0 ? (
           <AdminEmpty icon="BarChart3" title="No instruments configured" description="Seed the catalog to populate the market." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[0.76rem]">
               <thead className="border-b border-line/70 text-[0.66rem] uppercase tracking-[0.12em] text-muted">
                 <tr>
@@ -59,7 +59,7 @@ export default async function AdminInstrumentsPage() {
               <tbody className="divide-y divide-line/50">
                 {rows.map((row) => (
                   <tr key={row.symbol} className="text-soft transition-colors hover:bg-white/[0.02]">
-                    <td className="px-5 py-3 font-mono font-semibold text-white">{row.symbol}</td>
+                    <td className="px-5 py-3 font-mono font-semibold text-fg">{row.symbol}</td>
                     <td className="px-5 py-3">{row.name}</td>
                     <td className="px-5 py-3 text-muted">{titleCase(row.assetClass)}</td>
                     <td className="px-5 py-3 tabular">{row.basePrice}</td>

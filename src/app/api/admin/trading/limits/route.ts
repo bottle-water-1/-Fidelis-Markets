@@ -56,7 +56,7 @@ export async function GET(request: Request) {
       actorRole: staff.role,
       action: "admin.trading_limits_viewed",
       targetType: "setting",
-      targetId: "demo_trading_limits",
+      targetId: "trading_limits",
       ip,
     });
     return NextResponse.json({ ok: true, limits });
@@ -102,7 +102,7 @@ export async function PATCH(request: Request) {
       actorRole: staff.role,
       action: "trading.limits_updated",
       targetType: "setting",
-      targetId: "demo_trading_limits",
+      targetId: "trading_limits",
       ip,
       before,
       after,

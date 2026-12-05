@@ -15,7 +15,7 @@ export default function AdminError({
       <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose/10 text-rose">
         <Icon name="AlertCircle" size={22} />
       </span>
-      <h1 className="mt-4 font-display text-[1.25rem] font-bold text-white">
+      <h1 className="mt-4 font-display text-[1.25rem] font-bold text-fg">
         This view could not be loaded
       </h1>
       <p className="mx-auto mt-1 max-w-lg text-[0.8rem] text-muted">

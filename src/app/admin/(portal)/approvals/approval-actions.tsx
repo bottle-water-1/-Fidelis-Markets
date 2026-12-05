@@ -42,7 +42,7 @@ export function ApprovalActions({ id }: { id: string }) {
         rows={2}
         maxLength={500}
         placeholder="Optional context for the audit trail"
-        className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.76rem] text-white placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
+        className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.76rem] text-fg placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
       />
       <div className="flex gap-2">
         <Button type="button" variant="success" size="sm" className="flex-1" loading={action.busy} onClick={() => decide("approved")}>

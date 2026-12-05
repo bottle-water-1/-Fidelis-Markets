@@ -18,10 +18,22 @@ required. To wipe demo state, stop the server and run `npm run db:reset`.
 2. Set storage credentials if document upload is needed:
    `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`.
    Run `npm run storage:setup` once to verify/create the private bucket.
+   In mock mode uploads are written to `DEMO_UPLOAD_DIR` (default
+   `data/demo-uploads`), so a hosted demo needs a persistent disk mounted there.
 3. Keep `DEMO_MODE=true` (or omit it; the safe default is demo). Never expose service
    role keys or database credentials to the browser.
 4. Run `npm run build`, then `npm start`. Run `npm run db:migrate` as a release step.
    `AUTO_MIGRATE=true` is available for single-instance deployments but is not required.
+   Do not enable it when running more than one replica; use a separate migration step.
+
+### Railway
+
+See [`DEPLOY_RAILWAY.md`](DEPLOY_RAILWAY.md) for the full walkthrough. Summary:
+one service, volume at `/app/data` with `DEMO_UPLOAD_DIR=/app/data/demo-uploads`,
+`AUTO_MIGRATE=true`, healthcheck `/api/health`, and `railway domain` for the HTTPS
+hostname. Railway Config-as-Code (`railway.json`) is deprecated for new services;
+use the dashboard or Infrastructure as Code instead. The free `*.up.railway.app`
+URL is a domain, not free hosting.
 5. Check `/api/health`. `status: healthy` means database, ledger balance, migrations and
    settings are good. `degraded` is non-fatal (for example storage is not configured).
    `unhealthy` returns HTTP 503 and requires action.

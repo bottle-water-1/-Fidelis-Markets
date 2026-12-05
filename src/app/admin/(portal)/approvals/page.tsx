@@ -48,7 +48,7 @@ export default async function AdminApprovalsPage() {
                   <Badge tone="neutral">{titleCase(approval.targetType)}</Badge>
                   <span className="font-mono text-[0.68rem] text-muted">{approval.id.slice(0, 8)}</span>
                 </div>
-                <p className="text-[0.84rem] text-white">
+                <p className="text-[0.84rem] text-fg">
                   Requested by <span className="font-semibold">{approval.makerName}</span>
                   {approval.targetId ? (
                     <> for <span className="font-mono text-[0.72rem] text-brand-soft">{approval.targetId.slice(0, 16)}</span></>

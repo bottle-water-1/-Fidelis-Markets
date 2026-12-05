@@ -5,6 +5,10 @@ import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
+import {
+  assertPlatformOperational,
+  PlatformStatusError,
+} from "@/lib/platform-status";
 import { demoTradeSchema, moneyToCents, parseJson } from "@/lib/validation";
 import { DemoTradeError, listDemoTrades, placeDemoTrade } from "@/lib/demo-trading";
 import {
@@ -41,6 +45,7 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     await requireKycFor(db, user.id, "trading");
     assertTradingAllowed(await getUserControls(db, user.id));
 
@@ -57,8 +62,8 @@ export async function POST(request: Request) {
       actorType: "user",
       actorId: user.id,
       actorEmail: user.email,
-      action: "demo_trade.opened",
-      targetType: "demo_trade",
+      action: "trade.opened",
+      targetType: "trade",
       targetId: trade.id,
       ip,
       after: { symbol: trade.symbol, direction: trade.direction, amountCents: trade.amountCents },
@@ -67,12 +72,18 @@ export async function POST(request: Request) {
     await notify(db, {
       userId: user.id,
       type: "trade",
-      title: "Demo trade opened",
+      title: "Trade opened",
       body: `${trade.direction.toUpperCase()} ${trade.symbol} filled at ${trade.entryPrice}. $${(trade.amountCents / 100).toFixed(2)} at ${trade.leverage}x.`,
     });
 
     return NextResponse.json({ ok: true, trade }, { status: 201 });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.status },
+      );
+    }
     if (error instanceof KycGateError) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
     }
@@ -83,7 +94,7 @@ export async function POST(request: Request) {
       const status = error.code === "insufficient_funds" ? 409 : error.code === "invalid" ? 400 : 404;
       return NextResponse.json({ error: error.message, code: error.code }, { status });
     }
-    console.error("demo trade failed", error);
-    return NextResponse.json({ error: "Could not place demo trade." }, { status: 500 });
+    console.error("trade placement failed", error);
+    return NextResponse.json({ error: "Could not place trade." }, { status: 500 });
   }
 }

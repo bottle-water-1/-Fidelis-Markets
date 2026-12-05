@@ -35,10 +35,10 @@ export function QuickTrade({ symbols }: { symbols: string[] }) {
       });
       const json = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setError(json.error ?? "Could not place this demo trade.");
+        setError(json.error ?? "Could not place this trade.");
         return;
       }
-      toast.success("Demo trade placed. Track it in your demo dashboard.");
+      toast.success("Trade placed. Track it in your trading dashboard.");
       setOpen(false);
       router.refresh();
     } catch {
@@ -64,18 +64,18 @@ export function QuickTrade({ symbols }: { symbols: string[] }) {
       {open && (
         <div
           id="quick-trade-panel"
-          className="absolute right-0 top-11 z-50 w-[320px] rounded-2xl border border-line bg-panel p-4 shadow-2xl"
+          className="absolute right-0 top-11 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-line bg-panel p-4 shadow-2xl"
         >
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <p className="text-[0.86rem] font-bold text-white">Place a demo trade</p>
-              <p className="text-[0.68rem] text-muted">Simulated execution · virtual funds</p>
+              <p className="text-[0.86rem] font-bold text-fg">Place a trade</p>
+              <p className="text-[0.68rem] text-muted">Duration trade · USD balance</p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close quick trade"
-              className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white"
+              className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-fg"
             >
               <Icon name="X" size={14} />
             </button>
@@ -106,7 +106,7 @@ export function QuickTrade({ symbols }: { symbols: string[] }) {
                       ? direction === "buy"
                         ? "border-teal/40 bg-teal/15 text-teal"
                         : "border-rose/40 bg-rose/15 text-rose"
-                      : "border-line text-muted hover:text-white",
+                      : "border-line text-muted hover:text-fg",
                   )}
                 >
                   {direction}
@@ -156,11 +156,8 @@ export function QuickTrade({ symbols }: { symbols: string[] }) {
               </p>
             )}
             <Button type="submit" size="sm" className="w-full" loading={loading}>
-              Place demo trade
+              Place trade
             </Button>
-            <p className="text-center text-[0.64rem] text-muted">
-              Leverage magnifies gains and losses. All results are illustrative.
-            </p>
           </form>
         </div>
       )}

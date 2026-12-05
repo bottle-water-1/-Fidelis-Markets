@@ -93,7 +93,7 @@ export function StepUpDialog({
               <Icon name="ShieldCheck" size={18} />
             </span>
             <div>
-              <h2 id="step-up-title" className="font-display text-[1rem] font-bold text-white">
+              <h2 id="step-up-title" className="font-display text-[1rem] font-bold text-fg">
                 Confirm it&apos;s you
               </h2>
               <p className="mt-0.5 text-[0.76rem] leading-relaxed text-muted">

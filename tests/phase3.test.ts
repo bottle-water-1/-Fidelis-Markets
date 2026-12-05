@@ -22,7 +22,15 @@ import {
   getReferralSummary,
   referralTier,
 } from "@/lib/referrals";
-import { addTicketMessage, createSupportTicket, getTicketWithMessages, listUserTickets } from "@/lib/support";
+import {
+  addTicketMessage,
+  createSupportTicket,
+  deleteTicket,
+  deleteTicketMessage,
+  getTicketWithMessages,
+  listUserTickets,
+  markTicketRead,
+} from "@/lib/support";
 import { getCmsPage, listPublishedFaqs, upsertCmsPage, upsertFaq } from "@/lib/cms";
 
 let conn: TestDatabase | null = null;
@@ -164,6 +172,40 @@ test("support tickets keep threaded messages scoped to the ticket", async () => 
   const detail = await getTicketWithMessages(db, ticketId);
   assert.equal(detail?.messages.length, 2);
   assert.equal(detail?.messages[1].authorType, "staff");
+});
+
+test("support tickets can be read, pruned and deleted", async () => {
+  const db = await fresh();
+  const user = await seedClient(db, "support-actions@example.com");
+  const ticketId = await createSupportTicket(db, {
+    userId: user.id,
+    name: "Test User",
+    email: user.email,
+    subject: "Account question",
+    message: "I need help with my account.",
+  });
+
+  const readAt = await markTicketRead(db, ticketId);
+  assert.ok(readAt);
+  assert.equal((await getTicketWithMessages(db, ticketId))?.ticket.readAt?.toISOString(), readAt.toISOString());
+  assert.equal(await markTicketRead(db, ticketId, false), null);
+
+  await addTicketMessage(db, {
+    ticketId,
+    authorType: "staff",
+    authorId: "staff-1",
+    body: "Internal note",
+    internal: true,
+  });
+  const detail = await getTicketWithMessages(db, ticketId);
+  const note = detail?.messages.find((item) => item.internal);
+  assert.ok(note);
+  assert.equal(note?.authorType, "staff");
+  assert.equal(await deleteTicketMessage(db, ticketId, note!.id), note!.id);
+  assert.equal((await getTicketWithMessages(db, ticketId))?.messages.length, 1);
+
+  assert.ok(await deleteTicket(db, ticketId));
+  assert.equal(await getTicketWithMessages(db, ticketId), null);
 });
 
 test("CMS pages and FAQs publish only flagged content", async () => {

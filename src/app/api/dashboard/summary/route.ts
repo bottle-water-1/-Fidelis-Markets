@@ -16,6 +16,7 @@ import { listUserDeposits } from "@/lib/deposits";
 import { listUserWithdrawals } from "@/lib/withdrawals";
 import { listUserTransfers } from "@/lib/transfers";
 import { demoStats, listDemoTrades } from "@/lib/demo-trading";
+import { listPlans, listUserPlanSubscriptions } from "@/lib/plans";
 import { findUserById } from "@/lib/users";
 
 export const runtime = "nodejs";
@@ -54,6 +55,8 @@ export async function GET(request: Request) {
         stats,
         referralSummary,
         profile,
+        plans,
+        subscriptions,
       ] = await Promise.all([
         userCashBalanceCents(db, user.id),
         ensureUserAccount(db, user.id, "bonus").then((id) => accountBalanceCents(db, id)),
@@ -68,6 +71,8 @@ export async function GET(request: Request) {
         demoStats(db, user.id),
         getReferralSummary(db, user.id),
         findUserById(db, user.id),
+        listPlans(db, { activeOnly: true }),
+        listUserPlanSubscriptions(db, user.id),
       ]);
 
       const depositCents = deposits
@@ -140,6 +145,8 @@ export async function GET(request: Request) {
           availableCents: balanceCents,
         },
         kycStatus,
+        plans,
+        subscriptions,
         notifications: { unread, recent: recentNotifications },
         quotes: getQuotes(["BTC", "ETH", "EURUSD", "GBPUSD", "AAPL", "TSLA"]),
         recentActivity,

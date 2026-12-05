@@ -56,7 +56,7 @@ export default async function AdminLedgerPage() {
         {ledger.rows.length === 0 ? (
           <AdminEmpty icon="Receipt" title="No postings yet" description="Ledger transactions will appear here as activity is created." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-[0.76rem]">
               <thead className="border-b border-line/70 text-[0.66rem] uppercase tracking-[0.12em] text-muted">
                 <tr>

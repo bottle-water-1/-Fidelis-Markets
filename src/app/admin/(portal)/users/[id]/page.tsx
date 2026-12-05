@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader, Stat } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { UserActions } from "@/components/admin/user-actions";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
+import { KycDocumentGallery } from "@/components/admin/kyc-document-gallery";
 import { sessions as sessionsTable, users as usersTable } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -62,7 +63,6 @@ export default async function AdminUserDetailPage({
   const hasIdentityDoc = docs.some((doc) => /passport|national_id|drivers_license|identity/.test(doc.kind));
   const hasAddressDoc = docs.some((doc) => /address|utility|proof/.test(doc.kind));
   const checklist = [
-    { label: "Email address verified", done: Boolean(user.emailVerifiedAt) },
     { label: "Identity application submitted", done: Boolean(kyc?.submittedAt) },
     { label: "Identity document uploaded", done: hasIdentityDoc },
     { label: "Proof of address uploaded", done: hasAddressDoc },
@@ -77,7 +77,7 @@ export default async function AdminUserDetailPage({
           <Icon name="ArrowRight" size={13} className="rotate-180" /> Users
         </Link>
         <span className="text-line-2">/</span>
-        <span className="text-soft">{user.displayName || user.email}</span>
+        <span className="min-w-0 break-all text-soft">{user.displayName || user.email}</span>
       </nav>
 
       <AdminPageHeader
@@ -114,7 +114,7 @@ export default async function AdminUserDetailPage({
                         <Icon name="Receipt" size={14} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[0.78rem] font-semibold text-white">{titleCase(tx.type)}</p>
+                        <p className="truncate text-[0.78rem] font-semibold text-fg">{titleCase(tx.type)}</p>
                         <p className="truncate text-[0.66rem] text-muted">
                           {formatDateTime(tx.createdAt)} · {tx.reference ?? "no reference"}
                         </p>
@@ -227,21 +227,7 @@ export default async function AdminUserDetailPage({
                 </div>
               )}
 
-              {docs.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {docs.map((doc) => (
-                    <a
-                      key={doc.id}
-                      href={`/api/admin/documents/sign?path=${encodeURIComponent(doc.storageKey ?? doc.fileName)}&inline=1`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink/60 px-2.5 py-1.5 text-[0.68rem] font-medium text-soft hover:border-line-2 hover:text-white"
-                    >
-                      <Icon name="FileText" size={12} /> {titleCase(doc.side)} · {titleCase(doc.kind)}
-                    </a>
-                  ))}
-                </div>
-              )}
+              {docs.length > 0 && <KycDocumentGallery documents={docs} compact />}
 
               <Link
                 href={`/admin/kyc?status=all&q=${encodeURIComponent(user.email)}`}
@@ -264,8 +250,8 @@ export default async function AdminUserDetailPage({
                 { label: "User ID", value: user.id },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-                  <span className="text-[0.74rem] text-muted">{row.label}</span>
-                  <span className="truncate text-[0.76rem] font-medium text-white">{row.value}</span>
+                  <span className="shrink-0 text-[0.74rem] text-muted">{row.label}</span>
+                  <span className="min-w-0 break-all text-right text-[0.76rem] font-medium text-fg">{row.value}</span>
                 </div>
               ))}
             </CardBody>

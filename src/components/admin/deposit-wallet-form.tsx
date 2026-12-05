@@ -109,8 +109,7 @@ export function DepositWalletForm({
           Save wallet configuration
         </Button>
         <p className="max-w-lg text-[0.68rem] leading-relaxed text-muted">
-          Disabled or empty rows are hidden from clients. This is a demonstration
-          environment — never publish an address that should receive real funds.
+          Disabled or empty rows are hidden from clients.
         </p>
       </div>
 

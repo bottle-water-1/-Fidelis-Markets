@@ -4,6 +4,7 @@ import { plans, planSubscriptions, planPayouts, users } from "@/db/schema";
 import type { Db, Executor } from "@/db/client";
 import { queryRows } from "@/db/client";
 import { ensurePlatformAccount, ensureUserAccount, postTransaction, userCashBalanceCents } from "@/lib/ledger";
+import { updateUserControls } from "@/lib/user-controls";
 
 export type Plan = {
   id: string;
@@ -72,7 +73,10 @@ export async function getPlan(exec: Executor, id: string): Promise<Plan | null> 
   return rows[0] ? mapPlan(rows[0]) : null;
 }
 
-export async function subscribeToPlan(db: Db, input: { userId: string; planId: string; amountCents: number }) {
+export async function subscribeToPlan(
+  db: Db,
+  input: { userId: string; planId: string; amountCents: number; clearUpgradePlan?: boolean },
+) {
   const plan = await getPlan(db, input.planId);
   if (!plan) throw new PlanError("not_found", "Plan not found.");
   if (!plan.active) throw new PlanError("inactive", "This plan is not currently available.");
@@ -114,7 +118,7 @@ export async function subscribeToPlan(db: Db, input: { userId: string; planId: s
       maturesAt,
       ledgerTransactionId: posting.id,
     });
-    // Schedule a single maturity payout (demo). Admin/system can process.
+    // Schedule a single maturity payout. Admin/system can process.
     await tx.insert(planPayouts).values({
       id: crypto.randomUUID(),
       subscriptionId: id,
@@ -122,6 +126,9 @@ export async function subscribeToPlan(db: Db, input: { userId: string; planId: s
       status: "scheduled",
       scheduledAt: maturesAt,
     });
+    if (input.clearUpgradePlan) {
+      await updateUserControls(tx as unknown as Db, input.userId, { upgradePlan: false });
+    }
   });
 
   return id;
@@ -176,7 +183,7 @@ export async function processMaturedPlanPayouts(db: Db, limit = 50) {
           type: "plan_payout",
           idempotencyKey: `plan:payout:${fresh.id}`,
           reference: `PLN-PAY-${fresh.id.slice(0,8).toUpperCase()}`,
-          memo: "Plan maturity payout (demo)",
+          memo: "Plan maturity payout",
           createdBy: "system",
           entries: [
             { accountId: clearing, direction: "debit", amountCents: amount },
@@ -242,7 +249,7 @@ export async function processPlanPayout(db: Db, payoutId: string, actorId = "sys
         type: "plan_payout",
         idempotencyKey: `plan:payout:${fresh.id}`,
         reference: `PLN-PAY-${fresh.id.slice(0, 8).toUpperCase()}`,
-        memo: "Plan return payout (demo)",
+        memo: "Plan return payout",
         createdBy: actorId,
         entries: [
           { accountId: clearing, direction: "debit", amountCents: amount },

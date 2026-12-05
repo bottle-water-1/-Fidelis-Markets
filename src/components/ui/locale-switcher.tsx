@@ -78,7 +78,7 @@ export function LocaleSwitcher({
         aria-controls={panelId}
         aria-label={translate(value, "locale.label")}
         className={cn(
-          "flex items-center gap-2 rounded-xl border border-line bg-ink-2/70 text-soft transition-colors hover:border-line-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60",
+          "flex items-center gap-2 rounded-xl border border-line bg-ink-2/70 text-soft transition-colors hover:border-line-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60",
           compact ? "h-9 px-2.5" : "h-10 px-3",
         )}
       >
@@ -110,7 +110,7 @@ export function LocaleSwitcher({
                 }}
                 placeholder={`Search ${ISO639_3_COUNT.toLocaleString()} languages…`}
                 aria-label="Search languages"
-                className="h-9 w-full bg-transparent text-[0.78rem] text-white placeholder:text-muted/70 focus:outline-none"
+                className="h-9 w-full bg-transparent text-[0.78rem] text-fg placeholder:text-muted/70 focus:outline-none"
               />
             </div>
           </div>
@@ -134,8 +134,8 @@ export function LocaleSwitcher({
                     className={cn(
                       "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[0.78rem] transition-colors",
                       entry.code === value
-                        ? "bg-brand/12 text-white"
-                        : "text-soft hover:bg-white/5 hover:text-white",
+                        ? "bg-brand/12 text-fg"
+                        : "text-soft hover:bg-white/5 hover:text-fg",
                     )}
                   >
                     <span className="flex-1 truncate">{entry.nativeLabel}</span>

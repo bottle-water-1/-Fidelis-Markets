@@ -51,7 +51,7 @@ export function CreateStaffForm() {
   }
 
   const inputCls =
-    "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-white placeholder:text-muted/70 focus:border-brand/60 focus:outline-none";
+    "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-fg placeholder:text-muted/70 focus:border-brand/60 focus:outline-none";
 
   return (
     <form onSubmit={submit} className="space-y-3">

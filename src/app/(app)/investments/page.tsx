@@ -56,7 +56,7 @@ export default async function InvestmentPlansPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge tone="brand">Portfolio & investments</Badge>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Investment plans
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
@@ -74,10 +74,6 @@ export default async function InvestmentPlansPage() {
       </div>
 
       <Tabs items={tabs} ariaLabel="Investment plan categories" />
-
-      <p className="text-[0.68rem] text-muted/70">
-        Plan figures are indicative examples. Returns are not guaranteed.
-      </p>
     </div>
   );
 }

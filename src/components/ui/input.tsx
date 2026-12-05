@@ -47,8 +47,8 @@ export function Field({
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
-            "h-11 w-full bg-transparent text-sm text-white placeholder:text-muted/70 focus:outline-none",
-            "[color-scheme:dark]",
+            "h-11 w-full bg-transparent text-sm text-fg placeholder:text-muted/70 focus:outline-none",
+            "[color-scheme:inherit]",
           )}
           {...props}
         />
@@ -99,7 +99,7 @@ export function Select({
           name={name}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
-          className="fm-select h-11 w-full appearance-none bg-transparent pr-10 text-sm text-white focus:outline-none [color-scheme:dark]"
+          className="fm-select h-11 w-full appearance-none bg-transparent pr-10 text-sm text-fg focus:outline-none [color-scheme:inherit]"
           {...props}
         >
           {children}
@@ -156,7 +156,7 @@ export function Textarea({
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-[110px] w-full rounded-xl border border-line bg-ink-2/80 px-3.5 py-3 text-sm text-white placeholder:text-muted/70 focus:border-brand/60 focus:outline-none focus:ring-4 focus:ring-brand/10",
+          "min-h-[110px] w-full rounded-xl border border-line bg-ink-2/80 px-3.5 py-3 text-sm text-fg placeholder:text-muted/70 focus:border-brand/60 focus:outline-none focus:ring-4 focus:ring-brand/10",
           error && "border-rose/50",
           className,
         )}

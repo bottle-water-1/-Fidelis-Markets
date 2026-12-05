@@ -82,7 +82,7 @@ export default async function AdminUsersPage({
                 name="search"
                 defaultValue={search}
                 placeholder="Search by email, name, username or user ID"
-                className="h-10 w-full bg-transparent text-[0.82rem] text-white placeholder:text-muted/70 focus:outline-none"
+                className="h-10 w-full bg-transparent text-[0.82rem] text-fg placeholder:text-muted/70 focus:outline-none"
               />
             </div>
             <label htmlFor="users-status" className="sr-only">
@@ -92,7 +92,7 @@ export default async function AdminUsersPage({
               id="users-status"
               name="status"
               defaultValue={status}
-              className="h-10 rounded-xl border border-line bg-ink-2/80 px-3 text-[0.8rem] text-white focus:outline-none"
+              className="h-10 rounded-xl border border-line bg-ink-2/80 px-3 text-[0.8rem] text-fg focus:outline-none"
             >
               <option value="">All statuses</option>
               <option value="active">Active</option>
@@ -123,7 +123,7 @@ export default async function AdminUsersPage({
               description="Try a different search term or clear the status filter."
             />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[980px] text-left">
                 <thead>
                   <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -145,10 +145,10 @@ export default async function AdminUsersPage({
                             {(u.displayName || u.email).slice(0, 2).toUpperCase()}
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[0.8rem] font-semibold text-white group-hover:text-brand-soft">
+                            <span className="block break-all text-[0.8rem] font-semibold text-fg group-hover:text-brand-soft">
                               {u.displayName || u.email}
                             </span>
-                            <span className="block truncate text-[0.68rem] text-muted">{u.email}</span>
+                            <span className="block break-all text-[0.68rem] text-muted">{u.email}</span>
                           </span>
                         </Link>
                       </td>
@@ -169,7 +169,7 @@ export default async function AdminUsersPage({
                         </Badge>
                       </td>
                       <td className="px-3 py-3 text-[0.76rem] text-soft">{u.country || "—"}</td>
-                      <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-white">
+                      <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-fg">
                         ${((balances[i] ?? 0) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-3 py-3 text-[0.72rem] text-muted">{formatDate(u.createdAt)}</td>

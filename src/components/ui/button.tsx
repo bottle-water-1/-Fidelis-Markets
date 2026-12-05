@@ -12,10 +12,10 @@ const variants: Record<Variant, string> = {
   primary:
     "bg-[linear-gradient(135deg,#5c95ff_0%,#3f7bf0_55%,#2f6ae0_100%)] text-white shadow-[0_12px_30px_-12px_rgba(79,140,255,0.85)] hover:shadow-[0_16px_40px_-12px_rgba(79,140,255,1)] hover:brightness-110 active:scale-[0.985]",
   secondary:
-    "bg-panel-2 text-white ring-1 ring-line hover:bg-panel-3 hover:ring-line-2 active:scale-[0.985]",
-  ghost: "text-soft hover:bg-white/5 hover:text-white",
+    "bg-panel-2 text-fg ring-1 ring-line hover:bg-panel-3 hover:ring-line-2 active:scale-[0.985]",
+  ghost: "text-soft hover:bg-white/5 hover:text-fg",
   outline:
-    "border border-line-2 bg-transparent text-white hover:border-brand/60 hover:bg-brand/10 hover:text-white",
+    "border border-line-2 bg-transparent text-fg hover:border-brand/60 hover:bg-brand/10 hover:text-fg",
   danger:
     "bg-rose/15 text-rose ring-1 ring-rose/30 hover:bg-rose/25",
   gold:

@@ -42,7 +42,7 @@ export function LoanDecisionActions({ id }: { id: string }) {
         onChange={(event) => setReason(event.target.value)}
         placeholder="Reason (required to reject)"
         maxLength={500}
-        className="h-8 w-full rounded-lg border border-line bg-ink-2/80 px-2 text-[0.7rem] text-white focus:border-brand/60 focus:outline-none"
+        className="h-8 w-full rounded-lg border border-line bg-ink-2/80 px-2 text-[0.7rem] text-fg focus:border-brand/60 focus:outline-none"
       />
       <ActionFeedback action={action} />
       <div className="flex gap-1.5">

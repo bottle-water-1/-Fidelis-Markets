@@ -66,7 +66,7 @@ export function WithdrawalDecisionActions({
           placeholder="Decision note (required for rejection)"
           rows={3}
           maxLength={500}
-          className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.78rem] text-white placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
+          className="w-full rounded-xl border border-line bg-ink-2/80 px-3 py-2 text-[0.78rem] text-fg placeholder:text-muted/70 focus:border-brand/60 focus:outline-none"
         />
         <ActionFeedback action={decisionAction} />
         <div className="flex gap-2">

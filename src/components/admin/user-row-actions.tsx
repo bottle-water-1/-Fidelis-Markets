@@ -81,7 +81,7 @@ export function UserRowActions({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={`Actions for ${userEmail}`}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[0.7rem] font-medium text-soft hover:border-brand/40 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[0.7rem] font-medium text-soft hover:border-brand/40 hover:text-fg"
       >
         <Icon name="Settings" size={13} /> Actions
       </button>
@@ -97,12 +97,12 @@ export function UserRowActions({
             className="fixed z-[80] w-[380px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl border border-line-2 bg-panel p-3 shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="truncate text-[0.8rem] font-semibold text-white">{userEmail}</p>
+              <p className="truncate text-[0.8rem] font-semibold text-fg">{userEmail}</p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close actions"
-                className="rounded-md p-1 text-muted hover:text-white"
+                className="rounded-md p-1 text-muted hover:text-fg"
               >
                 <Icon name="X" size={13} />
               </button>

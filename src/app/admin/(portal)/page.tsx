@@ -20,7 +20,7 @@ export default async function AdminOverviewPage() {
             <Badge tone="rose" dot>Staff console</Badge>
             <Badge tone="brand">{roleLabel}</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Operations overview
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
@@ -30,7 +30,7 @@ export default async function AdminOverviewPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/audit"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-panel-2 px-4 text-[0.8rem] font-semibold text-white hover:border-line-2"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-panel-2 px-4 text-[0.8rem] font-semibold text-fg hover:border-line-2"
           >
             <Icon name="ScrollText" size={15} /> Audit log
           </Link>

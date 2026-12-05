@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { freshDatabase, type TestDatabase } from "./helpers/db";
 import { hashPassword } from "@/lib/auth/password";
 import { placeAdminDemoTrade } from "@/lib/demo-trading";
+import {
+  ensurePlatformAccount,
+  ensureUserAccount,
+  postTransaction,
+  userCashBalanceCents,
+} from "@/lib/ledger";
 import { createStaff } from "@/lib/staff";
 import { createUser } from "@/lib/users";
 import {
@@ -38,6 +44,16 @@ async function seedActors() {
     lastName: "Subject",
     email: "controls-subject@fidelismarkets.demo",
     passwordHash: await hashPassword("Password123!"),
+  });
+  const cash = await ensureUserAccount(conn.db, user.id, "cash");
+  const clearing = await ensurePlatformAccount(conn.db, "clearing");
+  await postTransaction(conn.db, {
+    type: "test_credit",
+    idempotencyKey: `user-controls:${user.id}`,
+    entries: [
+      { accountId: clearing, direction: "debit", amountCents: 1_000_000 },
+      { accountId: cash, direction: "credit", amountCents: 1_000_000 },
+    ],
   });
   return { db: conn.db, staff, user };
 }
@@ -123,6 +139,7 @@ test("demo gates, trade counting and admin codes behave as documented", async ()
   assert.equal(await verifyWithdrawalCode(db, user.id, "654321"), true);
   assert.equal(await verifyWithdrawalCode(db, user.id, "654322"), false);
 
+  const balanceBefore = await userCashBalanceCents(db, user.id);
   const trade = await placeAdminDemoTrade(db, {
     userId: user.id,
     symbol: "BTC",
@@ -134,6 +151,7 @@ test("demo gates, trade counting and admin codes behave as documented", async ()
   });
   assert.equal(trade.status, "won");
   assert.equal(trade.profitCents, 8_500);
+  assert.equal(await userCashBalanceCents(db, user.id), balanceBefore + 8_500);
   assert.equal(await completedDemoTradeCount(db, user.id), 1);
 
   const cleared = await updateUserControls(db, user.id, { withdrawalCode: "" }, staff.id);

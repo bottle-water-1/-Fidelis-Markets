@@ -22,7 +22,7 @@ export default function GlobalError({
       <div className="w-full max-w-lg">
         <Logo size={40} />
         <div className="mt-8 rounded-2xl border border-line bg-panel/70 p-6">
-          <h1 className="font-display text-2xl font-extrabold text-white">
+          <h1 className="font-display text-2xl font-extrabold text-fg">
             We couldn’t load this page
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -38,7 +38,7 @@ export default function GlobalError({
             <Button onClick={reset}>Try again</Button>
             <Link
               href="/dashboard"
-              className="inline-flex h-11 items-center rounded-xl border border-line-2 px-5 text-sm font-semibold text-white transition-colors hover:bg-panel-2"
+              className="inline-flex h-11 items-center rounded-xl border border-line-2 px-5 text-sm font-semibold text-fg transition-colors hover:bg-panel-2"
             >
               Go to dashboard
             </Link>

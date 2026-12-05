@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function AuthShell({
   title,
@@ -17,7 +18,7 @@ export function AuthShell({
   badge?: string;
 }) {
   return (
-    <div className="relative grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+    <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden border-r border-line bg-ink-2 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="pointer-events-none absolute inset-0">
@@ -35,7 +36,7 @@ export function AuthShell({
           <Badge tone="brand" dot>
             {badge ?? "Secure client portal"}
           </Badge>
-          <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-white">
+          <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-fg">
             Discipline, transparency and{" "}
             <span className="text-gradient">execution you can trust.</span>
           </h2>
@@ -75,10 +76,13 @@ export function AuthShell({
         </div>
 
         <div className="mx-auto w-full max-w-[420px]">
-          <div className="mb-8 lg:hidden">
-            <Logo size={40} />
+          <div className="mb-8 flex items-start justify-between gap-4">
+            <div className="lg:hidden">
+              <Logo size={40} />
+            </div>
+            <ThemeToggle className="ml-auto" />
           </div>
-          <h1 className="font-display text-[1.9rem] font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-[1.9rem] font-extrabold tracking-tight text-fg">
             {title}
           </h1>
           <p className="mt-1.5 text-[0.9rem] text-muted">{subtitle}</p>

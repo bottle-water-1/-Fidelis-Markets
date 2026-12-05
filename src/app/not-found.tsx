@@ -18,7 +18,7 @@ export default function NotFound() {
         <p className="mt-6 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand-soft">
           404 · Page not found
         </p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
           This page isn’t on the map
         </h1>
         <p className="mt-3 max-w-md text-[0.9rem] leading-relaxed text-muted">
@@ -31,7 +31,7 @@ export default function NotFound() {
             Go to dashboard
           </ButtonLink>
         </div>
-        <Link href="/support" className="mt-5 text-[0.8rem] font-semibold text-muted hover:text-white">
+        <Link href="/support" className="mt-5 text-[0.8rem] font-semibold text-muted hover:text-fg">
           Need help? Contact support
         </Link>
       </main>

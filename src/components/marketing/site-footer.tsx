@@ -7,19 +7,19 @@ const columns = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "/#why" },
-      { label: "Careers", href: "/#why" },
-      { label: "Plans", href: "/#plans" },
+      { label: "About", href: "/about" },
+      { label: "Plans", href: "/plans" },
       { label: "Register", href: "/register" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
     title: "Markets",
     links: [
-      { label: "Cryptocurrency", href: "/#products" },
-      { label: "Stocks", href: "/#products" },
-      { label: "Forex", href: "/#products" },
-      { label: "Commodities", href: "/#products" },
+      { label: "Cryptocurrency", href: "/products" },
+      { label: "Stocks", href: "/products" },
+      { label: "Forex", href: "/products" },
+      { label: "Commodities", href: "/products" },
     ],
   },
   {
@@ -27,17 +27,17 @@ const columns = [
     links: [
       { label: "Terms of Service", href: "/legal/terms" },
       { label: "Privacy Policy", href: "/legal/privacy" },
-      { label: "Risk Disclosure", href: "/legal/risk" },
+      { label: "Trading Reference", href: "/legal/risk" },
       { label: "Cookie Policy", href: "/legal/cookies" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "Help Center", href: "/#faq" },
-      { label: "Contact", href: `mailto:${BRAND.supportEmail}` },
-      { label: "Security", href: "/#security" },
-      { label: "Status", href: "/#security" },
+      { label: "Help Center", href: "/faq" },
+      { label: "Contact", href: "/contact" },
+      { label: "Security", href: "/about#security" },
+      { label: "Documentation", href: "/legal/risk" },
     ],
   },
 ];
@@ -75,7 +75,7 @@ export function SiteFooter() {
                   <li key={l.label}>
                     <Link
                       href={l.href}
-                      className="text-[0.83rem] text-muted transition-colors hover:text-white"
+                      className="text-[0.83rem] text-muted transition-colors hover:text-fg"
                     >
                       {l.label}
                     </Link>
@@ -86,21 +86,8 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-12 rounded-xl border border-gold/20 bg-gold/[0.05] px-4 py-3 text-[0.74rem] leading-relaxed text-gold/90">
-          <span className="font-semibold">Risk warning:</span> Trading leveraged products carries a
-          high level of risk and may not be suitable for all investors. You could lose more than
-          your initial investment. Past performance is not a reliable indicator of future results.
-          This is a demo environment — no real funds are held or traded.
-        </div>
-
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 text-[0.76rem] text-muted sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} {BRAND.legalName} All rights reserved.
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-ring" />
-            All systems operational
-          </p>
+        <div className="mt-8 border-t border-line pt-6 text-[0.76rem] text-muted">
+          © {new Date().getFullYear()} {BRAND.legalName} All rights reserved.
         </div>
       </div>
     </footer>

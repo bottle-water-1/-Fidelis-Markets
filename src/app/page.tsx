@@ -101,7 +101,7 @@ const features: { title: string; desc: string; icon: IconName }[] = [
   },
   {
     title: "People when it matters",
-    desc: "Human support around the clock, plus guided onboarding and a practice workspace.",
+    desc: "Human support and guided onboarding, with a workspace built around your goals.",
     icon: "LifeBuoy",
   },
 ];
@@ -109,7 +109,7 @@ const features: { title: string; desc: string; icon: IconName }[] = [
 const securityPoints: { title: string; desc: string; icon: IconName }[] = [
   {
     title: "KYC & AML ready",
-    desc: "Identity verification workflows built for regulated onboarding from day one.",
+    desc: "Identity verification workflows with clear review states and document handling.",
     icon: "Fingerprint",
   },
   {
@@ -134,12 +134,12 @@ function HeroChart() {
               <Icon name="Bitcoin" size={17} />
             </span>
             <div>
-              <p className="text-[0.82rem] font-semibold text-white">BTC / USD</p>
+              <p className="text-[0.82rem] font-semibold text-fg">BTC / USD</p>
               <p className="text-[0.66rem] text-muted">Bitcoin · Spot</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="tabular font-display text-[1.05rem] font-bold text-white">64,262.00</p>
+            <p className="tabular font-display text-[1.05rem] font-bold text-fg">64,262.00</p>
             <p className="tabular text-[0.7rem] font-semibold text-teal">+1.42% · +$901.20</p>
           </div>
         </div>
@@ -198,15 +198,15 @@ function HeroChart() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-px border-t border-line/80 bg-line/40">
+        <div className="grid grid-cols-1 gap-px border-t border-line/80 bg-line/40 sm:grid-cols-3">
           {[
             { k: "24h High", v: "65,104.20" },
             { k: "24h Low", v: "62,880.10" },
             { k: "24h Volume", v: "$55.88B" },
           ].map((s) => (
-            <div key={s.k} className="bg-panel/90 px-4 py-3">
+            <div key={s.k} className="flex items-center justify-between bg-panel/90 px-4 py-2.5 sm:block sm:py-3">
               <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted">{s.k}</p>
-              <p className="tabular mt-0.5 text-[0.78rem] font-semibold text-white">{s.v}</p>
+              <p className="tabular mt-0.5 text-[0.78rem] font-semibold text-fg">{s.v}</p>
             </div>
           ))}
         </div>
@@ -214,7 +214,7 @@ function HeroChart() {
 
       <div className="glass absolute -left-5 top-1/3 hidden w-[172px] rounded-xl p-3 shadow-2xl animate-float sm:block">
         <p className="text-[0.62rem] uppercase tracking-[0.14em] text-muted">Portfolio</p>
-        <p className="tabular mt-1 font-display text-lg font-bold text-white">$18,420.55</p>
+        <p className="tabular mt-1 font-display text-lg font-bold text-fg">$18,420.55</p>
         <p className="tabular mt-0.5 flex items-center gap-1 text-[0.7rem] font-semibold text-teal">
           <Icon name="TrendingUp" size={13} /> +12.84% this month
         </p>
@@ -228,7 +228,7 @@ function HeroChart() {
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand/15 text-brand-soft">
             <Icon name="Users" size={14} />
           </span>
-          <p className="text-[0.72rem] font-semibold text-white">Copy trading</p>
+          <p className="text-[0.72rem] font-semibold text-fg">Copy trading</p>
         </div>
         <p className="mt-2 text-[0.66rem] leading-relaxed text-muted">
           84 verified strategy providers
@@ -270,7 +270,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-24">
           <div>
             <Reveal>
-              <div className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-panel/70 px-3 py-1.5 text-[0.72rem] font-medium text-soft">
+              <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line-2 bg-panel/70 px-3 py-1.5 text-[0.72rem] font-medium text-soft">
                 <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-ring" />
                 Multi-asset markets · One account
                 <span className="mx-1 h-3 w-px bg-line-2" />
@@ -279,7 +279,7 @@ export default function HomePage() {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <h1 className="mt-6 font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
+              <h1 className="mt-6 font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-fg sm:text-6xl">
                 Trade global markets on a platform{" "}
                 <span className="text-gradient">built on trust.</span>
               </h1>
@@ -343,7 +343,7 @@ export default function HomePage() {
             <StaggerItem key={m.label}>
               <div className="rounded-2xl border border-line bg-panel/50 p-5">
                 <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">{m.label}</p>
-                <p className="mt-2 font-display text-[1.7rem] font-extrabold text-white tabular">
+                <p className="mt-2 font-display text-[1.7rem] font-extrabold text-fg tabular">
                   {m.prefix}
                   <AnimatedNumber value={m.value} decimals={m.decimals} />
                   {m.suffix}
@@ -363,7 +363,7 @@ export default function HomePage() {
           <Reveal>
             <div className="max-w-2xl">
               <Badge tone="brand">Products</Badge>
-              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                 Every major market. One account.
               </h2>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
@@ -389,7 +389,7 @@ export default function HomePage() {
                       {p.tag}
                     </span>
                   </div>
-                  <h3 className="mt-4 font-display text-[1.02rem] font-bold text-white">{p.name}</h3>
+                  <h3 className="mt-4 font-display text-[1.02rem] font-bold text-fg">{p.name}</h3>
                   <p className="mt-1.5 text-[0.82rem] leading-relaxed text-muted">{p.desc}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold text-brand-soft">
                     Explore
@@ -416,7 +416,7 @@ export default function HomePage() {
             <Reveal>
               <div className="max-w-2xl">
                 <Badge tone="gold">Investment plans</Badge>
-                <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                   Structured plans for every horizon.
                 </h2>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
@@ -436,22 +436,22 @@ export default function HomePage() {
           <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {plans.map((p) => (
               <StaggerItem key={p.name}>
-                <div className="group relative overflow-hidden rounded-2xl border border-line bg-[linear-gradient(180deg,rgba(18,27,43,0.7),rgba(9,14,24,0.9))] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold/30">
+                <div className="surface-plan group relative overflow-hidden rounded-2xl border border-line p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold/30">
                   <div className="flex items-center justify-between">
                     <Badge tone={p.tone}>{p.category}</Badge>
                     <span className="font-display text-xl font-extrabold text-gradient-gold">
                       {p.rate}
                     </span>
                   </div>
-                  <h3 className="mt-4 font-display text-lg font-bold text-white">{p.name}</h3>
+                  <h3 className="mt-4 font-display text-lg font-bold text-fg">{p.name}</h3>
                   <div className="mt-4 space-y-2 text-[0.8rem]">
                     <div className="flex items-center justify-between border-b border-line/70 pb-2">
                       <span className="text-muted">Minimum</span>
-                      <span className="font-semibold text-white">{p.min}</span>
+                      <span className="font-semibold text-fg">{p.min}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-line/70 pb-2">
                       <span className="text-muted">Duration</span>
-                      <span className="font-semibold text-white">{p.duration}</span>
+                      <span className="font-semibold text-fg">{p.duration}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted">Target return</span>
@@ -465,9 +465,6 @@ export default function HomePage() {
               </StaggerItem>
             ))}
           </Stagger>
-          <p className="mt-4 text-[0.66rem] text-muted/70">
-            Plan figures are indicative examples. Capital at risk; returns are not guaranteed.
-          </p>
         </div>
       </section>
 
@@ -477,7 +474,7 @@ export default function HomePage() {
           <Reveal>
             <div className="lg:sticky lg:top-24">
               <Badge tone="teal">Why Fidelis</Badge>
-              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                 Built like infrastructure.
                 <br />
                 <span className="text-gradient">Run like a product.</span>
@@ -508,7 +505,7 @@ export default function HomePage() {
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal/10 text-teal ring-1 ring-teal/20">
                     <Icon name={f.icon} size={18} />
                   </span>
-                  <h3 className="mt-4 font-display text-[0.98rem] font-bold text-white">
+                  <h3 className="mt-4 font-display text-[0.98rem] font-bold text-fg">
                     {f.title}
                   </h3>
                   <p className="mt-1.5 text-[0.82rem] leading-relaxed text-muted">{f.desc}</p>
@@ -523,12 +520,12 @@ export default function HomePage() {
       <section id="security" className="relative scroll-mt-24 border-t border-line/70 py-20">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border border-line bg-[linear-gradient(135deg,rgba(20,32,52,0.9),rgba(7,11,20,0.95))] p-8 sm:p-10">
+            <div className="surface-security relative overflow-hidden rounded-3xl border border-line p-5 sm:p-10">
               <div className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-brand/20 blur-[100px]" />
               <div className="relative grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
                 <div>
                   <Badge tone="brand">Security & compliance</Badge>
-                  <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white">
+                  <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-fg">
                     Trust is an engineering decision.
                   </h2>
                   <p className="mt-3 max-w-md text-[0.92rem] leading-relaxed text-muted">
@@ -549,7 +546,7 @@ export default function HomePage() {
                         <Icon name={s.icon} size={18} />
                       </span>
                       <div>
-                        <h3 className="text-[0.88rem] font-semibold text-white">{s.title}</h3>
+                        <h3 className="text-[0.88rem] font-semibold text-fg">{s.title}</h3>
                         <p className="mt-0.5 text-[0.78rem] leading-relaxed text-muted">{s.desc}</p>
                       </div>
                     </div>
@@ -567,7 +564,7 @@ export default function HomePage() {
           <Reveal>
             <div className="text-center">
               <Badge tone="neutral">FAQ</Badge>
-              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                 Questions, answered.
               </h2>
             </div>
@@ -580,14 +577,14 @@ export default function HomePage() {
       <section className="border-t border-line/70 py-20">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-[linear-gradient(120deg,rgba(30,52,92,0.7),rgba(9,20,34,0.9)_45%,rgba(12,44,40,0.7))] px-6 py-12 text-center sm:px-12">
+            <div className="surface-cta relative overflow-hidden rounded-3xl border border-brand/25 px-6 py-12 text-center sm:px-12">
               <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-brand/25 blur-[90px]" />
               <div className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-teal/20 blur-[90px]" />
               <div className="relative">
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand-soft">
                   {BRAND.name}
                 </p>
-                <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                   Start with confidence. Scale at your pace.
                 </h2>
                 <p className="mx-auto mt-3 max-w-xl text-[0.92rem] leading-relaxed text-soft">

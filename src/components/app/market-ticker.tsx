@@ -45,7 +45,7 @@ export function MarketTicker({ initial }: { initial: Quote[] }) {
         {quotes.slice(0, 6).map((quote) => (
           <div key={quote.symbol} className="flex shrink-0 items-center gap-1.5 text-[0.68rem]">
             <span className="font-semibold text-soft">{quote.symbol}</span>
-            <span className="tabular text-white">{formatQuotePrice(quote.price, quote.decimals)}</span>
+            <span className="tabular text-fg">{formatQuotePrice(quote.price, quote.decimals)}</span>
             <span
               className={cn(
                 "tabular font-semibold",
@@ -58,8 +58,8 @@ export function MarketTicker({ initial }: { initial: Quote[] }) {
           </div>
         ))}
         {failed && (
-          <span className="shrink-0 text-[0.66rem] text-gold" title="Showing indicative prices">
-            Indicative prices
+          <span className="shrink-0 text-[0.66rem] text-gold" title="Prices are unavailable">
+            Prices unavailable
           </span>
         )}
       </div>

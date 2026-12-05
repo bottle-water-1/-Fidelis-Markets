@@ -75,7 +75,7 @@ export async function GET(request: Request) {
       actorEmail: staff.email,
       actorRole: staff.role,
       action: "admin.trading_overview_viewed",
-      targetType: "demo_trade",
+      targetType: "trade",
       ip,
       after: { limit, tradeCount: trades.length },
     });

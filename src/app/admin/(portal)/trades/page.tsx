@@ -70,7 +70,7 @@ export default async function AdminTradesPage() {
           <Badge tone="neutral">Monitoring</Badge>
           {!canView && <Badge tone="rose">Limited access</Badge>}
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Trade activity
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
@@ -93,7 +93,7 @@ export default async function AdminTradesPage() {
           {recent.length === 0 ? (
             <div className="px-5 pb-10 text-center text-[0.82rem] text-muted">No trades recorded yet.</div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[980px] text-left">
                 <thead>
                   <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -119,15 +119,15 @@ export default async function AdminTradesPage() {
                           {t.closedAt ? <div className="text-[0.62rem]">Closed {formatDateTime(t.closedAt)}</div> : null}
                         </td>
                         <td className="px-3 py-3">
-                          <p className="text-[0.78rem] font-semibold text-white">{name}</p>
+                          <p className="text-[0.78rem] font-semibold text-fg">{name}</p>
                           <p className="text-[0.66rem] text-muted">{t.userEmail ?? "—"}</p>
                         </td>
                         <td className="px-3 py-3">
-                          <p className="text-[0.8rem] font-semibold text-white">{t.symbol}</p>
+                          <p className="text-[0.8rem] font-semibold text-fg">{t.symbol}</p>
                           <p className="text-[0.66rem] text-muted">{t.assetName}</p>
                         </td>
                         <td className="px-3 py-3"><Badge tone={t.direction === "buy" ? "teal" : "rose"}>{String(t.direction).toUpperCase()} {t.leverage}x</Badge></td>
-                        <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-white">{formatMoney(Number(t.amountCents))}</td>
+                        <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-fg">{formatMoney(Number(t.amountCents))}</td>
                         <td className="px-3 py-3 text-right">
                           <p className="tabular text-[0.72rem] text-soft">{Number(t.entryPrice).toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
                           <p className="tabular text-[0.66rem] text-muted">{t.exitPrice ? Number(t.exitPrice).toLocaleString("en-US", { maximumFractionDigits: 6 }) : "—"}</p>

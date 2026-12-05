@@ -6,6 +6,10 @@ import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
+import {
+  assertPlatformOperational,
+  PlatformStatusError,
+} from "@/lib/platform-status";
 import { moneyToCents, parseJson } from "@/lib/validation";
 import { withdrawalWithCodeSchema } from "@/lib/validation-extended";
 import { settleExpiredTrades } from "@/lib/demo-trading";
@@ -47,6 +51,7 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     await requireKycFor(db, user.id, "withdrawals");
 
     await settleExpiredTrades(db, user.id);
@@ -98,6 +103,12 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.status },
+      );
+    }
     if (error instanceof KycGateError) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
     }

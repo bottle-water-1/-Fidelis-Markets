@@ -54,7 +54,7 @@ export default async function AdminSecurityPage() {
             {session.totpEnabled ? "2FA enabled" : "2FA recommended"}
           </Badge>
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Security & access
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
@@ -96,7 +96,7 @@ export default async function AdminSecurityPage() {
               ))}
             </div>
             <div className="mt-4 rounded-xl border border-line bg-ink-2/50 p-3">
-              <p className="text-[0.72rem] font-semibold text-white">Role coverage</p>
+              <p className="text-[0.72rem] font-semibold text-fg">Role coverage</p>
               <div className="mt-2 space-y-1.5">
                 {Object.entries(ROLE_PERMISSIONS).map(([role, perms]) => (
                   <div key={role} className="flex items-center justify-between text-[0.7rem]">
@@ -193,7 +193,7 @@ export default async function AdminSecurityPage() {
           ].map((row) => (
             <div key={row.label} className="rounded-xl border border-line bg-ink-2/50 px-3.5 py-3">
               <p className="text-[0.62rem] uppercase tracking-[0.12em] text-muted">{row.label}</p>
-              <p className="mt-1 truncate text-[0.8rem] font-semibold text-white">{row.value}</p>
+              <p className="mt-1 truncate text-[0.8rem] font-semibold text-fg">{row.value}</p>
             </div>
           ))}
         </CardBody>

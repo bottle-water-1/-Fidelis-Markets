@@ -53,7 +53,7 @@ export function Alert({
     >
       <Icon name={t.icon} size={16} className={cn("mt-0.5 shrink-0", t.iconColor)} />
       <div className="min-w-0">
-        {title && <p className="font-semibold text-white">{title}</p>}
+        {title && <p className="font-semibold text-fg">{title}</p>}
         {children && <div className={cn(title && "mt-1")}>{children}</div>}
       </div>
     </div>

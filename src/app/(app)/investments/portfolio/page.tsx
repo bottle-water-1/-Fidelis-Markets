@@ -24,10 +24,10 @@ export default async function PortfolioPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge tone="brand">My portfolio</Badge>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white">Investment portfolio</h1>
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg">Investment portfolio</h1>
           <p className="mt-1 text-[0.85rem] text-muted">Your plan subscriptions and returns.</p>
         </div>
-        <ButtonLink href="/investments" size="md"><Icon name="Briefcase" size={16}/> Browse plans</ButtonLink>
+        <ButtonLink href="/investments" size="md"><Icon name="Wallet" size={16}/> Browse plans</ButtonLink>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Active plans" value={String(active.length)} icon={<Icon name="PieChart" size={17}/>} />
@@ -39,15 +39,14 @@ export default async function PortfolioPage() {
         <CardHeader title="Your subscriptions" subtitle="Plan packages and payout status" />
         <CardBody className="px-0 pb-0">
           {subs.length === 0 ? (
-            <div className="px-5 pb-10 text-center"><p className="text-[0.9rem] font-semibold text-white">No investment plans found</p><p className="mt-1 text-[0.78rem] text-muted">Subscribe to a plan to start building your portfolio.</p><div className="mt-4"><ButtonLink href="/investments" size="sm">Explore plans</ButtonLink></div></div>
+            <div className="px-5 pb-10 text-center"><p className="text-[0.9rem] font-semibold text-fg">No investment plans found</p><p className="mt-1 text-[0.78rem] text-muted">Subscribe to a plan to start building your portfolio.</p><div className="mt-4"><ButtonLink href="/investments" size="sm">Explore plans</ButtonLink></div></div>
           ) : (
-            <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted"><th className="px-5 py-2.5">Plan</th><th className="px-3 py-2.5 text-right">Principal</th><th className="px-3 py-2.5 text-right">Expected return</th><th className="px-3 py-2.5">Matures</th><th className="px-5 py-2.5">Status</th></tr></thead><tbody className="divide-y divide-line/60">{subs.map((s) => (
-              <tr key={s.id} className="hover:bg-white/[0.02]"><td className="px-5 py-3"><p className="text-[0.82rem] font-semibold text-white">{s.planName || "Plan"}</p><p className="text-[0.66rem] text-muted capitalize">{(s.category||"").replace("_"," ")} · Started {formatDateTime(s.startedAt)}</p></td><td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-white">{formatMoney(s.principalCents)}</td><td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-teal">{formatMoney(s.expectedReturnCents)}</td><td className="px-3 py-3 text-[0.74rem] text-muted">{formatDateTime(s.maturesAt)}</td><td className="px-5 py-3"><StatusBadge status={s.status} /></td></tr>
+            <div className="min-w-0 max-w-full overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted"><th className="px-5 py-2.5">Plan</th><th className="px-3 py-2.5 text-right">Principal</th><th className="px-3 py-2.5 text-right">Expected return</th><th className="px-3 py-2.5">Matures</th><th className="px-5 py-2.5">Status</th></tr></thead><tbody className="divide-y divide-line/60">{subs.map((s) => (
+              <tr key={s.id} className="hover:bg-white/[0.02]"><td className="px-5 py-3"><p className="text-[0.82rem] font-semibold text-fg">{s.planName || "Plan"}</p><p className="text-[0.66rem] text-muted capitalize">{(s.category||"").replace("_"," ")} · Started {formatDateTime(s.startedAt)}</p></td><td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-fg">{formatMoney(s.principalCents)}</td><td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-teal">{formatMoney(s.expectedReturnCents)}</td><td className="px-3 py-3 text-[0.74rem] text-muted">{formatDateTime(s.maturesAt)}</td><td className="px-5 py-3"><StatusBadge status={s.status} /></td></tr>
             ))}</tbody></table></div>
           )}
         </CardBody>
       </Card>
-      <p className="text-[0.68rem] text-muted/70">Returns and payouts shown are indicative examples and are not guaranteed.</p>
     </div>
   );
 }

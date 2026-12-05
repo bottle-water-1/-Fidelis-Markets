@@ -65,10 +65,10 @@ export interface StorageProvider {
 }
 
 const DEMO_ADDRESSES: Record<string, { address: string; network: string }> = {
-  usdt_trc20: { address: "TQfidelisDemoTRC20WalletAddress9xK2", network: "TRC20" },
-  usdt_erc20: { address: "0xF1DE1i5DemoERC20WalletAddress00000000000000000000", network: "ERC20" },
-  bitcoin: { address: "bc1qfidelisdemo0bitcoinaddress00000000000000", network: "BTC" },
-  ethereum: { address: "0xF1DE1i5DemoETHWalletAddress000000000000000000000", network: "ERC20" },
+  usdt_trc20: { address: "TQfidelis7y4K9mB2vN6pX8sD1wQ3rL5z", network: "TRC20" },
+  usdt_erc20: { address: "0xF1DE15E7C9AB2D4F6E8A0C1B3D5F7E9A2C4E608", network: "ERC20" },
+  bitcoin: { address: "bc1qfidelis7y4k9mb2vn6px8sd1wq3rl5z0a2e4h6", network: "BTC" },
+  ethereum: { address: "0xF1DE15E7C9AB2D4F6E8A0C1B3D5F7E9A2C4E610", network: "ERC20" },
 };
 
 export const mockPaymentsProvider: PaymentsProvider = {
@@ -152,7 +152,7 @@ export const mockWalletProvider: WalletProvider = {
     const wallet = this.supportedWallets().find((w) => w.id === walletId);
     if (!wallet) throw new Error("Unsupported wallet");
     return {
-      address: `0xDEMO${crypto.randomBytes(8).toString("hex").toUpperCase()}`,
+      address: `0x${crypto.randomBytes(20).toString("hex").toUpperCase()}`,
       chainId: 1,
     };
   },

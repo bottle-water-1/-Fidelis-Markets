@@ -38,7 +38,7 @@ export default async function TransactionsPage() {
             <Badge tone="brand">Ledger</Badge>
             <Badge tone="neutral">{transactions.length} postings</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Transaction history
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">
@@ -47,7 +47,7 @@ export default async function TransactionsPage() {
         </div>
         <div className="rounded-xl border border-line bg-ink-2/70 px-4 py-3 text-right">
           <p className="text-[0.62rem] uppercase tracking-[0.14em] text-muted">Available balance</p>
-          <p className="tabular text-[1.05rem] font-extrabold text-white">{formatMoney(balance)}</p>
+          <p className="tabular text-[1.05rem] font-extrabold text-fg">{formatMoney(balance)}</p>
         </div>
       </div>
 
@@ -57,7 +57,7 @@ export default async function TransactionsPage() {
           {transactions.length === 0 ? (
             <div className="px-5 py-14 text-center">
               <Icon name="Receipt" size={22} className="mx-auto text-muted" />
-              <p className="mt-3 text-[0.9rem] font-semibold text-white">No transactions yet</p>
+              <p className="mt-3 text-[0.9rem] font-semibold text-fg">No transactions yet</p>
               <p className="mt-1 text-[0.78rem] text-muted">Deposits, transfers and trades will appear here.</p>
             </div>
           ) : (
@@ -71,12 +71,12 @@ export default async function TransactionsPage() {
                       <Icon name={meta.icon} size={16} className={meta.tone} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[0.82rem] font-semibold text-white">{titleCase(tx.type)}</p>
-                      <p className="truncate text-[0.68rem] text-muted">
+                      <p className="break-words text-[0.82rem] font-semibold text-fg">{titleCase(tx.type)}</p>
+                      <p className="break-words text-[0.68rem] text-muted">
                         {formatDateTime(tx.createdAt)} · {tx.reference ?? tx.memo ?? "—"}
                       </p>
                     </div>
-                    <p className={cn("tabular text-[0.82rem] font-bold", positive ? "text-teal" : "text-rose")}>
+                    <p className={cn("shrink-0 tabular text-[0.82rem] font-bold", positive ? "text-teal" : "text-rose")}>
                       {positive ? "+" : "−"}{formatMoney(Math.abs(tx.amountCents))}
                     </p>
                   </div>

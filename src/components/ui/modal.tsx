@@ -68,12 +68,12 @@ export function Modal({
         )}
       >
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id={titleId} className="font-display text-lg font-extrabold text-white">
+          <div className="min-w-0 flex-1">
+            <h2 id={titleId} className="break-words font-display text-lg font-extrabold text-fg">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-1 text-[0.8rem] leading-relaxed text-muted">
+              <p id={descId} className="mt-1 break-words text-[0.8rem] leading-relaxed text-muted">
                 {description}
               </p>
             )}
@@ -82,7 +82,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label={translate(locale, "common.close")}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-white/5 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
           >
             <Icon name="X" size={17} />
           </button>

@@ -46,7 +46,7 @@ export function QuickSearch() {
         aria-expanded={open}
         aria-controls="app-search-results"
         autoComplete="off"
-        className="h-9 w-[210px] rounded-xl border border-line bg-ink-2/70 pl-9 pr-3 text-[0.78rem] text-white placeholder:text-muted/70 focus:border-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/15 xl:w-[280px]"
+        className="h-9 w-[210px] rounded-xl border border-line bg-ink-2/70 pl-9 pr-3 text-[0.78rem] text-fg placeholder:text-muted/70 focus:border-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/15 xl:w-[280px]"
       />
       {open && (
         <div
@@ -67,7 +67,7 @@ export function QuickSearch() {
                       setOpen(false);
                       setQuery("");
                     }}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.78rem] text-soft transition-colors hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.78rem] text-soft transition-colors hover:bg-white/5 hover:text-fg"
                   >
                     <Icon name={item.icon} size={15} className="text-muted" />
                     <span className="flex-1 truncate">{item.label}</span>

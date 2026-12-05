@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { supportTickets, supportMessages, users, userProfiles } from "@/db/schema";
 import type { Db, Executor } from "@/db/client";
 
@@ -33,10 +33,33 @@ export async function getTicketWithMessages(exec: Executor, ticketId: string) {
   return { ticket, messages: msgs };
 }
 
-export async function addTicketMessage(db: Db, input: { ticketId: string; authorType: "user" | "staff" | "system"; authorId?: string | null; body: string; status?: string }) {
+export async function addTicketMessage(db: Db, input: { ticketId: string; authorType: "user" | "staff" | "system"; authorId?: string | null; body: string; status?: string; internal?: boolean }) {
   const now = new Date();
   await db.insert(supportMessages).values({
-    id: crypto.randomUUID(), ticketId: input.ticketId, authorType: input.authorType, authorId: input.authorId ?? null, body: input.body, createdAt: now,
+    id: crypto.randomUUID(), ticketId: input.ticketId, authorType: input.authorType, authorId: input.authorId ?? null, body: input.body, internal: input.internal ?? false, createdAt: now,
   });
   await db.update(supportTickets).set({ updatedAt: now, ...(input.status ? { status: input.status } : {}) }).where(eq(supportTickets.id, input.ticketId));
+}
+
+export async function markTicketRead(db: Db, ticketId: string, read = true) {
+  const readAt = read ? new Date() : null;
+  await db.update(supportTickets).set({ readAt, updatedAt: new Date() }).where(eq(supportTickets.id, ticketId));
+  return readAt;
+}
+
+export async function deleteTicketMessage(db: Db, ticketId: string, messageId: string) {
+  const rows = await db
+    .delete(supportMessages)
+    .where(and(eq(supportMessages.id, messageId), eq(supportMessages.ticketId, ticketId)))
+    .returning({ id: supportMessages.id });
+  if (!rows[0]) return null;
+  await db.update(supportTickets).set({ updatedAt: new Date() }).where(eq(supportTickets.id, ticketId));
+  return rows[0].id;
+}
+
+export async function deleteTicket(db: Db, ticketId: string) {
+  const before = await getTicketWithMessages(db, ticketId);
+  if (!before) return null;
+  await db.delete(supportTickets).where(eq(supportTickets.id, ticketId));
+  return before;
 }

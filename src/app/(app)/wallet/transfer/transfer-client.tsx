@@ -55,7 +55,7 @@ export function TransferClient({
           <Badge tone="brand">Wallet</Badge>
           <Badge tone="teal" dot>Instant · no fee</Badge>
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Internal transfer
         </h1>
         <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
@@ -93,7 +93,7 @@ export function TransferClient({
             {transfers.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line p-8 text-center">
                 <Icon name="Send" size={22} className="mx-auto text-muted" />
-                <p className="mt-2 text-[0.84rem] font-semibold text-white">No transfers yet</p>
+                <p className="mt-2 text-[0.84rem] font-semibold text-fg">No transfers yet</p>
               </div>
             ) : (
               transfers.map((t) => {
@@ -104,10 +104,10 @@ export function TransferClient({
                       <Icon name={outgoing ? "ArrowUpFromLine" : "ArrowDownToLine"} size={16} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[0.8rem] font-semibold text-white">{outgoing ? "Sent" : "Received"} · {t.reference}</p>
-                      <p className="truncate text-[0.68rem] text-muted">{formatDateTime(t.createdAt)}{t.note ? ` · ${t.note}` : ""}</p>
+                      <p className="break-words text-[0.8rem] font-semibold text-fg">{outgoing ? "Sent" : "Received"} · {t.reference}</p>
+                      <p className="break-words text-[0.68rem] text-muted">{formatDateTime(t.createdAt)}{t.note ? ` · ${t.note}` : ""}</p>
                     </div>
-                    <p className={outgoing ? "tabular text-[0.82rem] font-bold text-rose" : "tabular text-[0.82rem] font-bold text-teal"}>
+                    <p className={outgoing ? "shrink-0 tabular text-[0.82rem] font-bold text-rose" : "shrink-0 tabular text-[0.82rem] font-bold text-teal"}>
                       {outgoing ? "−" : "+"}{formatMoney(t.amountCents)}
                     </p>
                   </div>

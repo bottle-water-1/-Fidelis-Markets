@@ -134,7 +134,7 @@ export function VerifyClient({
               {statusLabel(status)}
             </Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Identity verification
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
@@ -154,7 +154,7 @@ export function VerifyClient({
               <Icon name="ShieldCheck" size={18} />
             </span>
             <div>
-              <p className="text-[0.9rem] font-semibold text-white">Identity verified</p>
+              <p className="text-[0.9rem] font-semibold text-fg">Identity verified</p>
               <p className="mt-0.5 text-[0.78rem] text-soft">
                 Your account is cleared for funding, withdrawals and other gated features. If your
                 details change, contact support for assistance.
@@ -171,7 +171,7 @@ export function VerifyClient({
               <Icon name="Clock" size={18} />
             </span>
             <div>
-              <p className="text-[0.9rem] font-semibold text-white">Application under review</p>
+              <p className="text-[0.9rem] font-semibold text-fg">Application under review</p>
               <p className="mt-0.5 text-[0.78rem] text-soft">
                 Our compliance team is reviewing your submission. You will see the outcome here once a
                 decision is made. Submitted {application?.submittedAt ? new Date(application.submittedAt).toLocaleString() : "recently"}.
@@ -188,7 +188,7 @@ export function VerifyClient({
               <Icon name="AlertCircle" size={18} />
             </span>
             <div>
-              <p className="text-[0.9rem] font-semibold text-white">Action required</p>
+              <p className="text-[0.9rem] font-semibold text-fg">Action required</p>
               <p className="mt-0.5 text-[0.78rem] text-soft">
                 {application?.decisionReason || "Please review the information below and resubmit."}
               </p>
@@ -360,7 +360,7 @@ export function VerifyClient({
                   <Icon name="FileText" size={16} />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[0.78rem] font-semibold text-white">{doc.fileName}</p>
+                  <p className="break-all text-[0.78rem] font-semibold text-fg">{doc.fileName}</p>
                   <p className="text-[0.66rem] text-muted">
                     {doc.kind.replace(/_/g, " ")} · {doc.side} · {(doc.sizeBytes / 1024).toFixed(0)} KB
                   </p>

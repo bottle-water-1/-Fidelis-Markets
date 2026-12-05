@@ -172,7 +172,7 @@ export function DonutChart({
           <li key={s.label} className="flex items-center gap-2 text-[0.76rem] text-soft">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
             <span>{s.label}</span>
-            <span className="tabular ml-auto font-semibold text-white">{Math.round((s.value / total) * 100)}%</span>
+            <span className="tabular ml-auto font-semibold text-fg">{Math.round((s.value / total) * 100)}%</span>
           </li>
         ))}
       </ul>

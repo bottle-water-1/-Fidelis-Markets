@@ -7,8 +7,6 @@ export const BRAND = {
   supportEmail: "support@fidelismarkets.com",
   legalName: "Fidelis Markets Ltd.",
   domain: "fidelismarkets.com",
-  demoNotice:
-    "Demo / Sandbox — no real funds are used. All balances, trades and payments are simulated.",
 } as const;
 
 export const NAV_PUBLIC = [
@@ -52,8 +50,8 @@ export const APP_NAV: NavGroup[] = [
   {
     label: "Trading & Markets",
     items: [
-      { label: "Demo Trading", href: "/trade/demo", icon: "FlaskConical" },
-      { label: "Demo Dashboard", href: "/trade/demo/dashboard", icon: "Gauge" },
+      { label: "Trading Desk", href: "/trade/demo", icon: "FlaskConical" },
+      { label: "Trading Dashboard", href: "/trade/demo/dashboard", icon: "Gauge" },
       { label: "Live Trading", href: "/trade/markets", icon: "CandlestickChart" },
       { label: "Trading History", href: "/trade/history", icon: "History" },
       { label: "Copy Trading", href: "/trade/copy", icon: "Users" },
@@ -104,6 +102,9 @@ export const ADMIN_NAV = [
   { label: "Plans", href: "/admin/plans", icon: "Layers" },
   { label: "Trades", href: "/admin/trades", icon: "CandlestickChart" },
   { label: "Instruments", href: "/admin/instruments", icon: "BarChart3" },
+  { label: "Signals", href: "/admin/signals", icon: "Radar" },
+  { label: "Trading Bots", href: "/admin/trading-bots", icon: "Bot" },
+  { label: "Copy Trading", href: "/admin/copy-trading", icon: "Copy" },
   { label: "Loans", href: "/admin/loans", icon: "Banknote" },
   { label: "Referrals", href: "/admin/referrals", icon: "Gift" },
   { label: "Support", href: "/admin/support", icon: "LifeBuoy" },

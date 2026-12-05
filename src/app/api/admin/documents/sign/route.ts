@@ -60,8 +60,15 @@ export async function GET(request: Request) {
     });
 
     if (searchParams.get("inline") === "1") {
-      // Mock-mode document links are relative; route-handler redirects must be absolute.
-      return NextResponse.redirect(new URL(url, request.url));
+      // Mock-mode document links are relative; route-handler redirects must be
+      // absolute. Resolve against the Host header (not the bind address) so the
+      // redirect stays reachable over LAN review URLs such as 172.20.10.2.
+      const forwardedHost = request.headers.get("x-forwarded-host");
+      const host = forwardedHost ?? request.headers.get("host");
+      const forwardedProto = request.headers.get("x-forwarded-proto");
+      const protocol = forwardedProto ?? new URL(request.url).protocol.replace(":", "");
+      const base = host ? `${protocol}://${host}` : request.url;
+      return NextResponse.redirect(new URL(url, base));
     }
     return NextResponse.json({ ok: true, url, expiresIn: 300 });
   } catch (error) {

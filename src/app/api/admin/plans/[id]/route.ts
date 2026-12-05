@@ -5,7 +5,7 @@ import { queryRows } from "@/lib/db";
 import { getPlan, upsertPlan } from "@/lib/plans";
 import { recordAudit } from "@/lib/audit";
 import { moneyToCents, parseJson } from "@/lib/validation";
-import { planUpsertSchema } from "@/lib/validation-extended";
+import { planPatchSchema } from "@/lib/validation-extended";
 import { plans } from "@/db/schema";
 
 export const runtime = "nodejs";
@@ -48,7 +48,7 @@ export async function PATCH(request: Request, context: Context) {
   const stepUp = await enforceStepUp(db, staff.id);
   if (stepUp) return stepUp;
 
-  const parsed = await parseJson(request, planUpsertSchema.partial());
+  const parsed = await parseJson(request, planPatchSchema);
   if (!parsed.ok) {
     return NextResponse.json({ ok: false, error: parsed.error }, { status: 400 });
   }

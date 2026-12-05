@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { parseJson, registerSchema } from "@/lib/validation";
 import { hashPassword } from "@/lib/auth/password";
-import { createAuthToken } from "@/lib/auth-tokens";
 import { createUser, findUserByEmail } from "@/lib/users";
 import { attributeReferral, findReferrerByCode } from "@/lib/referrals";
-import { notify } from "@/lib/notifications";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { logger, withTiming } from "@/lib/logger";
@@ -47,14 +44,14 @@ export async function POST(request: Request) {
   try {
     const result = await withTiming("auth.register", { email, ip }, async () => {
       const passwordHash = await hashPassword(password);
-      // Verification is what promotes this account to `active`.
+      // Signup no longer sends the client through an email-verification step.
       const user = await createUser(db, {
         firstName,
         lastName,
         email,
         passwordHash,
         country,
-        status: "pending_verification",
+        status: "active",
         locale: "en",
       });
 
@@ -83,20 +80,6 @@ export async function POST(request: Request) {
         }
       }
 
-      const verificationToken = await createAuthToken(db, user.id, "email_verification");
-      const demo = await canExposeDemoSecrets(db);
-      await notify(db, {
-        userId: user.id,
-        type: "verification",
-        title: "Verify your email",
-        body: demo
-          ? `Use this one-time token to verify your email address: ${verificationToken}`
-          : "Check your email for a verification link to activate your account.",
-      });
-      if (demo) {
-        logger.info("auth.register.email_verification.dev_sink", { userId: user.id });
-      }
-
       await recordAudit(db, {
         actorType: "user",
         actorId: user.id,
@@ -108,10 +91,10 @@ export async function POST(request: Request) {
         after: { email: user.email, status: user.status },
       });
 
-      return { user, verificationToken, demo };
+      return { user };
     });
 
-    // No session is started: the account is only activated after email verification.
+    // The account is active immediately; the client is sent to sign in.
     return NextResponse.json(
       {
         ok: true,
@@ -121,7 +104,6 @@ export async function POST(request: Request) {
           displayName: result.user.displayName,
           status: result.user.status,
         },
-        ...(result.demo ? { verificationToken: result.verificationToken } : {}),
       },
       { status: 201 },
     );

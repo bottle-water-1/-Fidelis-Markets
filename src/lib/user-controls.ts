@@ -3,11 +3,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { demoTrades, userControls } from "@/db/schema";
 import type { Db, Executor } from "@/db/client";
 
-/**
- * Per-client demo controls. These values deliberately describe notices and
- * gates inside the demonstration portal only; they are not payment, execution,
- * custody or entitlement records.
- */
+/** Per-client account controls and gates used by the application. */
 export type UserControls = {
   userId: string;
   upgradeSignal: boolean;
@@ -99,7 +95,7 @@ export async function updateUserControls(
   db: Db,
   userId: string,
   input: UserControlsUpdate,
-  staffId: string,
+  staffId: string | null = null,
 ): Promise<UserControls> {
   const rows = await db
     .select()
@@ -181,7 +177,7 @@ export function assertTradingAllowed(controls: UserControls) {
   if (controls.upgradeSignal) {
     throw new UserControlGateError(
       "upgrade_signal_required",
-      "Demo control active: upgrade signal required. Trading is paused in this demonstration.",
+      "An upgrade is required before you can continue trading.",
     );
   }
 }
@@ -190,7 +186,7 @@ export function assertWithdrawalAllowed(controls: UserControls) {
   if (controls.upgradePlan) {
     throw new UserControlGateError(
       "upgrade_plan_required",
-      "Demo control active: upgrade plan required. Withdrawals are paused in this demonstration.",
+      "An upgrade is required before you can request a withdrawal.",
     );
   }
 }
@@ -200,7 +196,7 @@ export function assertWithdrawalTradesAllowed(controls: UserControls, completed:
   if (required > 0 && completed < required) {
     throw new UserControlGateError(
       "withdrawal_trades_required",
-      `Complete ${required} demo trades before requesting a withdrawal (${completed} completed).`,
+      `Complete ${required} trades before requesting a withdrawal (${completed} completed).`,
     );
   }
 }
@@ -214,13 +210,13 @@ export async function assertWithdrawalCodeAllowed(
   if (!code) {
     throw new UserControlGateError(
       "withdrawal_code_required",
-      "Enter the demo withdrawal code issued by your administrator.",
+      "Enter the withdrawal code issued by your administrator.",
     );
   }
   if (!(await verifyWithdrawalCode(exec, controls.userId, code))) {
     throw new UserControlGateError(
       "withdrawal_code_invalid",
-      "That demo withdrawal code is not valid.",
+      "That withdrawal code is not valid.",
     );
   }
 }

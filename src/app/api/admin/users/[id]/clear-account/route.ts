@@ -1,11 +1,10 @@
 import crypto from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { demoAccounts, demoTrades } from "@/db/schema";
+import { demoTrades } from "@/db/schema";
 import type { Db } from "@/db/client";
 import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { recordAudit } from "@/lib/audit";
-import { ensureDemoAccount } from "@/lib/demo-trading";
 import { SecurityError } from "@/lib/hardening";
 import {
   accountBalanceCents,
@@ -56,7 +55,7 @@ export async function POST(request: Request, context: Context) {
           type: "admin_account_clear",
           idempotencyKey: `admin:clear:${crypto.randomUUID()}`,
           reference: id,
-          memo: "Admin demo account clear — compensating balance entry",
+          memo: "Admin account clear — compensating balance entry",
           createdBy: staff.id,
           entries:
             balance > 0
@@ -71,11 +70,6 @@ export async function POST(request: Request, context: Context) {
         });
       }
 
-      await ensureDemoAccount(exec, id);
-      await exec
-        .update(demoAccounts)
-        .set({ balanceCents: 0, updatedAt: new Date() })
-        .where(eq(demoAccounts.userId, id));
       await exec.delete(demoTrades).where(eq(demoTrades.userId, id));
 
       return Math.abs(balance);
@@ -84,8 +78,8 @@ export async function POST(request: Request, context: Context) {
     await notify(db, {
       userId: id,
       type: "security",
-      title: "Demo account cleared",
-      body: "An administrator zeroed this demo account and cleared its demo trade history. Deposit, ledger and audit records are retained for integrity.",
+      title: "Trading account cleared",
+      body: "An administrator zeroed this trading account and cleared its trade history. Deposit, ledger and audit records are retained.",
     });
 
     await recordAudit(db, {
@@ -97,11 +91,10 @@ export async function POST(request: Request, context: Context) {
       targetType: "user",
       targetId: id,
       ip,
-      before: { tradeCount, clearedLedgerCents, demoBalanceCents: 0 },
+      before: { tradeCount, clearedLedgerCents },
       after: {
         tradeCount: 0,
         ledgerCashCents: 0,
-        demoBalanceCents: 0,
         depositAuditHistoryRetained: true,
       },
     });

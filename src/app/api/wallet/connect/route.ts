@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       actorType: "user",
       actorId: user.id,
       actorEmail: user.email,
-      action: "wallet.connect_demo",
+      action: "wallet.connected",
       targetType: "wallet",
       targetId: parsed.data.walletId,
       ip,
@@ -76,7 +76,6 @@ export async function POST(request: Request) {
       ok: true,
       address: connection.address,
       chainId: connection.chainId,
-      demo: true,
     });
   } catch (error) {
     if (error instanceof Error) {

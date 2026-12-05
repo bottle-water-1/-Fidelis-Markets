@@ -23,16 +23,16 @@ export default async function TradingHistoryPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand">Demo trading</Badge>
+            <Badge tone="brand">Trading</Badge>
             <Badge tone="neutral">{trades.length} trades</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Trading history
           </h1>
-          <p className="mt-1 text-[0.85rem] text-muted">All demo trades, outcomes, and P&L.</p>
+          <p className="mt-1 text-[0.85rem] text-muted">All trades, outcomes, and P&L.</p>
         </div>
         <ButtonLink href="/trade/demo" size="md">
-          <Icon name="CandlestickChart" size={16} /> Demo trading
+          <Icon name="CandlestickChart" size={16} /> Trading desk
         </ButtonLink>
       </div>
 
@@ -51,12 +51,12 @@ export default async function TradingHistoryPage() {
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-line bg-ink-2/70 text-muted">
                 <Icon name="History" size={20} />
               </div>
-              <p className="mt-3 text-[0.9rem] font-semibold text-white">No trading history</p>
-              <p className="mt-1 text-[0.78rem] text-muted">Place a demo trade to see it recorded here.</p>
-              <div className="mt-4 flex justify-center"><ButtonLink href="/trade/demo" size="sm">Start demo trading</ButtonLink></div>
+              <p className="mt-3 text-[0.9rem] font-semibold text-fg">No trading history</p>
+              <p className="mt-1 text-[0.78rem] text-muted">Place a trade to see it recorded here.</p>
+              <div className="mt-4 flex justify-center"><ButtonLink href="/trade/demo" size="sm">Start trading</ButtonLink></div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[820px] text-left">
                 <thead>
                   <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -77,11 +77,11 @@ export default async function TradingHistoryPage() {
                       <tr key={t.id} className="hover:bg-white/[0.02]">
                         <td className="px-5 py-3 text-[0.72rem] text-muted">{formatDateTime(t.openedAt)}</td>
                         <td className="px-3 py-3">
-                          <p className="text-[0.8rem] font-semibold text-white">{t.symbol}</p>
+                          <p className="text-[0.8rem] font-semibold text-fg">{t.symbol}</p>
                           <p className="text-[0.66rem] text-muted">{t.assetName}</p>
                         </td>
                         <td className="px-3 py-3"><Badge tone={t.direction === "buy" ? "teal" : "rose"}>{t.direction.toUpperCase()} {t.leverage}x</Badge></td>
-                        <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-white">{formatMoney(t.amountCents)}</td>
+                        <td className="tabular px-3 py-3 text-right text-[0.78rem] font-semibold text-fg">{formatMoney(t.amountCents)}</td>
                         <td className="tabular px-3 py-3 text-right text-[0.74rem] text-soft">{Number(t.entryPrice).toLocaleString("en-US", { maximumFractionDigits: 6 })}</td>
                         <td className="tabular px-3 py-3 text-right text-[0.74rem] text-soft">{t.exitPrice ? Number(t.exitPrice).toLocaleString("en-US", { maximumFractionDigits: 6 }) : "—"}</td>
                         <td className={cn("tabular px-3 py-3 text-right text-[0.78rem] font-semibold", t.status === "open" ? "text-muted" : pnlPos ? "text-teal" : "text-rose")}>

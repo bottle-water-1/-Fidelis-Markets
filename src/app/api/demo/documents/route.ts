@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const expires = Number(searchParams.get("expires"));
   if (!key) return NextResponse.json({ error: "Missing document path." }, { status: 400 });
   if (!Number.isFinite(expires) || expires < Math.floor(Date.now() / 1000)) {
-    return NextResponse.json({ error: "This demo document link has expired." }, { status: 410 });
+    return NextResponse.json({ error: "This document link has expired." }, { status: 410 });
   }
 
   try {
@@ -75,6 +75,6 @@ export async function GET(request: Request) {
     if (error instanceof StorageError) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
-    return NextResponse.json({ error: "Could not read the demo document." }, { status: 500 });
+    return NextResponse.json({ error: "Could not read the document." }, { status: 500 });
   }
 }

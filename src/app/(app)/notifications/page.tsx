@@ -35,7 +35,7 @@ export default async function NotificationsPage() {
             <Badge tone="brand" dot>Account inbox</Badge>
             {unread > 0 && <Badge tone="gold">{unread} unread</Badge>}
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Notification inbox
           </h1>
           <p className="mt-1 text-[0.85rem] text-muted">

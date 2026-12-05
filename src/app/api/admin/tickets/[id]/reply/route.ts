@@ -5,6 +5,7 @@ import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { getSetting } from "@/lib/db";
 import { addTicketMessage, getTicketWithMessages } from "@/lib/support";
 import { recordAudit } from "@/lib/audit";
+import { notify } from "@/lib/notifications";
 import { parseJson } from "@/lib/validation";
 import { supportCannedReplies, supportTickets } from "@/db/schema";
 
@@ -63,7 +64,19 @@ export async function POST(request: Request, context: Context) {
       authorId: staff.id,
       body,
       status: nextStatus,
+      internal,
     });
+
+    let notified = false;
+    if (!internal && existing.ticket.userId) {
+      await notify(db, {
+        userId: existing.ticket.userId,
+        type: "support",
+        title: "Support reply",
+        body: `A reply was added to ${existing.ticket.subject}. ${body.slice(0, 240)}`,
+      });
+      notified = true;
+    }
 
     if (!existing.ticket.slaDueAt) {
       const rawHours = Number(await getSetting(db, "ticket_sla_hours") ?? "24");
@@ -84,10 +97,10 @@ export async function POST(request: Request, context: Context) {
       targetId: id,
       ip,
       before: { status: existing.ticket.status },
-      after: { status: nextStatus, internal, cannedReplyId: cannedReplyId ?? null },
+      after: { status: nextStatus, internal, notified, cannedReplyId: cannedReplyId ?? null },
     });
 
-    return NextResponse.json({ ok: true, status: nextStatus, internal });
+    return NextResponse.json({ ok: true, status: nextStatus, internal, notified });
   } catch (error) {
     return apiError(error);
   }

@@ -169,7 +169,7 @@ export async function PATCH(request: Request, context: Context) {
       type: "security",
       title: "Account settings updated",
       body: changed.length
-        ? `An administrator updated your ${changed.join(", ")} in this demo portal.`
+        ? `An administrator updated your ${changed.join(", ")}.`
         : "An administrator updated your account details.",
     });
 

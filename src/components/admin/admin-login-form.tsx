@@ -77,7 +77,7 @@ export function AdminLoginForm() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="text-muted transition-colors hover:text-white"
+            className="text-muted transition-colors hover:text-fg"
             aria-label={show ? "Hide password" : "Show password"}
           >
             <Icon name={show ? "EyeOff" : "Eye"} size={16} />

@@ -23,7 +23,7 @@ const GROUP_DESCRIPTIONS: Record<string, string> = {
 
 const QUICK_LINKS = [
   { label: "Dashboard", href: "/dashboard", icon: "LayoutDashboard" },
-  { label: "Demo trading", href: "/trade/demo", icon: "FlaskConical" },
+  { label: "Trading desk", href: "/trade/demo", icon: "FlaskConical" },
   { label: "Investment plans", href: "/investments", icon: "Layers" },
   { label: "Transactions", href: "/transactions", icon: "Receipt" },
   { label: "Profile", href: "/profile", icon: "UserCog" },
@@ -70,7 +70,7 @@ export default async function SectionPage({
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted">
                 {item.group}
               </p>
-              <h1 className="font-display text-[1.6rem] font-extrabold tracking-tight text-white sm:text-[1.9rem]">
+              <h1 className="font-display text-[1.6rem] font-extrabold tracking-tight text-fg sm:text-[1.9rem]">
                 {item.label}
               </h1>
             </div>
@@ -98,7 +98,7 @@ export default async function SectionPage({
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center gap-3 rounded-xl border border-line bg-ink-2/40 px-3.5 py-3 text-[0.8rem] font-semibold text-soft transition-colors hover:border-brand/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="group flex items-center gap-3 rounded-xl border border-line bg-ink-2/40 px-3.5 py-3 text-[0.8rem] font-semibold text-soft transition-colors hover:border-brand/30 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
             >
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-soft">
                 <Icon name={link.icon} size={15} />

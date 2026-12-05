@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { DeniedBanner } from "@/components/admin/denied-banner";
 import { ViewAsBanner } from "@/components/admin/view-as-banner";
 import { ADMIN_NAV, BRAND } from "@/lib/brand";
@@ -28,6 +29,9 @@ const NAV_PERMISSION: Record<string, Permission> = {
   "/admin/plans": "plans.manage",
   "/admin/trades": "trading.manage",
   "/admin/instruments": "trading.manage",
+  "/admin/signals": "trading.manage",
+  "/admin/trading-bots": "trading.manage",
+  "/admin/copy-trading": "trading.manage",
   "/admin/loans": "loans.review",
   "/admin/referrals": "referrals.manage",
   "/admin/support": "tickets.manage",
@@ -77,8 +81,8 @@ function AdminNav({
               className={cn(
                 "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[0.83rem] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
                 active
-                  ? "bg-brand/12 text-white ring-1 ring-brand/25"
-                  : "text-muted hover:bg-white/[0.04] hover:text-white",
+                  ? "bg-brand/12 text-fg ring-1 ring-brand/25"
+                  : "text-muted hover:bg-white/[0.04] hover:text-fg",
               )}
             >
               {active && (
@@ -158,13 +162,13 @@ export function AdminShell({
               animate={{ x: 0 }}
               exit={reduce ? { x: 0 } : { x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 w-[280px] border-r border-line bg-ink-2 lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] border-r border-line bg-ink-2 lg:hidden"
             >
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation"
-                className="absolute right-3 top-4 z-10 grid h-8 w-8 place-items-center rounded-lg border border-line text-soft hover:text-white"
+                className="absolute right-3 top-4 z-10 grid h-8 w-8 place-items-center rounded-lg border border-line text-soft hover:text-fg"
               >
                 <Icon name="X" size={16} />
               </button>
@@ -174,13 +178,13 @@ export function AdminShell({
         )}
       </AnimatePresence>
 
-      <div className="lg:pl-[268px]">
+      <div className="min-w-0 max-w-full lg:pl-[268px]">
         <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/85 backdrop-blur-xl">
           <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-soft hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 lg:hidden"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 lg:hidden"
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
             >
@@ -198,7 +202,7 @@ export function AdminShell({
                   name="search"
                   defaultValue=""
                   placeholder="Search users by email, name or ID…"
-                  className="h-9 w-full bg-transparent text-[0.8rem] text-white placeholder:text-muted/70 focus:outline-none"
+                  className="h-9 w-full bg-transparent text-[0.8rem] text-fg placeholder:text-muted/70 focus:outline-none"
                 />
               </div>
               <button type="submit" className="sr-only">
@@ -207,6 +211,7 @@ export function AdminShell({
             </form>
 
             <div className="ml-auto flex items-center gap-2.5">
+              <ThemeToggle />
               <Badge tone="rose" dot className="hidden sm:inline-flex">
                 Staff
               </Badge>
@@ -242,10 +247,10 @@ export function AdminShell({
                       className="absolute right-0 top-12 w-64 overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
                     >
                       <div className="border-b border-line px-4 py-3">
-                        <p className="truncate text-[0.82rem] font-semibold text-white">
+                        <p className="break-words text-[0.82rem] font-semibold text-fg">
                           {staff.name}
                         </p>
-                        <p className="truncate text-[0.7rem] text-muted">{staff.email}</p>
+                        <p className="break-all text-[0.7rem] text-muted">{staff.email}</p>
                         <div className="mt-2 flex gap-1.5">
                           <Badge tone="brand">{roleLabel}</Badge>
                           {staff.totpEnabled ? (
@@ -262,7 +267,7 @@ export function AdminShell({
                           href="/admin/security"
                           role="menuitem"
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-white"
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg"
                         >
                           <Icon name="ShieldCheck" size={15} /> Security settings
                         </Link>
@@ -286,21 +291,15 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto min-w-0 w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
           <Suspense fallback={null}>
             <DeniedBanner />
           </Suspense>
           {children}
         </main>
 
-        <footer className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-2 px-4 pb-8 pt-2 text-[0.7rem] text-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>
-            © {new Date().getFullYear()} {BRAND.legalName} · Staff back office
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-            All systems operational
-          </p>
+        <footer className="mx-auto max-w-[1400px] px-4 pb-8 pt-2 text-[0.7rem] text-muted sm:px-6 lg:px-8">
+          © {new Date().getFullYear()} {BRAND.legalName} · Staff back office
         </footer>
       </div>
     </div>

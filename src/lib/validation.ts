@@ -21,7 +21,7 @@ export const registerSchema = z.object({
   lastName: z.string().trim().min(2, "Last name is required").max(60),
   email: emailSchema,
   password: passwordSchema,
-  country: z.string().trim().max(80).optional().default(""),
+  country: z.string().trim().min(2, "Country is required").max(80),
   acceptTerms: z.literal(true, { message: "You must accept the terms to continue" }),
 });
 

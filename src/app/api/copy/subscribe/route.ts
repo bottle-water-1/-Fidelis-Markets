@@ -28,10 +28,12 @@ const copySubscribeExtendedSchema = copySubscribeSchema.extend({
 
 class CopySubscriptionError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "CopySubscriptionError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -74,7 +76,11 @@ export async function POST(request: Request) {
         assertSufficientFunds(balance, amountCents);
       } catch (error) {
         if (error instanceof LedgerError && error.code === "insufficient_funds") {
-          throw new CopySubscriptionError(409, "Insufficient available balance.");
+          throw new CopySubscriptionError(
+            409,
+            "Insufficient available balance.",
+            "insufficient_funds",
+          );
         }
         throw error;
       }
@@ -151,7 +157,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
     }
     if (error instanceof CopySubscriptionError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        { error: error.message, ...(error.code ? { code: error.code } : {}) },
+        { status: error.status },
+      );
     }
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

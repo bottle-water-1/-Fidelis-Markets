@@ -130,7 +130,7 @@ export function TwoFactorPanel({ enabled }: { enabled: boolean }) {
               )}
             </div>
             <div>
-              <p className="text-[0.82rem] font-semibold text-white">1. Scan the QR code</p>
+              <p className="text-[0.82rem] font-semibold text-fg">1. Scan the QR code</p>
               <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
                 Use Google Authenticator, 1Password, Authy or any TOTP app. Can&apos;t scan? Enter
                 this secret manually:
@@ -142,7 +142,7 @@ export function TwoFactorPanel({ enabled }: { enabled: boolean }) {
           </div>
 
           <form onSubmit={confirmEnable} className="space-y-3">
-            <p className="text-[0.82rem] font-semibold text-white">2. Enter the 6-digit code</p>
+            <p className="text-[0.82rem] font-semibold text-fg">2. Enter the 6-digit code</p>
             <Field
               label="Authentication code"
               name="code"
@@ -188,7 +188,7 @@ export function TwoFactorPanel({ enabled }: { enabled: boolean }) {
           </div>
 
           <form onSubmit={disable} className="space-y-3 rounded-xl border border-line bg-ink-2/50 p-3.5">
-            <p className="text-[0.78rem] font-semibold text-white">Disable 2FA</p>
+            <p className="text-[0.78rem] font-semibold text-fg">Disable 2FA</p>
             <p className="text-[0.7rem] text-muted">
               Confirm your password to remove the second factor. This action is audited.
             </p>

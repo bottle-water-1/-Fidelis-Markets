@@ -42,8 +42,8 @@ export async function POST(request: Request, context: Context) {
     await notify(db, {
       userId: id,
       type: "trade",
-      title: "Demo trade recorded",
-      body: `An administrator entered a simulated ${input.direction} trade on ${trade.symbol} with a ${input.outcome} outcome. No real trade was executed.`,
+      title: "Trade recorded",
+      body: `An administrator entered a ${input.direction} trade on ${trade.symbol} with a ${input.outcome} outcome.`,
     });
 
     await recordAudit(db, {
@@ -51,7 +51,7 @@ export async function POST(request: Request, context: Context) {
       actorId: staff.id,
       actorEmail: staff.email,
       actorRole: staff.role,
-      action: "admin.demo_trade_entered",
+      action: "admin.trade_entered",
       targetType: "user",
       targetId: id,
       ip,
@@ -63,7 +63,6 @@ export async function POST(request: Request, context: Context) {
         leverage: trade.leverage,
         outcome: input.outcome,
         profitCents: trade.profitCents,
-        simulated: true,
       },
     });
 

@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { freshDatabase, type TestDatabase } from "./helpers/db";
 import { getSetting, listSettings, setSetting } from "@/lib/db";
 import { listAuditEvents, recordAudit } from "@/lib/audit";
+import { auditActionLabel, auditTargetLabel } from "@/lib/audit-labels";
+import {
+  assertPlatformOperational,
+  getPlatformStatus,
+  isOperationalStatus,
+  isReadOnlyStatus,
+  PlatformStatusError,
+  PLATFORM_PAUSED_MESSAGE,
+} from "@/lib/platform-status";
 import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
 
 let conn: TestDatabase | null = null;
@@ -34,6 +43,33 @@ test("settings round-trip and upsert in place", async () => {
   assert.ok(all[0].updated_at);
 });
 
+test("platform status gates actions with a neutral error", async () => {
+  const db = await fresh();
+
+  assert.equal(await getPlatformStatus(db), "operational");
+  await assertPlatformOperational(db);
+  assert.equal(isOperationalStatus("operational"), true);
+  assert.equal(isReadOnlyStatus("degraded"), true);
+  assert.equal(isReadOnlyStatus("maintenance"), true);
+  assert.equal(isOperationalStatus("maintenance"), false);
+
+  await setSetting(db, "platform_status", "maintenance");
+  assert.equal(await getPlatformStatus(db), "maintenance");
+  await assert.rejects(
+    () => assertPlatformOperational(db),
+    (error: unknown) => {
+      assert.ok(error instanceof PlatformStatusError);
+      assert.equal(error.message, PLATFORM_PAUSED_MESSAGE);
+      assert.equal(error.code, "platform_unavailable");
+      assert.equal(error.status, 503);
+      return true;
+    },
+  );
+
+  await setSetting(db, "platform_status", "unknown");
+  assert.equal(await getPlatformStatus(db), "operational");
+});
+
 test("audit events are appended and listed newest-first", async () => {
   const db = await fresh();
 
@@ -60,6 +96,15 @@ test("audit events are appended and listed newest-first", async () => {
   const filtered = await listAuditEvents(db, { action: "staff.login" });
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].ip, "203.0.113.5");
+});
+
+test("audit labels never expose demo wording", () => {
+  assert.equal(auditActionLabel("demo_trade.opened"), "Trade opened");
+  assert.equal(auditActionLabel("admin.demo_trade_entered"), "Admin trade entered");
+  assert.equal(auditActionLabel("seed.demo_refresh"), "Seed data refreshed");
+  assert.equal(auditActionLabel("unknown.demo_action"), "Unknown Action");
+  assert.equal(auditTargetLabel("demo_trade"), "Trade");
+  assert.equal(auditTargetLabel("demo_trading_limits"), "Trading limits");
 });
 
 test("rate limiter enforces a shared fixed window and resets", async () => {

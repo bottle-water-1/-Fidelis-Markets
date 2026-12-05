@@ -112,7 +112,7 @@ export function WithdrawClient({
             <Badge tone="brand">Wallet</Badge>
             <Badge tone="gold" dot>Code-gated</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+          <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
             Withdraw funds
           </h1>
           <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
@@ -135,7 +135,7 @@ export function WithdrawClient({
           {demoCode && (
             <div className="rounded-xl border border-brand/30 bg-brand/[0.08] px-4 py-3">
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">Verification code</p>
-              <p className="mt-1 tabular font-display text-[1.5rem] font-extrabold tracking-[0.2em] text-white">{demoCode}</p>
+              <p className="mt-1 tabular font-display text-[1.5rem] font-extrabold tracking-[0.2em] text-fg">{demoCode}</p>
               <p className="mt-1 text-[0.72rem] text-muted">Use this code to move your request to staff review.</p>
             </div>
           )}
@@ -144,21 +144,20 @@ export function WithdrawClient({
 
       {withdrawalPaused && (
         <div className="rounded-xl border border-gold/30 bg-gold/[0.07] px-4 py-3 text-[0.8rem] leading-relaxed text-gold/90">
-          Withdrawals are paused by a demo control. No payment is requested in this portal; contact
-          support in the demo if you need the flag changed.
+          Withdrawals are paused for this account. Contact support if you need the status changed.
         </div>
       )}
       {tradesRemaining > 0 && (
         <div className="rounded-xl border border-brand/25 bg-brand/[0.06] px-4 py-3 text-[0.8rem] leading-relaxed text-soft">
-          Demo withdrawal requirement: {tradeRequirement.completed} of {tradeRequirement.required}{" "}
-          trades completed. Complete {tradesRemaining} more demo trade{tradesRemaining === 1 ? "" : "s"}{" "}
+          Withdrawal requirement: {tradeRequirement.completed} of {tradeRequirement.required}{" "}
+          trades completed. Complete {tradesRemaining} more trade{tradesRemaining === 1 ? "" : "s"}{" "}
           before requesting a withdrawal.
         </div>
       )}
       {withdrawalCodeRequired && !withdrawalPaused && (
         <div className="rounded-xl border border-brand/25 bg-brand/[0.06] px-4 py-3 text-[0.8rem] leading-relaxed text-soft">
-          An administrator must issue a 6-digit demo withdrawal code before a request can be
-          submitted. No real payment is involved.
+          An administrator must issue a 6-digit verification code before a request can be
+          submitted.
         </div>
       )}
 
@@ -174,13 +173,13 @@ export function WithdrawClient({
               <Field label="Destination" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} placeholder={form.method === "crypto" ? "Wallet address or network details" : "Bank account / IBAN details"} required />
               {withdrawalCodeRequired && (
                 <Field
-                  label="Admin demo code"
+                  label="Admin code"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, "").slice(0, 6) })}
                   placeholder="6-digit code"
                   inputMode="numeric"
                   maxLength={6}
-                  hint="Issued by an administrator for this demo account."
+                  hint="Issued by an administrator for this account."
                   required
                 />
               )}
@@ -207,7 +206,7 @@ export function WithdrawClient({
             {withdrawals.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line p-8 text-center">
                 <Icon name="ArrowUpFromLine" size={22} className="mx-auto text-muted" />
-                <p className="mt-2 text-[0.84rem] font-semibold text-white">No withdrawals yet</p>
+                <p className="mt-2 text-[0.84rem] font-semibold text-fg">No withdrawals yet</p>
                 <p className="mt-1 text-[0.74rem] text-muted">Submit a request when you are ready to withdraw.</p>
               </div>
             ) : (
@@ -216,14 +215,14 @@ export function WithdrawClient({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[0.84rem] font-semibold text-white">{formatMoney(w.amountCents)}</p>
+                        <p className="text-[0.84rem] font-semibold text-fg">{formatMoney(w.amountCents)}</p>
                         <StatusBadge status={w.status} />
                       </div>
                       <p className="mt-0.5 text-[0.7rem] text-muted">
                         {w.reference} · {w.method.replace(/_/g, " ")} · {formatDateTime(w.createdAt)}
                       </p>
                       <p className="mt-1 text-[0.7rem] text-soft">Destination: <span className="text-muted">{w.destination}</span></p>
-                      {w.decisionReason && <p className="mt-1 text-[0.72rem] text-soft"><span className="font-medium text-white">Review note:</span> {w.decisionReason}</p>}
+                      {w.decisionReason && <p className="mt-1 text-[0.72rem] text-soft"><span className="font-medium text-fg">Review note:</span> {w.decisionReason}</p>}
                     </div>
                     {w.status === "awaiting_code" && (
                       <Button size="sm" variant="ghost" onClick={() => void cancel(w.id)} disabled={pending}>

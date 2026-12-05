@@ -20,7 +20,7 @@ export default async function StockPlansPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge tone="brand">Stock Market</Badge>
-          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-white">Stock investment plans</h1>
+          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-fg">Stock investment plans</h1>
           <p className="mt-1 text-[0.85rem] text-muted">Compare equity plans and estimate potential returns.</p>
         </div>
         <ButtonLink href="/investments" variant="secondary" size="md">

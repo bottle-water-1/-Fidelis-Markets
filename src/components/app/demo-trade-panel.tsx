@@ -63,13 +63,13 @@ export function DemoTradePanel({
         setError(json.error ?? "Could not place trade.");
         return;
       }
-      setMessage(`Demo ${direction.toUpperCase()} trade opened on ${symbol}.`);
+      setMessage(`${direction.toUpperCase()} trade opened on ${symbol}.`);
       router.refresh();
     });
   }
 
   const selectCls =
-    "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-white focus:border-brand/60 focus:outline-none";
+    "h-10 w-full rounded-xl border border-line bg-ink-2/80 px-3 text-[0.82rem] text-fg focus:border-brand/60 focus:outline-none";
   const inputCls = selectCls;
 
   return (
@@ -78,12 +78,11 @@ export function DemoTradePanel({
       {message && <div className="rounded-lg border border-teal/30 bg-teal/10 px-3 py-2 text-[0.74rem] text-teal">{message}</div>}
       {tradingPaused && (
         <div className="rounded-lg border border-gold/30 bg-gold/[0.07] px-3 py-2 text-[0.74rem] leading-relaxed text-gold/90">
-          Trading is paused by a demo control. No payment is requested here — contact support in
-          this demo portal if you need the flag changed.
+          Trading is paused for this account. Contact support if you need the status changed.
         </div>
       )}
 
-      <label className="space-y-1 block">
+      <label className="block min-w-0 space-y-1">
         <span className="text-[0.7rem] font-medium text-soft">Asset</span>
         <select value={symbol} onChange={(e) => setSymbol(e.target.value)} className={selectCls}>
           {INSTRUMENTS.map((i) => (
@@ -94,12 +93,12 @@ export function DemoTradePanel({
         </select>
       </label>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid min-w-0 grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => setDirection("buy")}
           className={cn(
-            "h-10 rounded-xl border text-[0.82rem] font-semibold transition-colors",
+            "h-10 min-w-0 rounded-xl border text-[0.82rem] font-semibold transition-colors",
             direction === "buy" ? "border-teal/40 bg-teal/15 text-teal" : "border-line bg-ink-2/60 text-muted hover:text-soft",
           )}
         >
@@ -109,7 +108,7 @@ export function DemoTradePanel({
           type="button"
           onClick={() => setDirection("sell")}
           className={cn(
-            "h-10 rounded-xl border text-[0.82rem] font-semibold transition-colors",
+            "h-10 min-w-0 rounded-xl border text-[0.82rem] font-semibold transition-colors",
             direction === "sell" ? "border-rose/40 bg-rose/15 text-rose" : "border-line bg-ink-2/60 text-muted hover:text-soft",
           )}
         >
@@ -117,12 +116,12 @@ export function DemoTradePanel({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-1 block">
+      <div className="grid min-w-0 grid-cols-2 gap-3">
+        <label className="block min-w-0 space-y-1">
           <span className="text-[0.7rem] font-medium text-soft">Amount (USD)</span>
           <input type="number" min={10} max={25000} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
         </label>
-        <label className="space-y-1 block">
+        <label className="block min-w-0 space-y-1">
           <span className="text-[0.7rem] font-medium text-soft">Leverage</span>
           <select value={leverage} onChange={(e) => setLeverage(e.target.value)} className={selectCls}>
             {[1, 2, 5, 10, 25, 50, 100].map((x) => (
@@ -152,13 +151,13 @@ export function DemoTradePanel({
       </div>
 
       <div className="rounded-xl border border-line bg-ink-2/50 p-3 text-[0.76rem]">
-        <p className="font-semibold text-white">Trade summary</p>
-        <div className="mt-2 space-y-1 text-muted">
-          <div className="flex justify-between"><span>Asset</span><span className="text-soft">{symbol}</span></div>
-          <div className="flex justify-between"><span>Price</span><span className="tabular text-soft">{quote ? formatQuotePrice(quote.price, instrument?.decimals ?? 2) : "—"}</span></div>
-          <div className="flex justify-between"><span>Investment</span><span className="tabular text-soft">{formatMoney(Math.round(amountNum * 100))}</span></div>
-          <div className="flex justify-between"><span>Max risk</span><span className="tabular text-rose">{formatMoney(Math.round(amountNum * 100))}</span></div>
-          <div className="flex justify-between"><span>Demo balance</span><span className="tabular text-soft">{formatMoney(balanceCents)}</span></div>
+        <p className="font-semibold text-fg">Trade summary</p>
+        <div className="mt-2 min-w-0 space-y-1 text-muted">
+          <div className="flex min-w-0 justify-between gap-3"><span>Asset</span><span className="min-w-0 break-words text-right text-soft">{symbol}</span></div>
+          <div className="flex min-w-0 justify-between gap-3"><span>Price</span><span className="tabular min-w-0 break-words text-right text-soft">{quote ? formatQuotePrice(quote.price, instrument?.decimals ?? 2) : "—"}</span></div>
+          <div className="flex min-w-0 justify-between gap-3"><span>Investment</span><span className="tabular min-w-0 break-words text-right text-soft">{formatMoney(Math.round(amountNum * 100))}</span></div>
+          <div className="flex min-w-0 justify-between gap-3"><span>Max risk</span><span className="tabular min-w-0 break-words text-right text-rose">{formatMoney(Math.round(amountNum * 100))}</span></div>
+          <div className="flex min-w-0 justify-between gap-3"><span>Trading balance</span><span className="tabular min-w-0 break-words text-right text-soft">{formatMoney(balanceCents)}</span></div>
         </div>
       </div>
 
@@ -169,9 +168,8 @@ export function DemoTradePanel({
         onClick={place}
         disabled={tradingPaused || pending || amountNum < 10}
       >
-        <Icon name="CandlestickChart" size={16} /> Place demo trade
+        <Icon name="CandlestickChart" size={16} /> Place trade
       </Button>
-      <p className="text-[0.66rem] text-muted/70">Demo environment — simulated trades and virtual funds only. Payouts are illustrative.</p>
     </div>
   );
 }

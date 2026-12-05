@@ -114,6 +114,21 @@ export const planUpsertSchema = z.object({
   active: z.coerce.boolean().default(true),
 });
 
+// A PATCH must not inherit the defaults above: omitted fields keep their stored
+// values in /api/admin/plans/[id].
+export const planPatchSchema = z.object({
+  category: z.enum(["crypto", "stock", "real_estate", "other"]).optional(),
+  name: z.string().trim().min(2).max(120).optional(),
+  minAmount: z.coerce.number().finite().positive().optional(),
+  maxAmount: z.coerce.number().finite().positive().optional(),
+  durationDays: z.coerce.number().int().positive().max(3650).optional(),
+  roiPct: z.string().trim().min(1).max(20).optional(),
+  payoutCadence: z.enum(["end", "daily", "weekly", "monthly"]).optional(),
+  bonus: z.coerce.number().finite().min(0).optional(),
+  description: z.string().trim().max(2000).optional(),
+  active: z.boolean().optional(),
+});
+
 export const instrumentUpsertSchema = z.object({
   symbol: z.string().trim().min(1).max(30),
   name: z.string().trim().min(1).max(120),
@@ -128,6 +143,19 @@ export const leaderDecisionSchema = z.object({
   reason: z.string().trim().max(500).optional().default(""),
 });
 
+export const leaderUpsertSchema = z.object({
+  id: z.string().trim().min(1).optional(),
+  name: z.string().trim().min(2).max(120),
+  bio: z.string().trim().max(2000).optional().default(""),
+  strategy: z.string().trim().max(2000).optional().default(""),
+  riskLevel: z.enum(["low", "medium", "high"]),
+  minAllocation: z.coerce.number().finite().min(0).max(1_000_000),
+  performancePct: z.string().trim().max(20).default("0"),
+  winRatePct: z.coerce.number().int().min(0).max(100).default(0),
+  followers: z.coerce.number().int().min(0).max(1_000_000).default(0),
+  status: z.enum(["pending", "approved", "suspended"]).default("approved"),
+});
+
 export const botProductUpsertSchema = z.object({
   id: z.string().trim().min(1).optional(),
   kind: z.enum(["bot", "signal"]),
@@ -140,7 +168,7 @@ export const botProductUpsertSchema = z.object({
   minInvestment: z.coerce.number().finite().min(0).default(0),
   maxInvestment: z.coerce.number().finite().min(0).default(1000000),
   priceMonthly: z.coerce.number().finite().min(0).default(0),
-  tier: z.enum(["Starter", "Pro", "Elite", "Quick", "Supreme"]).default("Pro"),
+  tier: z.enum(["Starter", "Pro", "Elite", "Quick", "Supreme", "Premium"]).default("Pro"),
   features: z.array(z.string().trim().max(120)).max(20).default([]),
   pairs: z.string().trim().max(240).optional().default(""),
   active: z.coerce.boolean().default(true),

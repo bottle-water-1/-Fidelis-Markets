@@ -146,7 +146,7 @@ export async function signedDocumentUrl(path: string, expiresInSeconds = 300): P
 
 /** Reads a mock-mode document for the authenticated demo document route. */
 export async function readDemoDocument(key: string): Promise<{ data: Buffer; contentType: string }> {
-  if (config.liveMode) throw new StorageError("Demo document storage is disabled in live mode.");
+  if (config.liveMode) throw new StorageError("Local document storage is disabled in live mode.");
   const full = demoObjectPath(key);
   const data = await readFile(full);
   const extension = path.posix.extname(key).toLowerCase();
@@ -176,7 +176,7 @@ export async function deleteDocument(key: string): Promise<void> {
 /** Verifies the bucket is reachable and private. Used by admin diagnostics. */
 export async function storageHealth(): Promise<{ ok: boolean; bucket: string; detail?: string }> {
   if (!config.liveMode) {
-    return { ok: true, bucket: DEMO_BUCKET, detail: "local demo upload directory" };
+    return { ok: true, bucket: DEMO_BUCKET, detail: "local upload directory" };
   }
   if (!storageConfigured()) {
     return { ok: false, bucket: STORAGE_BUCKET, detail: "not configured" };

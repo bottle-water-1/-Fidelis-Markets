@@ -27,7 +27,7 @@ export default async function AdminReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div><Badge tone="brand">Phase 4 · Reports</Badge><h1 className="mt-3 font-display text-[1.75rem] font-extrabold text-white">Reports & reconciliation</h1><p className="mt-1 text-[0.85rem] text-muted">Operational summaries, financial totals, and ledger integrity for the platform.</p></div>
+      <div><Badge tone="brand">Phase 4 · Reports</Badge><h1 className="mt-3 font-display text-[1.75rem] font-extrabold text-fg">Reports & reconciliation</h1><p className="mt-1 text-[0.85rem] text-muted">Operational summaries, financial totals, and ledger integrity for the platform.</p></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Users" value={String(Number(u?.n||0))} icon={<Icon name="Users" size={17}/>} />
         <Stat label="Ledger volume" value={formatMoney(ledger.creditedCents)} sub={ledger.imbalanceCents===0?"Balanced":"Imbalance detected"} tone={ledger.imbalanceCents===0?"up":"down"} icon={<Icon name="Gauge" size={17}/>} />
@@ -39,7 +39,7 @@ export default async function AdminReportsPage() {
         <Stat label="Trades" value={String(Number(trades?.n||0))} icon={<Icon name="CandlestickChart" size={17}/>} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card><CardHeader title="Operations" /><CardBody className="space-y-2 text-[0.8rem] text-muted"><div className="flex justify-between"><span>Pending loan applications</span><span className="font-semibold text-white">{Number(loans?.pending||0)}</span></div><div className="flex justify-between"><span>Total loan applications</span><span className="font-semibold text-white">{Number(loans?.n||0)}</span></div><div className="flex justify-between"><span>Open support tickets</span><span className="font-semibold text-white">{Number(tickets?.open||0)}</span></div><div className="flex justify-between"><span>Ledger transactions</span><span className="font-semibold text-white">{ledger.transactions.toLocaleString()}</span></div></CardBody></Card>
+        <Card><CardHeader title="Operations" /><CardBody className="space-y-2 text-[0.8rem] text-muted"><div className="flex justify-between"><span>Pending loan applications</span><span className="font-semibold text-fg">{Number(loans?.pending||0)}</span></div><div className="flex justify-between"><span>Total loan applications</span><span className="font-semibold text-fg">{Number(loans?.n||0)}</span></div><div className="flex justify-between"><span>Open support tickets</span><span className="font-semibold text-fg">{Number(tickets?.open||0)}</span></div><div className="flex justify-between"><span>Ledger transactions</span><span className="font-semibold text-fg">{ledger.transactions.toLocaleString()}</span></div></CardBody></Card>
         <Card><CardHeader title="Hardening & controls" /><CardBody className="space-y-2 text-[0.78rem] text-muted"><p>• Double-entry ledger with balanced/idempotent postings and immutable history.</p><p>• RBAC enforced server-side; staff 2FA support; separate client/admin sessions (logout on browser close).</p><p>• Rate limiting on sensitive actions; audit logging for privileged/user events.</p><p>• Maker/checker style review flows for KYC, deposits, withdrawals and loans.</p><p>• Reconciliation view reflects derived balances from ledger; exports can be added via CSV endpoints.</p></CardBody></Card>
       </div>
     </div>

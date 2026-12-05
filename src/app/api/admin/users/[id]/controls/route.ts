@@ -58,7 +58,9 @@ export async function PUT(request: Request, context: Context) {
       changed.push(input.upgradePlan ? "upgrade plan notice on" : "upgrade plan notice off");
     }
     if (input.signalStrength !== undefined && input.signalStrength !== before.signalStrength) {
-      changed.push(`signal strength ${input.signalStrength}%`);
+      changed.push(
+        input.signalStrength === 0 ? "signal strength removed" : `signal strength ${input.signalStrength}%`,
+      );
     }
     if (
       input.tradesRequiredForWithdrawal !== undefined &&
@@ -75,10 +77,10 @@ export async function PUT(request: Request, context: Context) {
     await notify(db, {
       userId: id,
       type: "security",
-      title: "Demo account controls updated",
+      title: "Account controls updated",
       body: changed.length
-        ? `An administrator updated these demo controls: ${changed.join(", ")}. No real funds are held.`
-        : "An administrator updated your demo account controls.",
+        ? `An administrator updated these account controls: ${changed.join(", ")}.`
+        : "An administrator updated your account controls.",
     });
 
     await recordAudit(db, {

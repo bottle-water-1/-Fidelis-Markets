@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NAV_PUBLIC } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ export function SiteNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3.5 py-2 text-[0.86rem] font-medium text-soft transition-colors hover:bg-white/5 hover:text-white"
+              className="rounded-lg px-3.5 py-2 text-[0.86rem] font-medium text-soft transition-colors hover:bg-white/5 hover:text-fg"
             >
               {item.label}
             </Link>
@@ -49,9 +50,10 @@ export function SiteNav() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-lg px-3.5 py-2 text-[0.86rem] font-semibold text-soft transition-colors hover:text-white"
+            className="rounded-lg px-3.5 py-2 text-[0.86rem] font-semibold text-soft transition-colors hover:text-fg"
           >
             Sign in
           </Link>
@@ -64,7 +66,7 @@ export function SiteNav() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel/60 text-white lg:hidden"
+          className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel/60 text-fg lg:hidden"
           aria-label="Toggle menu"
           aria-expanded={open}
         >
@@ -87,11 +89,14 @@ export function SiteNav() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-soft hover:bg-white/5 hover:text-white"
+                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-soft hover:bg-white/5 hover:text-fg"
                 >
                   {item.label}
                 </Link>
               ))}
+              <div className="flex justify-end pt-2">
+                <ThemeToggle />
+              </div>
               <div className="grid grid-cols-2 gap-3 pt-3">
                 <ButtonLink href="/login" variant="secondary" onClick={() => setOpen(false)}>
                   Sign in

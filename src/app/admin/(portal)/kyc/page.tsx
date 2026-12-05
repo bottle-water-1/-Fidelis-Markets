@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, Stat } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { AdminEmpty, AdminFilterTabs, AdminPageHeader } from "@/components/admin/admin-ui";
+import { KycDocumentGallery } from "@/components/admin/kyc-document-gallery";
 import { requireStaffPermission } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { kycStats, listKycQueue } from "@/lib/kyc";
@@ -60,7 +61,7 @@ export default async function AdminKycPage({
                 name="q"
                 defaultValue={q}
                 placeholder="Search by name or email"
-                className="h-9 w-full bg-transparent text-[0.78rem] text-white placeholder:text-muted/70 focus:outline-none"
+                className="h-9 w-full bg-transparent text-[0.78rem] text-fg placeholder:text-muted/70 focus:outline-none"
               />
             </div>
             <input type="hidden" name="status" value={status} />
@@ -76,7 +77,7 @@ export default async function AdminKycPage({
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[0.88rem] font-semibold text-white">
+                      <p className="text-[0.88rem] font-semibold text-fg">
                         {app.firstName} {app.lastName}
                       </p>
                       <Badge
@@ -98,36 +99,13 @@ export default async function AdminKycPage({
                     </p>
                     {app.decisionReason && (
                       <p className="mt-2 text-[0.74rem] text-soft">
-                        <span className="font-medium text-white">Decision note:</span>{" "}
+                        <span className="font-medium text-fg">Decision note:</span>{" "}
                         {app.decisionReason}
                       </p>
                     )}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {app.documents.map((doc) =>
-                        doc.storageKey ? (
-                          <a
-                            key={doc.id}
-                            href={`/api/admin/documents/sign?path=${encodeURIComponent(doc.storageKey)}&inline=1`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink/60 px-2.5 py-1.5 text-[0.7rem] font-medium text-soft hover:border-line-2 hover:text-white"
-                          >
-                            <Icon name="FileText" size={13} /> {titleCase(doc.side)} ({titleCase(doc.kind)})
-                          </a>
-                        ) : (
-                          <span
-                            key={doc.id}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-line/60 px-2.5 py-1.5 text-[0.7rem] text-muted"
-                          >
-                            <Icon name="FileText" size={13} /> {doc.fileName} (metadata only)
-                          </span>
-                        ),
-                      )}
+                    <div className="mt-3 max-w-2xl">
+                      <KycDocumentGallery documents={app.documents} />
                     </div>
-                    <p className="mt-2 flex items-center gap-1.5 text-[0.64rem] text-muted/80">
-                      <Icon name="Shield" size={11} /> Opening a document issues a short-lived signed
-                      link and writes an audit event with your staff identity and IP.
-                    </p>
                   </div>
                   <div className="shrink-0 lg:w-[320px]">
                     {app.status === "submitted" || app.status === "in_review" ? (

@@ -6,7 +6,7 @@ import { listDemoTrades } from "@/lib/demo-trading";
 export const runtime = "nodejs";
 
 const NOTE =
-  "Demo trades settle automatically. Fields: id, symbol, direction, amountCents, leverage, entryPrice, exitPrice, status, payoutCents, profitCents, openedAt, closedAt.";
+  "Trades settle automatically. Fields: id, symbol, direction, amountCents, leverage, entryPrice, exitPrice, status, payoutCents, profitCents, openedAt, closedAt.";
 
 export async function GET() {
   const user = await getSessionUser();

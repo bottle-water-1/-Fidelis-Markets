@@ -1,11 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { loadScriptEnv } from "./load-env";
 
-try {
-  process.loadEnvFile(path.join(process.cwd(), ".env"));
-} catch {
-  /* .env is optional */
-}
+loadScriptEnv();
 
 /**
  * Wipes the database and reseeds it.

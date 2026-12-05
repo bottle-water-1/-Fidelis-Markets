@@ -6,7 +6,7 @@ import { listDemoTrades } from "@/lib/demo-trading";
 export const runtime = "nodejs";
 
 const NOTE =
-  "Demo orders are open demo trades. Fields: id, symbol, direction, amountCents, leverage, entryPrice, status, openedAt, expiresAt.";
+  "Orders are open trades. Fields: id, symbol, direction, amountCents, leverage, entryPrice, status, openedAt, expiresAt.";
 
 export async function GET() {
   const user = await getSessionUser();

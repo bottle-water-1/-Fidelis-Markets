@@ -3,6 +3,8 @@ import { desc, eq } from "drizzle-orm";
 import { auditEvents } from "@/db/schema";
 import type { Executor } from "@/db/client";
 
+export { auditActionLabel, auditTargetLabel } from "@/lib/audit-labels";
+
 export type AuditInput = {
   actorType: "user" | "staff" | "system";
   actorId?: string | null;

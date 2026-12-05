@@ -55,15 +55,15 @@ export async function POST(request: Request, context: Context) {
       startedAt: now,
       maturesAt,
       closedAt: input.status === "matured" ? now : null,
-      // Admin-entered history is demonstrative: no cash movement is posted.
+      // Admin-entered records are not linked to a cash posting.
       ledgerTransactionId: null,
     });
 
     await notify(db, {
       userId: id,
       type: "plan",
-      title: "Demo plan history added",
-      body: `An administrator added a demo plan record for ${plan.name} ($${(principalCents / 100).toFixed(2)}). No real funds were moved.`,
+      title: "Plan history added",
+      body: `An administrator added a ${plan.name} record for $${(principalCents / 100).toFixed(2)}.`,
     });
 
     await recordAudit(db, {

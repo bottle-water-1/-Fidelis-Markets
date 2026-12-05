@@ -20,15 +20,15 @@ export function AdminPageHeader({
 }) {
   return (
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-      <div>
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {eyebrow && <Badge tone="brand">{eyebrow}</Badge>}
           {badges}
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 break-words font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           {title}
         </h1>
-        {description && <p className="mt-1 max-w-3xl text-[0.85rem] text-muted">{description}</p>}
+        {description && <p className="mt-1 max-w-3xl break-words text-[0.85rem] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -74,7 +74,7 @@ export function AdminEmpty({
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-line bg-ink-2/70 text-muted">
         <Icon name={icon} size={20} />
       </div>
-      <p className="mt-3 text-[0.9rem] font-semibold text-white">{title}</p>
+      <p className="mt-3 text-[0.9rem] font-semibold text-fg">{title}</p>
       {description && <p className="mx-auto mt-1 max-w-sm text-[0.78rem] text-muted">{description}</p>}
     </div>
   );
@@ -142,7 +142,7 @@ export function AdminPagination({
         {page > 1 ? (
           <Link
             href={href(page - 1)}
-            className="rounded-lg border border-line px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-white"
+            className="rounded-lg border border-line px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-fg"
           >
             Previous
           </Link>
@@ -154,7 +154,7 @@ export function AdminPagination({
         {page < pages ? (
           <Link
             href={href(page + 1)}
-            className="rounded-lg border border-line px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-white"
+            className="rounded-lg border border-line px-3 py-1.5 text-[0.74rem] font-medium text-soft hover:border-line-2 hover:text-fg"
           >
             Next
           </Link>
@@ -171,8 +171,8 @@ export function AdminPagination({
 export function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-      <span className="text-[0.74rem] text-muted">{label}</span>
-      <span className="truncate text-right text-[0.76rem] font-medium text-white">{value}</span>
+      <span className="shrink-0 text-[0.74rem] text-muted">{label}</span>
+      <span className="min-w-0 break-all text-right text-[0.76rem] font-medium text-fg">{value}</span>
     </div>
   );
 }
@@ -210,7 +210,7 @@ export function AdminErrorState({ message }: { message?: string }) {
   return (
     <div className="rounded-2xl border border-rose/25 bg-rose/[0.05] p-6 text-center">
       <Icon name="AlertCircle" size={24} className="mx-auto text-rose" />
-      <p className="mt-3 text-[0.9rem] font-semibold text-white">Could not load this view</p>
+      <p className="mt-3 text-[0.9rem] font-semibold text-fg">Could not load this view</p>
       <p className="mt-1 text-[0.78rem] text-muted">
         {message ?? "The data could not be loaded. Retry or return to the overview."}
       </p>

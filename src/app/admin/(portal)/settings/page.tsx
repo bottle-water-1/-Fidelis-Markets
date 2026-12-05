@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { DepositWalletForm } from "@/components/admin/deposit-wallet-form";
 import { PlatformStatusForm } from "@/components/admin/platform-status-form";
 import { requireStaff } from "@/lib/auth/session";
-import { getDb, databaseDriver, getSetting, isDemoMode, listSettings } from "@/lib/db";
+import { getDb, databaseDriver, getSetting, listSettings } from "@/lib/db";
 import { getDepositWallets } from "@/lib/deposit-wallets";
 import { can, PERMISSIONS, ROLE_LABELS, ROLE_PERMISSIONS } from "@/lib/rbac";
 import { formatDateTime } from "@/lib/utils";
@@ -16,13 +16,12 @@ export default async function AdminSettingsPage() {
   const staff = await requireStaff();
   const db = await getDb();
   const settings = await listSettings(db);
-  const demo = await isDemoMode(db);
   const status = (await getSetting(db, "platform_status")) ?? "operational";
   const depositWallets = await getDepositWallets(db);
   const canManage = can(staff.role, "settings.manage");
 
   const env = [
-    { label: "Environment", value: demo ? "Demo (simulated money)" : "Live" },
+    { label: "Runtime", value: databaseDriver() === "postgres" ? "PostgreSQL" : "Local PostgreSQL" },
     { label: "Database", value: databaseDriver() === "postgres" ? "PostgreSQL · pg" : "PostgreSQL · PGlite" },
     { label: "Session TTL — client", value: "7 days" },
     { label: "Session TTL — staff", value: "12 hours" },
@@ -35,28 +34,25 @@ export default async function AdminSettingsPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand">Platform configuration</Badge>
-          <Badge tone={demo ? "gold" : "rose"} dot>
-            {demo ? "Demo mode" : "Live mode"}
-          </Badge>
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Settings
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
-          Platform status, runtime configuration and the role/permission matrix.
+          Control platform availability, review runtime configuration and the role/permission matrix.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Platform status" value={status.replace(/_/g, " ")} tone={status === "operational" ? "up" : "gold"} icon={<Icon name="Gauge" size={17} />} />
-        <Stat label="Environment" value={demo ? "Demo" : "Live"} sub="Simulated balances" icon={<Icon name="FlaskConical" size={17} />} tone="gold" />
+        <Stat label="Runtime" value={databaseDriver() === "postgres" ? "PostgreSQL" : "Local"} sub="Configured providers" icon={<Icon name="Settings" size={17} />} tone="gold" />
         <Stat label="Staff roles" value={String(Object.keys(ROLE_PERMISSIONS).length)} sub="Least privilege" icon={<Icon name="Users" size={17} />} />
         <Stat label="Permissions" value={String(PERMISSIONS.length)} sub="Capability catalogue" icon={<Icon name="ShieldCheck" size={17} />} tone="up" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
         <Card>
-          <CardHeader title="Platform status" subtitle="Shown to staff and in status surfaces" icon={<Icon name="Gauge" size={16} />} />
+          <CardHeader title="Platform status" subtitle="Applies across client actions and read-only views" icon={<Icon name="Gauge" size={16} />} />
           <CardBody>
             <PlatformStatusForm current={status} canManage={canManage} />
           </CardBody>
@@ -67,11 +63,11 @@ export default async function AdminSettingsPage() {
           <CardBody className="space-y-2">
             {settings.map((s) => (
               <div key={s.key} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-                <div>
-                  <p className="text-[0.76rem] font-medium text-white">{s.key}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-[0.76rem] font-medium text-fg">{s.key}</p>
                   <p className="text-[0.62rem] text-muted">{formatDateTime(s.updated_at)}</p>
                 </div>
-                <code className="rounded-md border border-line bg-ink-2/80 px-2 py-1 text-[0.68rem] text-brand-soft">
+                <code className="max-w-[55%] shrink-0 break-all rounded-md border border-line bg-ink-2/80 px-2 py-1 text-[0.68rem] text-brand-soft">
                   {s.value}
                 </code>
               </div>
@@ -94,7 +90,7 @@ export default async function AdminSettingsPage() {
       <Card>
         <CardHeader title="Role / permission matrix" subtitle="Code-defined permissions enforced server-side" />
         <CardBody className="px-0 pb-0">
-          <div className="overflow-x-auto">
+          <div className="min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[900px] text-left">
               <thead>
                 <tr className="border-b border-line/70 text-[0.6rem] uppercase tracking-[0.1em] text-muted">
@@ -138,7 +134,7 @@ export default async function AdminSettingsPage() {
             {env.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
                 <span className="text-[0.74rem] text-muted">{row.label}</span>
-                <span className="text-[0.76rem] font-medium text-white">{row.value}</span>
+                <span className="text-[0.76rem] font-medium text-fg">{row.value}</span>
               </div>
             ))}
           </CardBody>
@@ -152,11 +148,10 @@ export default async function AdminSettingsPage() {
               configuration become editable in later phases through dedicated admin modules rather
               than free-form settings.
             </p>
-            <div className="rounded-xl border border-gold/20 bg-gold/[0.05] px-3 py-2.5 text-[0.72rem] text-gold/90">
-              Demo mode is controlled by the <code className="text-gold">DEMO_MODE</code>{" "}
-              environment variable. Flipping it does not enable real custody or payments — those
-              require production integrations and licensing.
-            </div>
+            <p>
+              Runtime adapters are selected through environment configuration. Wallet and provider
+              settings are managed in the sections above.
+            </p>
           </CardBody>
         </Card>
       </div>

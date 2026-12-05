@@ -780,6 +780,7 @@ export const supportTickets = pgTable(
     priority: text("priority").notNull().default("normal"),
     assigneeId: text("assignee_id").references(() => staffUsers.id, { onDelete: "set null" }),
     slaDueAt: timestamp("sla_due_at", { withTimezone: true, mode: "date" }),
+    readAt: timestamp("read_at", { withTimezone: true, mode: "date" }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
@@ -799,6 +800,7 @@ export const supportMessages = pgTable(
     authorType: text("author_type").notNull(),
     authorId: text("author_id"),
     body: text("body").notNull(),
+    internal: boolean("internal").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [

@@ -1,7 +1,21 @@
 import crypto from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { demoAccounts, demoTrades, type DemoAccountRow, type DemoTradeRow } from "@/db/schema";
+import {
+  demoAccounts,
+  demoTrades,
+  ledgerTransactions,
+  type DemoAccountRow,
+  type DemoTradeRow,
+} from "@/db/schema";
 import type { Db, Executor } from "@/db/client";
+import {
+  assertSufficientFunds,
+  ensurePlatformAccount,
+  ensureUserAccount,
+  LedgerError,
+  postTransaction,
+  userCashBalanceCents,
+} from "@/lib/ledger";
 import { INSTRUMENTS, quoteFor, type Instrument } from "@/lib/market";
 
 export type DemoAccount = {
@@ -106,6 +120,37 @@ export async function getDemoAccount(exec: Executor, userId: string): Promise<De
   return rows[0] ? mapAccount(rows[0]) : null;
 }
 
+async function hasStakePosting(exec: Executor, tradeId: string) {
+  const rows = await exec
+    .select({ id: ledgerTransactions.id })
+    .from(ledgerTransactions)
+    .where(eq(ledgerTransactions.idempotencyKey, `trade:stake:${tradeId}`))
+    .limit(1);
+  return Boolean(rows[0]);
+}
+
+async function postTradePayout(
+  exec: Executor,
+  trade: { id: string; userId: string },
+  payoutCents: number,
+  at: Date,
+) {
+  const cash = await ensureUserAccount(exec, trade.userId, "cash");
+  const clearing = await ensurePlatformAccount(exec, "clearing");
+  await postTransaction(exec as Executor, {
+    type: "trade_settlement",
+    idempotencyKey: `trade:payout:${trade.id}`,
+    reference: `TRADE-${trade.id.slice(0, 8).toUpperCase()}`,
+    memo: "Trade settlement",
+    createdBy: "system",
+    createdAt: at,
+    entries: [
+      { accountId: clearing, direction: "debit", amountCents: payoutCents },
+      { accountId: cash, direction: "credit", amountCents: payoutCents },
+    ],
+  });
+}
+
 function settleOutcome(trade: DemoTradeRow, now: Date) {
   const exit = priceFor(trade.symbol, trade.expiresAt);
   const entry = Number(trade.entryPrice);
@@ -159,34 +204,39 @@ export async function settleExpiredTrades(db: Db, userId: string): Promise<numbe
   let settled = 0;
   for (const trade of open) {
     const outcome = settleOutcome(trade, now);
+    let applied = false;
     await db.transaction(async (tx) => {
+      const exec = tx as unknown as Executor;
       const current = await tx
         .select({ status: demoTrades.status })
         .from(demoTrades)
         .where(eq(demoTrades.id, trade.id))
         .limit(1);
       if (current[0]?.status !== "open") return;
+
+      // Older trade rows were never backed by a ledger stake. Close them as
+      // history rather than crediting cash that was never debited.
+      const backed = await hasStakePosting(exec, trade.id);
+      const settledOutcome = backed
+        ? outcome
+        : { ...outcome, status: "closed" as const, profitCents: 0, payoutCents: 0 };
+
       await tx
         .update(demoTrades)
         .set({
-          status: outcome.status,
-          exitPrice: outcome.exitPrice,
-          profitCents: outcome.profitCents,
-          payoutCents: outcome.payoutCents,
-          closedAt: outcome.closedAt,
+          status: settledOutcome.status,
+          exitPrice: settledOutcome.exitPrice,
+          profitCents: settledOutcome.profitCents,
+          payoutCents: settledOutcome.payoutCents,
+          closedAt: settledOutcome.closedAt,
         })
         .where(eq(demoTrades.id, trade.id));
-      if (outcome.payoutCents > 0) {
-        await tx
-          .update(demoAccounts)
-          .set({
-            balanceCents: sql`${demoAccounts.balanceCents} + ${outcome.payoutCents}`,
-            updatedAt: outcome.closedAt,
-          })
-          .where(eq(demoAccounts.userId, userId));
+      if (backed && settledOutcome.payoutCents > 0) {
+        await postTradePayout(exec, trade, settledOutcome.payoutCents, settledOutcome.closedAt);
       }
+      applied = true;
     });
-    settled += 1;
+    if (applied) settled += 1;
   }
   return settled;
 }
@@ -211,29 +261,36 @@ export async function placeDemoTrade(
     throw new DemoTradeError("invalid", "Select a valid trade duration.");
   }
 
-  await ensureDemoAccount(db, input.userId);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + input.durationSeconds * 1000);
   const entry = priceFor(input.symbol, now);
   const id = crypto.randomUUID();
 
   await db.transaction(async (tx) => {
-    const acct = await tx
-      .select()
-      .from(demoAccounts)
-      .where(eq(demoAccounts.userId, input.userId))
-      .limit(1);
-    const balance = Number(acct[0]?.balanceCents ?? 0);
-    if (balance < input.amountCents) {
-      throw new DemoTradeError("insufficient_funds", "Insufficient demo balance.");
+    const exec = tx as unknown as Executor;
+    const cash = await ensureUserAccount(exec, input.userId, "cash");
+    const clearing = await ensurePlatformAccount(exec, "clearing");
+    const balance = await userCashBalanceCents(exec, input.userId);
+    try {
+      assertSufficientFunds(balance, input.amountCents);
+    } catch (error) {
+      if (error instanceof LedgerError && error.code === "insufficient_funds") {
+        throw new DemoTradeError("insufficient_funds", "Insufficient trading balance.");
+      }
+      throw error;
     }
-    await tx
-      .update(demoAccounts)
-      .set({
-        balanceCents: sql`${demoAccounts.balanceCents} - ${input.amountCents}`,
-        updatedAt: now,
-      })
-      .where(eq(demoAccounts.userId, input.userId));
+    await postTransaction(exec, {
+      type: "trade_stake",
+      idempotencyKey: `trade:stake:${id}`,
+      reference: `TRADE-${id.slice(0, 8).toUpperCase()}`,
+      memo: "Trade stake",
+      createdBy: input.userId,
+      createdAt: now,
+      entries: [
+        { accountId: cash, direction: "debit", amountCents: input.amountCents },
+        { accountId: clearing, direction: "credit", amountCents: input.amountCents },
+      ],
+    });
     await tx.insert(demoTrades).values({
       id,
       userId: input.userId,
@@ -258,9 +315,9 @@ export async function placeDemoTrade(
 }
 
 /**
- * Admin-entered demo trade. The stake is debited by `placeDemoTrade`; this
- * function immediately records an explicitly chosen simulated outcome and
- * credits the demo payout. No real order is routed anywhere.
+ * Admin-entered trade. The stake is debited by `placeDemoTrade`; this
+ * function immediately records an explicitly chosen outcome and credits the
+ * payout.
  */
 export async function placeAdminDemoTrade(
   db: Db,
@@ -298,13 +355,14 @@ export async function placeAdminDemoTrade(
   const status = input.outcome === "win" ? "won" : "lost";
 
   await db.transaction(async (tx) => {
+    const exec = tx as unknown as Executor;
     const current = await tx
       .select({ status: demoTrades.status })
       .from(demoTrades)
       .where(eq(demoTrades.id, trade.id))
       .limit(1);
     if (current[0]?.status !== "open") {
-      throw new DemoTradeError("not_open", "Demo trade is no longer open.");
+      throw new DemoTradeError("not_open", "Trade is no longer open.");
     }
     await tx
       .update(demoTrades)
@@ -316,19 +374,13 @@ export async function placeAdminDemoTrade(
         closedAt: now,
       })
       .where(eq(demoTrades.id, trade.id));
-    if (payoutCents > 0) {
-      await tx
-        .update(demoAccounts)
-        .set({
-          balanceCents: sql`${demoAccounts.balanceCents} + ${payoutCents}`,
-          updatedAt: now,
-        })
-        .where(eq(demoAccounts.userId, input.userId));
+    if (payoutCents > 0 && (await hasStakePosting(exec, trade.id))) {
+      await postTradePayout(exec, trade, payoutCents, now);
     }
   });
 
   const row = await db.select().from(demoTrades).where(eq(demoTrades.id, trade.id)).limit(1);
-  if (!row[0]) throw new DemoTradeError("not_found", "Demo trade not found.");
+  if (!row[0]) throw new DemoTradeError("not_found", "Trade not found.");
   return mapTrade(row[0]);
 }
 

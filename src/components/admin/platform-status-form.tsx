@@ -66,7 +66,7 @@ export function PlatformStatusForm({
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           disabled={!canManage}
-          className="h-10 flex-1 rounded-xl border border-line bg-ink-2/80 px-3 text-[0.8rem] text-white focus:outline-none disabled:opacity-60"
+          className="h-10 flex-1 rounded-xl border border-line bg-ink-2/80 px-3 text-[0.8rem] text-fg focus:outline-none disabled:opacity-60"
         >
           {OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>

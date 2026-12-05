@@ -20,7 +20,7 @@ export default async function RealEstatePlansPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge tone="brand">Real Estate</Badge>
-          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-white">Real estate investment plans</h1>
+          <h1 className="mt-3 font-display text-[1.7rem] font-extrabold text-fg">Real estate investment plans</h1>
           <p className="mt-1 text-[0.85rem] text-muted">Compare property plans and estimate potential returns.</p>
         </div>
         <ButtonLink href="/investments" variant="secondary" size="md">

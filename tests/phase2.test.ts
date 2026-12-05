@@ -1,6 +1,5 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { eq } from "drizzle-orm";
 import { freshDatabase, type TestDatabase } from "./helpers/db";
 import { hashPassword } from "@/lib/auth/password";
 import { createUser } from "@/lib/users";
@@ -12,14 +11,10 @@ import {
   userCashBalanceCents,
   accountBalanceCents,
 } from "@/lib/ledger";
-import { demoAccounts } from "@/db/schema";
 import {
   DemoTradeError,
-  ensureDemoAccount,
-  getDemoAccount,
   listDemoTrades,
   placeDemoTrade,
-  resetDemoAccount,
 } from "@/lib/demo-trading";
 import {
   PlanError,
@@ -31,6 +26,7 @@ import {
   upsertPlan,
 } from "@/lib/plans";
 import { INSTRUMENTS, candlesFor, getQuote } from "@/lib/market";
+import { getUserControls, updateUserControls } from "@/lib/user-controls";
 
 let conn: TestDatabase | null = null;
 
@@ -66,12 +62,10 @@ async function seedClient(db: TestDatabase["db"], email: string, initialCents = 
   return user;
 }
 
-test("demo account starts with $100,000 virtual credit and reset restores it", async () => {
+test("trading stakes against the main cash ledger", async () => {
   const db = await fresh();
-  const user = await seedClient(db, "demo-account@example.com");
-  const account = await ensureDemoAccount(db, user.id);
-  assert.equal(account.balanceCents, 10_000_000);
-  assert.equal(account.currency, "USD");
+  const user = await seedClient(db, "trading-ledger@example.com", 1_000_000);
+  const before = await userCashBalanceCents(db, user.id);
 
   const trade = await placeDemoTrade(db, {
     userId: user.id,
@@ -82,11 +76,11 @@ test("demo account starts with $100,000 virtual credit and reset restores it", a
     durationSeconds: 60,
   });
   assert.equal(trade.status, "open");
-  assert.equal((await getDemoAccount(db, user.id))?.balanceCents, 9_975_000);
+  assert.equal(await userCashBalanceCents(db, user.id), before - 25_000);
   assert.equal((await listDemoTrades(db, user.id))[0].id, trade.id);
 
-  const reset = await resetDemoAccount(db, user.id);
-  assert.equal(reset.balanceCents, 10_000_000);
+  const ledger = await ledgerStats(db);
+  assert.equal(ledger.imbalanceCents, 0);
 });
 
 test("demo trading validates inputs and rejects overspending", async () => {
@@ -116,8 +110,6 @@ test("demo trading validates inputs and rejects overspending", async () => {
     (error: unknown) => error instanceof DemoTradeError && error.code === "invalid",
   );
 
-  await ensureDemoAccount(db, user.id);
-  await db.update(demoAccounts).set({ balanceCents: 100 }).where(eq(demoAccounts.userId, user.id));
   await assert.rejects(
     placeDemoTrade(db, {
       userId: user.id,
@@ -166,6 +158,35 @@ test("plan subscription locks principal and payout releases it with the return",
   assert.equal(await accountBalanceCents(db, locked), 0);
   assert.equal((await planPortfolioStats(db)).matured, 1);
   assert.equal((await ledgerStats(db)).imbalanceCents, 0);
+});
+
+test("plan subscription clears the upgrade plan gate when requested", async () => {
+  const db = await fresh();
+  const user = await seedClient(db, "plan-upgrade-gate@example.com", 100_000);
+  const plan = await upsertPlan(db, {
+    category: "crypto",
+    name: "Upgrade Clear Plan",
+    minAmountCents: 10_000,
+    maxAmountCents: 500_000,
+    durationDays: 1,
+    roiPct: "5",
+    payoutCadence: "end",
+    bonusCents: 0,
+    description: "Upgrade gate test plan",
+    active: true,
+  });
+
+  await updateUserControls(db, user.id, { upgradePlan: true });
+  assert.equal((await getUserControls(db, user.id)).upgradePlan, true);
+
+  await subscribeToPlan(db, {
+    userId: user.id,
+    planId: plan,
+    amountCents: 20_000,
+    clearUpgradePlan: true,
+  });
+
+  assert.equal((await getUserControls(db, user.id)).upgradePlan, false);
 });
 
 test("plan validation blocks invalid amounts and inactive products", async () => {

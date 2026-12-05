@@ -44,11 +44,11 @@ function QuoteTable({ quotes, label }: { quotes: Quote[]; label: string }) {
             return (
               <tr key={quote.symbol} className="transition-colors hover:bg-white/[0.02]">
                 <Td>
-                  <p className="font-semibold text-white">{quote.symbol}</p>
+                  <p className="font-semibold text-fg">{quote.symbol}</p>
                   <p className="mt-0.5 text-[0.68rem] text-muted">{quote.name}</p>
                 </Td>
                 <Td className="text-[0.74rem] text-muted">{ASSET_CLASS_LABELS[quote.class]}</Td>
-                <Td className="tabular text-right font-semibold text-white">
+                <Td className="tabular text-right font-semibold text-fg">
                   {formatQuotePrice(quote.price, quote.decimals)}
                 </Td>
                 <Td className={cn("tabular text-right font-semibold", up ? "text-teal" : "text-rose")}>
@@ -140,7 +140,7 @@ export function MarketExplorer({ initialQuotes }: { initialQuotes: Quote[] }) {
             icon={<Icon name="Search" size={16} />}
           />
         </div>
-        <Badge tone="neutral" dot>Indicative pricing</Badge>
+        <Badge tone="neutral" dot>Market pricing</Badge>
       </div>
 
       {filtered.length === 0 ? (
@@ -152,10 +152,6 @@ export function MarketExplorer({ initialQuotes }: { initialQuotes: Quote[] }) {
       ) : (
         <Tabs items={tabs} ariaLabel="Market categories" />
       )}
-
-      <p className="text-[0.68rem] text-muted/70">
-        Prices and volumes are indicative and shown for planning purposes.
-      </p>
     </div>
   );
 }

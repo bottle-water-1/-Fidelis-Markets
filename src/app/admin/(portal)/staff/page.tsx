@@ -25,7 +25,7 @@ export default async function AdminStaffPage() {
           <Badge tone="brand">Access control</Badge>
           <Badge tone="neutral">{counts.total} account{counts.total === 1 ? "" : "s"}</Badge>
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Staff accounts
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
@@ -47,7 +47,7 @@ export default async function AdminStaffPage() {
             {staff.length === 0 ? (
               <p className="px-5 pb-6 text-[0.82rem] text-muted">No staff accounts found.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="min-w-0 max-w-full overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-line/70 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
@@ -63,7 +63,7 @@ export default async function AdminStaffPage() {
                     {staff.map((s) => (
                       <tr key={s.id} className="transition-colors hover:bg-white/[0.02]">
                         <td className="px-5 py-3">
-                          <p className="text-[0.8rem] font-semibold text-white">{s.name}</p>
+                          <p className="text-[0.8rem] font-semibold text-fg">{s.name}</p>
                           <p className="text-[0.68rem] text-muted">{s.email}</p>
                         </td>
                         <td className="px-3 py-3">

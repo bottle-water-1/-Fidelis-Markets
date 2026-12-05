@@ -16,6 +16,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = url;
   const cookie = request.headers.get("cookie") ?? "";
   const hasUser = /(?:^|;\s*)fm_user=/.test(cookie);
+  const hasViewAs = /(?:^|;\s*)fm_view_as=/.test(cookie);
   const hasAdmin = /(?:^|;\s*)fm_admin=/.test(cookie);
   const method = request.method.toUpperCase();
   const mutatingApi =
@@ -76,7 +77,9 @@ export function proxy(request: NextRequest) {
     const isProtected = protectedPrefixes.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     );
-    if (isProtected && !hasUser) {
+    // An active view-as session authenticates the client app even when the
+    // staff member does not also carry a separate fm_user cookie.
+    if (isProtected && !hasUser && !hasViewAs) {
       const login = new URL("/login", url);
       login.searchParams.set("next", pathname + (url.search || ""));
       response = NextResponse.redirect(login);

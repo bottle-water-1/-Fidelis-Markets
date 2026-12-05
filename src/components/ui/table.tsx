@@ -12,7 +12,10 @@ export function TableScroll({
 }) {
   return (
     <div
-      className={cn("w-full overflow-x-auto rounded-2xl border border-line bg-panel/70", className)}
+      className={cn(
+        "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-line bg-panel/70",
+        className,
+      )}
       role="region"
       aria-label={label}
       tabIndex={0}

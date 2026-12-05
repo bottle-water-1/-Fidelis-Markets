@@ -47,5 +47,14 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
-  }
+  },
+  "description": "A full-stack **demo** trading and investment platform: public marketing site, client portal and staff back office, running on simulated money. Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 and Framer Motion.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }

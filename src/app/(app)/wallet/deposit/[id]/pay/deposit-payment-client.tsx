@@ -107,7 +107,7 @@ export function DepositPaymentClient({
       <div>
         <Link
           href="/wallet/deposit"
-          className="inline-flex items-center gap-1.5 text-[0.76rem] font-medium text-muted hover:text-white"
+          className="inline-flex items-center gap-1.5 text-[0.76rem] font-medium text-muted hover:text-fg"
         >
           <Icon name="ArrowLeft" size={13} /> Back to deposits
         </Link>
@@ -117,12 +117,12 @@ export function DepositPaymentClient({
           <Badge tone="gold" dot>Step 2 of 2</Badge>
           <StatusBadge status={deposit.status} />
         </div>
-        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-white sm:text-[2.05rem]">
+        <h1 className="mt-3 font-display text-[1.75rem] font-extrabold tracking-tight text-fg sm:text-[2.05rem]">
           Complete your deposit
         </h1>
         <p className="mt-1 max-w-2xl text-[0.85rem] text-muted">
           Use the wallet details below for this request, then upload your proof of
-          payment. All balances and payment requests on this site are simulated.
+          payment.
         </p>
       </div>
 
@@ -138,7 +138,7 @@ export function DepositPaymentClient({
             >
               {index === 2 ? "3" : <Icon name="Check" size={12} />}
             </span>
-            <span className={index === 2 ? "font-semibold text-white" : "text-muted"}>{step}</span>
+            <span className={index === 2 ? "font-semibold text-fg" : "text-muted"}>{step}</span>
             {index < STEPS.length - 1 && <Icon name="ArrowRight" size={12} className="mx-1 text-muted/60" />}
           </div>
         ))}
@@ -155,14 +155,14 @@ export function DepositPaymentClient({
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-ink-2/40 p-3">
                 <p className="text-[0.64rem] uppercase tracking-[0.12em] text-muted">Amount to deposit</p>
-                <p className="mt-1 font-display text-[1.35rem] font-extrabold tabular text-white">
+                <p className="mt-1 font-display text-[1.35rem] font-extrabold tabular text-fg">
                   {formatMoney(deposit.amountCents)}
                 </p>
-                <p className="mt-0.5 text-[0.68rem] text-muted">Demo USD value</p>
+                <p className="mt-0.5 text-[0.68rem] text-muted">USD value</p>
               </div>
               <div className="rounded-xl border border-line bg-ink-2/40 p-3">
                 <p className="text-[0.64rem] uppercase tracking-[0.12em] text-muted">Selected coin</p>
-                <p className="mt-1 font-display text-[1.35rem] font-extrabold text-white">{meta.coin}</p>
+                <p className="mt-1 font-display text-[1.35rem] font-extrabold text-fg">{meta.coin}</p>
                 <p className="mt-0.5 text-[0.68rem] text-muted">{depositMethodLabel(deposit.method)}</p>
               </div>
             </div>
@@ -221,7 +221,7 @@ export function DepositPaymentClient({
             )}
 
             <p className="text-[0.68rem] leading-relaxed text-muted">
-              Send the exact demo amount shown above and keep a screenshot or receipt
+              Send the exact amount shown above and keep a screenshot or receipt
               of the transfer. The QR code contains the wallet address only.
             </p>
           </CardBody>
@@ -231,21 +231,21 @@ export function DepositPaymentClient({
           <Card>
             <CardHeader
               title="How to complete this request"
-              subtitle="Three steps, no real funds"
+              subtitle="Three simple steps"
               icon={<Icon name="Info" size={16} />}
             />
             <CardBody className="space-y-3">
               {[
                 ["1", "Send payment", "Use the address or QR code above for this request."],
                 ["2", "Upload proof", "Attach the payment screenshot or receipt here."],
-                ["3", "Wait for review", "A demo approval is required before any balance changes."],
+                ["3", "Wait for review", "A review is required before any balance changes."],
               ].map(([number, title, body]) => (
                 <div key={number} className="flex gap-3">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand/10 text-[0.72rem] font-bold text-brand-soft ring-1 ring-brand/20">
                     {number}
                   </span>
                   <div>
-                    <p className="text-[0.8rem] font-semibold text-white">{title}</p>
+                    <p className="text-[0.8rem] font-semibold text-fg">{title}</p>
                     <p className="mt-0.5 text-[0.72rem] leading-relaxed text-muted">{body}</p>
                   </div>
                 </div>
@@ -291,7 +291,7 @@ export function DepositPaymentClient({
                     className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-line-2 bg-ink-2/40 px-4 py-7 text-center transition-colors hover:border-brand/50 hover:bg-brand/[0.04]"
                   >
                     <Icon name="Upload" size={22} className="text-brand-soft" />
-                    <span className="text-[0.8rem] font-semibold text-white">
+                    <span className="text-[0.8rem] font-semibold text-fg">
                       {file ? file.name : "Choose file or drag & drop"}
                     </span>
                     <span className="text-[0.68rem] text-muted">
@@ -318,21 +318,12 @@ export function DepositPaymentClient({
                     {deposit.proofKey ? "Replace payment proof" : "Submit payment proof"}
                   </Button>
                   <p className="text-[0.66rem] leading-relaxed text-muted">
-                    Demonstration platform — no real funds are held. Uploading proof
-                    does not confirm a transfer or credit your balance.
+                    Uploading proof submits it for review.
                   </p>
                 </form>
               )}
             </CardBody>
           </Card>
-
-          <div className="flex items-start gap-2 rounded-xl border border-line bg-panel/60 p-3 text-[0.7rem] leading-relaxed text-muted">
-            <Icon name="ShieldCheck" size={15} className="mt-0.5 shrink-0 text-teal" />
-            <p>
-              Past performance is not a reliable indicator of future results.
-              This payment page is part of a demonstration platform only.
-            </p>
-          </div>
         </div>
       </div>
     </div>

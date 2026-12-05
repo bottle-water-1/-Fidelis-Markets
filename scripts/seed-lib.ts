@@ -13,6 +13,8 @@ import {
   withdrawalRequests,
   transfers,
   plans,
+  planSubscriptions,
+  planPayouts,
   copyLeaders,
   botProducts,
   faqs,
@@ -763,7 +765,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     }
   }
 
-  async function seedPhase234() {
+  async function seedPhase234(primaryUser: { id: string }) {
     // Plans
     const planSeeds = [
       { id: "p1111111-1111-4111-8111-111111111101", category: "crypto", name: "Crypto Starter", min: 5000, max: 30000, days: 14, roi: "2.0", cadence: "end", desc: "Entry crypto plan." },
@@ -787,6 +789,110 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       const rows = await queryRows<{ id: string }>(db, sql`select id from plans where id = ${p.id} limit 1`);
       if (rows.length) continue;
       await db.insert(plans).values({ id: p.id, category: p.category, name: p.name, minAmountCents: p.min, maxAmountCents: p.max, durationDays: p.days, roiPct: p.roi, payoutCadence: p.cadence, description: p.desc, active: true, createdAt: daysAgo(30) });
+    }
+
+    // Give the primary client a lived-in portfolio with both an active plan and
+    // a matured plan. Fixed IDs and idempotency keys keep repeat seeds safe.
+    const cash = await ensureUserAccount(db, primaryUser.id, "cash");
+    const locked = await ensureUserAccount(db, primaryUser.id, "locked");
+    const clearing = await ensurePlatformAccount(db, "clearing");
+    const subscriptionSeeds = [
+      {
+        id: "s1111111-1111-4111-8111-111111111101",
+        planId: "p1111111-1111-4111-8111-111111111101",
+        principalCents: 50_000,
+        expectedReturnCents: 1_000,
+        startedAt: daysAgo(5),
+        maturesAt: new Date(daysAgo(5).getTime() + 14 * 86_400_000),
+        status: "active" as const,
+        payoutStatus: "scheduled" as const,
+      },
+      {
+        id: "s1111111-1111-4111-8111-111111111102",
+        planId: "p1111111-1111-4111-8111-111111111102",
+        principalCents: 100_000,
+        expectedReturnCents: 3_500,
+        startedAt: daysAgo(40),
+        maturesAt: daysAgo(19),
+        status: "matured" as const,
+        payoutStatus: "paid" as const,
+      },
+    ];
+
+    for (const sub of subscriptionSeeds) {
+      const existing = await queryRows<{ id: string }>(
+        db,
+        sql`select id from plan_subscriptions where id = ${sub.id} limit 1`,
+      );
+      if (existing.length) continue;
+
+      const investment = await postTransaction(db, {
+        type: "plan_investment",
+        idempotencyKey: `seed:plan-subscription:${sub.id}`,
+        reference: `PLAN-${sub.id.slice(0, 8).toUpperCase()}`,
+        memo: "Portfolio allocation",
+        createdBy: "system",
+        createdAt: sub.startedAt,
+        entries: [
+          { accountId: cash, direction: "debit", amountCents: sub.principalCents },
+          { accountId: locked, direction: "credit", amountCents: sub.principalCents },
+        ],
+      });
+      if (!investment.duplicate) transactions += 1;
+
+      let payoutLedgerId: string | null = null;
+      if (sub.status === "matured") {
+        const payout = await postTransaction(db, {
+          type: "plan_payout",
+          idempotencyKey: `seed:plan-payout:${sub.id}`,
+          reference: `PLN-PAY-${sub.id.slice(0, 8).toUpperCase()}`,
+          memo: "Plan payout",
+          createdBy: "system",
+          createdAt: sub.maturesAt,
+          entries: [
+            { accountId: clearing, direction: "debit", amountCents: sub.expectedReturnCents },
+            { accountId: cash, direction: "credit", amountCents: sub.expectedReturnCents },
+          ],
+        });
+        if (!payout.duplicate) transactions += 1;
+        payoutLedgerId = payout.id;
+
+        const release = await postTransaction(db, {
+          type: "plan_principal_release",
+          idempotencyKey: `seed:plan-principal:${sub.id}`,
+          reference: `PLN-PRIN-${sub.id.slice(0, 8).toUpperCase()}`,
+          memo: "Plan principal released",
+          createdBy: "system",
+          createdAt: sub.maturesAt,
+          entries: [
+            { accountId: locked, direction: "debit", amountCents: sub.principalCents },
+            { accountId: cash, direction: "credit", amountCents: sub.principalCents },
+          ],
+        });
+        if (!release.duplicate) transactions += 1;
+      }
+
+      await db.insert(planSubscriptions).values({
+        id: sub.id,
+        userId: primaryUser.id,
+        planId: sub.planId,
+        principalCents: sub.principalCents,
+        expectedReturnCents: sub.expectedReturnCents,
+        status: sub.status,
+        startedAt: sub.startedAt,
+        maturesAt: sub.maturesAt,
+        closedAt: sub.status === "matured" ? sub.maturesAt : null,
+        ledgerTransactionId: investment.id,
+      });
+      await db.insert(planPayouts).values({
+        id: `sp111111-1111-4111-8111-${sub.id.slice(-12)}`,
+        subscriptionId: sub.id,
+        amountCents: sub.expectedReturnCents,
+        status: sub.payoutStatus,
+        scheduledAt: sub.maturesAt,
+        paidAt: sub.status === "matured" ? sub.maturesAt : null,
+        ledgerTransactionId: payoutLedgerId,
+      });
     }
 
     // Copy leaders
@@ -822,7 +928,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       { name: "Momentum Master", cat: "stocks", desc: "Momentum breakout bot.", sr: 80, daily: "0.9", days: 30, min: 25000, max: 1000000, price: 0, pairs: "NVDA, TSLA, AAPL" },
       { name: "Futures Pro", cat: "indices", desc: "Futures trend and reversal bot.", sr: 78, daily: "1.0", days: 30, min: 40000, max: 1500000, price: 0, pairs: "US30, NAS100" },
       { name: "Gamma Scalper", cat: "mixed", desc: "Options-aware delta hedging bot.", sr: 86, daily: "0.7", days: 45, min: 60000, max: 3000000, price: 0, pairs: "Multi-asset" },
-      { name: "Arbitrage Bot", cat: "crypto", desc: "Cross-venue arbitrage simulation.", sr: 92, daily: "0.4", days: 21, min: 30000, max: 2000000, price: 0, pairs: "BTC, ETH" },
+      { name: "Arbitrage Bot", cat: "crypto", desc: "Cross-venue arbitrage strategy.", sr: 92, daily: "0.4", days: 21, min: 30000, max: 2000000, price: 0, pairs: "BTC, ETH" },
       { name: "Bond Yield Hunter", cat: "bonds", desc: "Sovereign yield curve bot.", sr: 77, daily: "0.3", days: 60, min: 50000, max: 2000000, price: 0, pairs: "US10Y, DE10Y" },
       { name: "AI Sentiment Trader", cat: "mixed", desc: "News-sentiment driven strategy.", sr: 75, daily: "0.8", days: 30, min: 20000, max: 800000, price: 0, pairs: "Multi-asset" },
       { name: "Volatility Surface Bot", cat: "mixed", desc: "Volatility regime bot.", sr: 84, daily: "0.6", days: 45, min: 80000, max: 4000000, price: 0, pairs: "Multi-asset" },
@@ -840,6 +946,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       { id: "s1111111-1111-4111-8111-111111111101", kind: "signal", name: "Starter Signals", cat: "mixed", desc: "Daily signal digest and market commentary.", sr: 68, daily: "0.0", days: 30, min: 0, max: 0, price: 2900, pairs: "Multi-asset", tier: "Starter", features: ["Daily signal digest", "Email alerts"] },
       { id: "s1111111-1111-4111-8111-111111111102", kind: "signal", name: "Pro Signals", cat: "mixed", desc: "Real-time trading signals and alerts.", sr: 76, daily: "0.0", days: 30, min: 0, max: 0, price: 4900, pairs: "Multi-asset", tier: "Pro", features: ["Real-time notifications", "Expert analysis", "24/7 signal feed", "24/7 support"] },
       { id: "s1111111-1111-4111-8111-111111111103", kind: "signal", name: "Elite Signals", cat: "mixed", desc: "Premium signal feed with expert analysis.", sr: 84, daily: "0.0", days: 30, min: 0, max: 0, price: 9900, pairs: "Multi-asset", tier: "Elite", features: ["Real-time notifications", "Expert analysis", "24/7 signal feed", "Priority 24/7 support", "Signal history"] },
+      { id: "s1111111-1111-4111-8111-111111111104", kind: "signal", name: "Premium Trading Signals", cat: "mixed", desc: "Professional trading signals subscription.", sr: 70, daily: "0.0", days: 30, min: 0, max: 0, price: 150000, pairs: "Multi-asset", tier: "Premium", features: ["Real-time notifications", "Expert analysis", "24/7 support"] },
     ];
     for (const b of [...botSeeds, ...signalSeeds]) {
       await db.insert(botProducts).values({
@@ -882,7 +989,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     const faqSeeds = [
       { id: "f1111111-1111-4111-8111-111111111101", q: "What is Fidelis Markets?", a: "A multi-asset trading and investment workspace with a client portal and staff back office.", cat: "general", o: 1 },
       { id: "f1111111-1111-4111-8111-111111111102", q: "How do deposits and withdrawals work?", a: "Funding actions create requests that are reviewed by staff. Approvals post to the ledger and update the account balance.", cat: "funding", o: 2 },
-      { id: "f1111111-1111-4111-8111-111111111103", q: "What is demo trading?", a: "Demo trading uses a virtual balance and indicative prices to simulate trades and outcomes without real market execution.", cat: "trading", o: 3 },
+      { id: "f1111111-1111-4111-8111-111111111103", q: "How does the trading desk work?", a: "Choose an instrument, amount and duration, then review open positions and settled outcomes in your trading dashboard.", cat: "trading", o: 3 },
       { id: "f1111111-1111-4111-8111-111111111104", q: "How do investment plans pay out?", a: "Plan subscriptions lock principal and schedule payouts at maturity or per cadence, processed through the ledger model.", cat: "plans", o: 4 },
     ];
     for (const f of faqSeeds) {
@@ -968,9 +1075,9 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     }
 
     const legalSeeds = [
-      { slug: "terms", title: "Terms of Service", content: "This is a demonstration environment. All balances and returns are simulated and no regulated service is provided." },
-      { slug: "privacy", title: "Privacy Policy", content: "Platform data is used only to operate this demonstration environment. Do not submit real sensitive documents." },
-      { slug: "risk", title: "Risk Disclosure", content: "Trading and investment products involve risk. Figures shown here are illustrative and are not financial promises." },
+      { slug: "terms", title: "Terms of Service", content: "These terms explain how the Fidelis Markets platform may be used. Please read them before accessing the service." },
+      { slug: "privacy", title: "Privacy Policy", content: "This policy explains what information the platform collects and how it is handled." },
+      { slug: "risk", title: "Risk Disclosure", content: "Trading and investing involve substantial risk. Review the risks before using leveraged products or digital assets." },
     ];
     for (const l of legalSeeds) {
       await db.insert(legalDocuments).values({ slug: l.slug, locale: "en", title: l.title, content: l.content, published: true, updatedAt: new Date() })
@@ -982,7 +1089,7 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
     if (primary) {
       const starterNotifications = [
         { type: "verification", title: "Welcome to Fidelis Markets", body: "Your account is ready. Complete verification to unlock all features.", createdAt: daysAgo(4, 10) },
-        { type: "trade", title: "Practice desk is ready", body: "Explore trades with your $100,000 practice balance.", createdAt: daysAgo(3, 15) },
+        { type: "trade", title: "Trading desk is ready", body: "Explore instruments, open positions and settled results in your trading dashboard.", createdAt: daysAgo(3, 15) },
         { type: "security", title: "New sign-in recorded", body: "A sign-in to your account was recorded. If this was not you, review your account security.", createdAt: daysAgo(2, 8) },
         { type: "deposit", title: "Funding request submitted", body: "Your recent funding request is awaiting review. Track its status in Transactions.", createdAt: daysAgo(1, 13) },
         { type: "plan", title: "Portfolio summary available", body: "Your latest allocation summary is ready in My Portfolio.", createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000) },
@@ -1070,15 +1177,15 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
   }
 
   await seedPhase1();
-  await seedPhase234();
+  await seedPhase234(primary);
 
   // ----- Audit trail -------------------------------------------------------
   // Seeded history is written once: reseeding must not duplicate the trail.
   const alreadySeeded = await queryRows<{ n: number }>(
     db,
-    sql`select count(*)::int as n from audit_events where action = 'seed.demo_refresh'`,
+    sql`select count(*)::int as n from audit_events where action in ('seed.demo_refresh', 'seed.refresh')`,
   );
-  const demoAuditExists = Number(alreadySeeded[0]?.n ?? 0) > 0;
+  const seedAuditExists = Number(alreadySeeded[0]?.n ?? 0) > 0;
 
   const auditEvents = [
     {
@@ -1112,13 +1219,13 @@ export async function seedDatabase(db: Db): Promise<SeedSummary> {
       actorType: "system" as const,
       actorEmail: null,
       actorRole: null,
-      action: "seed.demo_refresh",
+      action: "seed.refresh",
       targetType: "platform",
       at: daysAgo(0, 6),
     },
   ];
 
-  if (!demoAuditExists) {
+  if (!seedAuditExists) {
     for (const event of auditEvents) {
       await recordAudit(db, {
         actorType: event.actorType,

@@ -75,7 +75,7 @@ export default async function AdminDepositsPage({
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[0.88rem] font-semibold text-white">{formatMoney(request.amountCents)}</p>
+                        <p className="text-[0.88rem] font-semibold text-fg">{formatMoney(request.amountCents)}</p>
                         <StatusPill status={request.status} />
                         <span className="rounded-md border border-line px-1.5 py-0.5 text-[0.62rem] font-medium uppercase tracking-wide text-muted">
                           {DEPOSIT_METHOD_LABELS[request.method] ?? request.method.replace(/_/g, " ")}
@@ -95,12 +95,12 @@ export default async function AdminDepositsPage({
                       </p>
                       {request.clientNote && (
                         <p className="mt-2 text-[0.72rem] text-soft">
-                          <span className="font-medium text-white">Client note:</span> {request.clientNote}
+                          <span className="font-medium text-fg">Client note:</span> {request.clientNote}
                         </p>
                       )}
                       {request.decisionReason && (
                         <p className="mt-1 text-[0.72rem] text-soft">
-                          <span className="font-medium text-white">Decision note:</span> {request.decisionReason}
+                          <span className="font-medium text-fg">Decision note:</span> {request.decisionReason}
                         </p>
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -109,7 +109,7 @@ export default async function AdminDepositsPage({
                             href={`/api/admin/documents/sign?path=${encodeURIComponent(request.proofKey)}&inline=1`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink/60 px-2.5 py-1.5 text-[0.7rem] font-medium text-soft transition-colors hover:border-line-2 hover:text-white"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink/60 px-2.5 py-1.5 text-[0.7rem] font-medium text-soft transition-colors hover:border-line-2 hover:text-fg"
                           >
                             <Icon name="FileText" size={13} />
                             View proof{request.proofFileName ? ` (${request.proofFileName})` : ""}

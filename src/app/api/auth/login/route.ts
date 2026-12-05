@@ -137,7 +137,5 @@ export async function POST(request: Request) {
     ok: true,
     user: { id: user.id, email: user.email, displayName: user.displayName },
     balanceCents,
-    // Legacy seeded accounts may be active without a verified-email timestamp.
-    ...(user.emailVerifiedAt ? {} : { verificationRequired: true }),
   });
 }

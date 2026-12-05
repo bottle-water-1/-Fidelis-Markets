@@ -21,11 +21,11 @@ export function PlanCard({ plan }: { plan: Plan }) {
         <div className="grid grid-cols-2 gap-2 text-[0.74rem]">
           <div className="rounded-lg border border-line bg-ink-2/40 p-2">
             <p className="text-muted">Minimum</p>
-            <p className="tabular font-semibold text-white">{formatMoney(plan.minAmountCents)}</p>
+            <p className="tabular font-semibold text-fg">{formatMoney(plan.minAmountCents)}</p>
           </div>
           <div className="rounded-lg border border-line bg-ink-2/40 p-2">
             <p className="text-muted">Maximum</p>
-            <p className="tabular font-semibold text-white">{formatMoney(plan.maxAmountCents)}</p>
+            <p className="tabular font-semibold text-fg">{formatMoney(plan.maxAmountCents)}</p>
           </div>
         </div>
         <div className="mt-auto">

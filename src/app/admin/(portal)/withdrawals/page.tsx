@@ -65,7 +65,7 @@ export default async function AdminWithdrawalsPage({
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[0.88rem] font-semibold text-white">{formatMoney(request.amountCents)}</p>
+                      <p className="text-[0.88rem] font-semibold text-fg">{formatMoney(request.amountCents)}</p>
                       <StatusPill status={request.status} />
                       <span className="rounded-md border border-line px-1.5 py-0.5 text-[0.62rem] font-medium uppercase tracking-wide text-muted">
                         {request.method.replace(/_/g, " ")}
@@ -79,11 +79,11 @@ export default async function AdminWithdrawalsPage({
                       {request.reviewedAt ? ` · Reviewed ${formatDateTime(request.reviewedAt)}` : ""}
                     </p>
                     <p className="mt-2 text-[0.72rem] text-soft">
-                      <span className="font-medium text-white">Destination:</span> {request.destination}
+                      <span className="font-medium text-fg">Destination:</span> {request.destination}
                     </p>
                     {request.decisionReason && (
                       <p className="mt-1 text-[0.72rem] text-soft">
-                        <span className="font-medium text-white">Decision note:</span> {request.decisionReason}
+                        <span className="font-medium text-fg">Decision note:</span> {request.decisionReason}
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-2 text-[0.68rem]">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
@@ -10,8 +11,9 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") || "/dashboard";
+  const registered = params.get("registered") === "1";
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +45,12 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {registered && !error && (
+        <div className="flex items-start gap-2 rounded-xl border border-teal/30 bg-teal/10 px-3.5 py-3 text-[0.8rem] text-teal">
+          <Icon name="CheckCircle2" size={16} className="mt-0.5 shrink-0" />
+          <span>Your account is ready. Sign in to continue.</span>
+        </div>
+      )}
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-rose/30 bg-rose/10 px-3.5 py-3 text-[0.8rem] text-rose">
           <Icon name="AlertCircle" size={16} className="mt-0.5 shrink-0" />
@@ -76,7 +84,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="text-muted transition-colors hover:text-white"
+            className="text-muted transition-colors hover:text-fg"
             aria-label={show ? "Hide password" : "Show password"}
           >
             <Icon name={show ? "EyeOff" : "Eye"} size={16} />
@@ -89,9 +97,9 @@ export function LoginForm() {
           <input type="checkbox" className="h-3.5 w-3.5 rounded border-line-2 bg-ink-2 accent-[#4f8cff]" />
           Remember me
         </label>
-        <span className="cursor-not-allowed text-brand-soft/60" title="Password reset ships in Phase 1">
+        <Link href="/forgot-password" className="font-semibold text-brand-soft hover:underline">
           Forgot password?
-        </span>
+        </Link>
       </div>
 
       <Button type="submit" size="lg" className="w-full" loading={loading}>

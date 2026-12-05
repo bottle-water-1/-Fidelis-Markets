@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import { getSessionStaff } from "@/lib/auth/session";
 
@@ -15,7 +16,7 @@ export default async function AdminLoginPage() {
   if (staff) redirect("/admin");
 
   return (
-    <div className="relative grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
+    <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1fr_1.1fr]">
       {/* Form side */}
       <div className="relative flex flex-col justify-center px-5 py-12 sm:px-10">
         <div className="pointer-events-none absolute inset-0 -z-10">
@@ -24,7 +25,10 @@ export default async function AdminLoginPage() {
         </div>
 
         <div className="mx-auto w-full max-w-[400px]">
-          <Logo size={40} subtitle="Staff portal" />
+          <div className="flex items-start justify-between gap-4">
+            <Logo size={40} subtitle="Staff portal" />
+            <ThemeToggle />
+          </div>
 
           <div className="mt-8 flex items-center gap-2">
             <Badge tone="brand" dot>
@@ -35,7 +39,7 @@ export default async function AdminLoginPage() {
             </Badge>
           </div>
 
-          <h1 className="mt-5 font-display text-[1.85rem] font-extrabold tracking-tight text-white">
+          <h1 className="mt-5 font-display text-[1.85rem] font-extrabold tracking-tight text-fg">
             Back office sign in
           </h1>
           <p className="mt-1.5 text-[0.88rem] text-muted">
@@ -77,7 +81,7 @@ export default async function AdminLoginPage() {
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-white">
+          <h2 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-fg">
             Every privileged action,{" "}
             <span className="text-gradient">on the record.</span>
           </h2>
@@ -100,7 +104,7 @@ export default async function AdminLoginPage() {
                   <Icon name={f.icon} size={15} />
                 </span>
                 <div>
-                  <p className="text-[0.8rem] font-semibold text-white">{f.title}</p>
+                  <p className="text-[0.8rem] font-semibold text-fg">{f.title}</p>
                   <p className="text-[0.7rem] text-muted">{f.desc}</p>
                 </div>
               </div>

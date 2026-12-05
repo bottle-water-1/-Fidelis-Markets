@@ -112,15 +112,6 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-gold/25 bg-gold/[0.05] px-4 py-3 text-[0.74rem] leading-relaxed text-gold/90">
-        <Icon name="AlertCircle" size={16} className="shrink-0" />
-        <p>
-          <span className="font-semibold">Live prices, simulated workflow.</span> Chart
-          data comes from TradingView. No order is routed anywhere, no real funds are
-          held, and the demo trade button opens the virtual trading desk.
-        </p>
-      </div>
-
       <div className="grid gap-4 xl:grid-cols-[260px_1fr_300px]">
         <Card className="xl:sticky xl:top-4">
           <CardHeader
@@ -155,15 +146,15 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
                     )}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[0.78rem] font-semibold text-white">
+                      <span className="block break-words text-[0.78rem] font-semibold text-fg">
                         {item.symbol}
                       </span>
-                      <span className="block truncate text-[0.65rem] text-muted">
+                      <span className="block break-words text-[0.65rem] text-muted">
                         {item.name}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="block tabular text-[0.75rem] font-semibold text-white">
+                      <span className="block tabular text-[0.75rem] font-semibold text-fg">
                         {formatQuotePrice(item.price, item.decimals)}
                       </span>
                       <span className={cn("block tabular text-[0.65rem]", up ? "text-teal" : "text-rose")}>
@@ -195,15 +186,15 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
                 scriptSrc={TRADINGVIEW_SCRIPTS.advancedChart}
                 config={chartConfig}
                 height={460}
+                mobileHeight={260}
               />
             ) : (
-              <div className="grid h-[460px] place-items-center rounded-xl border border-dashed border-line text-[0.8rem] text-muted">
+              <div className="grid h-[260px] place-items-center rounded-xl border border-dashed border-line text-[0.8rem] text-muted sm:h-[460px]">
                 No chart available for this instrument.
               </div>
             )}
             <p className="mt-3 text-[0.68rem] leading-relaxed text-muted">
-              TradingView supplies the chart. Quotes in the watchlist below are
-              indicative demo values and refresh automatically.
+              TradingView supplies the chart. Watchlist quotes refresh automatically.
             </p>
           </CardBody>
         </Card>
@@ -211,7 +202,7 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
         <Card>
           <CardHeader
             title="Order worksheet"
-            subtitle="Planning only — nothing is submitted"
+            subtitle="Review the quote before placing a trade"
             icon={<Icon name="Receipt" size={16} />}
           />
           <CardBody className="space-y-4">
@@ -226,10 +217,10 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
                       {quote.changePct >= 0 ? "+" : ""}{quote.changePct.toFixed(2)}%
                     </Badge>
                   </div>
-                  <p className="mt-1 font-display text-[1.4rem] font-extrabold tabular text-white">
+                  <p className="mt-1 font-display text-[1.4rem] font-extrabold tabular text-fg">
                     {formatQuotePrice(quote.price, quote.decimals)}
                   </p>
-                  <p className="text-[0.68rem] text-muted">{quote.symbol} · indicative</p>
+                  <p className="text-[0.68rem] text-muted">{quote.symbol} · current quote</p>
                 </div>
 
                 <div>
@@ -268,11 +259,11 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
                 <div className="space-y-2 rounded-xl border border-line bg-ink-2/40 p-3 text-[0.75rem]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted">Estimated units</span>
-                    <span className="font-semibold tabular text-white">{unitsLabel(estimatedUnits)}</span>
+                    <span className="font-semibold tabular text-fg">{unitsLabel(estimatedUnits)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted">Selected side</span>
-                    <span className="font-semibold uppercase text-white">{direction}</span>
+                    <span className="font-semibold uppercase text-fg">{direction}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted">Order status</span>
@@ -281,13 +272,11 @@ export function LiveTradingDesk({ initialQuotes }: { initialQuotes: Quote[] }) {
                 </div>
 
                 <ButtonLink href={`/trade/demo?symbol=${encodeURIComponent(quote.symbol)}`} className="w-full">
-                  <Icon name="FlaskConical" size={15} /> Practice in demo
+                  <Icon name="FlaskConical" size={15} /> Open trading desk
                 </ButtonLink>
 
                 <p className="text-[0.66rem] leading-relaxed text-muted">
-                  This worksheet does not place trades, move balances or promise a
-                  return. Use the demo desk to place a simulated order with virtual
-                  funds.
+                  Use the worksheet to plan a setup before opening the trading desk.
                 </p>
               </>
             ) : (

@@ -61,7 +61,7 @@ export function Logo({
       <LogoMark size={size} />
       {showWordmark && (
         <span className="leading-tight">
-          <span className="block font-display text-[1.05rem] font-extrabold tracking-tight text-white">
+          <span className="block font-display text-[1.05rem] font-extrabold tracking-tight text-fg">
             {BRAND.name}
           </span>
           <span className="block text-[0.62rem] font-medium uppercase tracking-[0.22em] text-muted">
