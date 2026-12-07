@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { moneyToCents, parseJson, transferSchema } from "@/lib/validation";
 import { TransferError, createInternalTransfer, listUserTransfers } from "@/lib/transfers";
 
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     const transfer = await createInternalTransfer(db, {
       fromUserId: user.id,
       recipient: parsed.data.recipient,
@@ -56,6 +58,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, transfer }, { status: 201 });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
     if (error instanceof TransferError) {
       const status =
         error.code === "insufficient_funds"

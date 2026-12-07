@@ -36,16 +36,24 @@ export async function POST(request: Request) {
   if (user) {
     const token = await createAuthToken(db, user.id, "password_reset");
     const exposeToken = await canExposeDemoSecrets(db);
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://fidelismarkets.com").replace(/\/$/, "");
+    const resetUrl = `${site}/reset-password?token=${encodeURIComponent(token)}`;
     await notify(db, {
       userId: user.id,
       type: "security",
       title: "Reset your password",
       body: exposeToken
         ? `Use this one-time token to reset your password: ${token}`
-        : "If that account exists, reset instructions have been issued.",
+        : "We received a request to reset your password. Use the link sent to your email to continue.",
+    }, {
+      email: {
+        to: user.email,
+        subject: "Reset your password",
+        text: `We received a request to reset your Fidelis Markets password.\n\nReset link: ${resetUrl}\n\nIf you did not request this, you can ignore this message.`,
+      },
     });
     if (exposeToken) {
-      logger.info("auth.forgot_password.dev_sink", { userId: user.id });
+      logger.info("auth.forgot_password.dev_sink", { userId: user.id, resetUrl });
       resetToken = token;
     }
     await recordAudit(db, {

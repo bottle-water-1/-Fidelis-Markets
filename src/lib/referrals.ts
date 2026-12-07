@@ -41,13 +41,24 @@ export async function getReferralSummary(exec: Executor, userId: string) {
 
 /** Resolves a shared referral code to the referring user. */
 export async function findReferrerByCode(exec: Executor, code: string) {
-  if (!code?.trim()) return null;
-  const rows = await exec
+  const normalized = code?.trim().toLowerCase();
+  if (!normalized) return null;
+
+  // Primary: canonical referralId stored on the profile.
+  const byReferralId = await exec
     .select({ userId: userProfiles.userId })
     .from(userProfiles)
-    .where(eq(userProfiles.referralId, code.trim().toLowerCase()))
+    .where(eq(userProfiles.referralId, normalized))
     .limit(1);
-  return rows[0]?.userId ?? null;
+  if (byReferralId[0]?.userId) return byReferralId[0].userId;
+
+  // Fallback: allow legacy/pretty links that used username.
+  const byUsername = await exec
+    .select({ userId: userProfiles.userId })
+    .from(userProfiles)
+    .where(sql`lower(${userProfiles.username}) = ${normalized}`)
+    .limit(1);
+  return byUsername[0]?.userId ?? null;
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Checkbox } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const refCode = (searchParams.get("ref") || "").trim().slice(0, 40);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -47,7 +49,7 @@ export function RegisterForm() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, acceptTerms: true }),
+        body: JSON.stringify({ ...form, acceptTerms: true, ...(refCode ? { ref: refCode } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -66,6 +68,12 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {refCode && (
+        <div className="flex items-start gap-2 rounded-xl border border-brand/25 bg-brand/10 px-3.5 py-3 text-[0.8rem] text-soft">
+          <Icon name="Gift" size={16} className="mt-0.5 shrink-0 text-brand-soft" />
+          <span>Referral code applied: <span className="font-semibold text-fg">{refCode}</span></span>
+        </div>
+      )}
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-rose/30 bg-rose/10 px-3.5 py-3 text-[0.8rem] text-rose">
           <Icon name="AlertCircle" size={16} className="mt-0.5 shrink-0" />

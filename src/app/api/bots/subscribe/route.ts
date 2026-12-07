@@ -5,6 +5,7 @@ import { getDb, type Db, type Executor } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
 import {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     await requireKycFor(db, user.id, "bots");
 
     const products = await listBotProducts(db);
@@ -156,6 +158,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, subscriptionId }, { status: 201 });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
     if (error instanceof KycGateError) {
       return NextResponse.json({ error: error.message, code: "kyc_required" }, { status: 403 });
     }

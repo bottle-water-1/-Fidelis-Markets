@@ -26,7 +26,11 @@ export type NotificationItem = {
   createdAt: string;
 };
 
-/** Creates an in-app notification. Email/SMS delivery is handled by providers. */
+export type NotifyOptions = {
+  email?: { to: string; subject?: string; text?: string; html?: string } | false;
+};
+
+/** Creates an in-app notification and optionally sends an email (best-effort). */
 export async function notify(
   exec: Executor,
   input: {
@@ -35,6 +39,7 @@ export async function notify(
     title: string;
     body?: string;
   },
+  options: NotifyOptions = {},
 ): Promise<string> {
   const id = crypto.randomUUID();
   await exec.insert(notifications).values({
@@ -44,6 +49,20 @@ export async function notify(
     title: input.title,
     body: input.body ?? "",
   });
+
+  if (options.email && options.email.to) {
+    try {
+      const { sendEmail } = await import("@/lib/mailer");
+      await sendEmail({
+        to: options.email.to,
+        subject: options.email.subject ?? input.title,
+        text: options.email.text ?? input.body ?? input.title,
+        ...(options.email.html ? { html: options.email.html } : {}),
+      });
+    } catch {
+      // Email delivery is best-effort; the in-app notification is the source of truth.
+    }
+  }
   return id;
 }
 

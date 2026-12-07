@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -48,6 +49,16 @@ export async function POST(request: Request) {
       { error: "Too many submission attempts. Please wait before trying again." },
       { status: 429 },
     );
+  }
+
+  const db = await getDb();
+  try {
+    await assertPlatformOperational(db);
+  } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
+    throw error;
   }
 
   let form: FormData;
@@ -111,7 +122,6 @@ export async function POST(request: Request) {
     }
   }
 
-  const db = await getDb();
   const current = await getCurrentKycApplication(db, user.id);
   if (current?.status === "approved") {
     return NextResponse.json({ error: "Your identity is already verified." }, { status: 409 });

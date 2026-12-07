@@ -29,10 +29,16 @@ export default async function AdminOverviewPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/admin/audit"
+            href="/admin/deposits"
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-panel-2 px-4 text-[0.8rem] font-semibold text-fg hover:border-line-2"
           >
-            <Icon name="ScrollText" size={15} /> Audit log
+            <Icon name="ArrowDownToLine" size={15} /> Deposits
+          </Link>
+          <Link
+            href="/admin/withdrawals"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-panel-2 px-4 text-[0.8rem] font-semibold text-fg hover:border-line-2"
+          >
+            <Icon name="ArrowUpFromLine" size={15} /> Withdrawals
           </Link>
           <Link
             href="/admin/users"

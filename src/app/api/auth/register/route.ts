@@ -8,6 +8,8 @@ import { attributeReferral, findReferrerByCode } from "@/lib/referrals";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { logger, withTiming } from "@/lib/logger";
+import { notify } from "@/lib/notifications";
+import { BRAND } from "@/lib/brand";
 
 export const runtime = "nodejs";
 
@@ -68,8 +70,30 @@ export async function POST(request: Request) {
               targetType: "user",
               targetId: referrerId,
               ip,
-              after: { refereeId: user.id },
+              after: { refereeId: user.id, code: ref },
             });
+
+            try {
+              const { users } = await import("@/db/schema");
+              const { eq } = await import("drizzle-orm");
+              const [refUser] = await db.select({ email: users.email }).from(users).where(eq(users.id, referrerId)).limit(1);
+              if (refUser?.email) {
+                await notify(db, {
+                  userId: referrerId,
+                  type: "referral",
+                  title: "New referral sign-up",
+                  body: `${user.email} registered using your referral link.`,
+                }, {
+                  email: {
+                    to: refUser.email,
+                    subject: "You have a new referral",
+                    text: `Good news — a new user (${user.email}) just created a ${BRAND.name} account using your referral link.`,
+                  },
+                });
+              }
+            } catch {
+              // best-effort
+            }
           }
         } catch (error) {
           // Attribution is best-effort: a bad or unknown code must not block signup.
@@ -78,6 +102,24 @@ export async function POST(request: Request) {
             error: error instanceof Error ? error.message : String(error),
           });
         }
+      }
+
+      // Welcome notification/email (best-effort).
+      try {
+        await notify(db, {
+          userId: user.id,
+          type: "security",
+          title: "Welcome to " + BRAND.name,
+          body: "Your account has been created. You can sign in and complete verification when ready.",
+        }, {
+          email: {
+            to: user.email,
+            subject: "Welcome to " + BRAND.name,
+            text: `Welcome to ${BRAND.name}.\n\nYour account has been created successfully. You can now sign in to your dashboard.\n\nIf you did not create this account, please contact support.`,
+          },
+        });
+      } catch {
+        // best-effort
       }
 
       await recordAudit(db, {

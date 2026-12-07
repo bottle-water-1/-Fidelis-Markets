@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
 import { loanApplicationSchema, moneyToCents, parseJson } from "@/lib/validation";
@@ -15,9 +16,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     const loans = await listUserLoans(db, user.id);
     return NextResponse.json({ ok: true, loans });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
     console.error("loans read failed", error);
     return NextResponse.json({ error: "Could not load your applications." }, { status: 500 });
   }

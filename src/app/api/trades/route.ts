@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { getSessionUser } from "@/lib/auth/session";
 import { listDemoTrades } from "@/lib/demo-trading";
 
@@ -14,6 +15,7 @@ export async function GET() {
 
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     const trades = await listDemoTrades(db, user.id, 100);
     const rows = trades.map((trade) => ({
       id: trade.id,
@@ -32,6 +34,9 @@ export async function GET() {
 
     return NextResponse.json({ ok: true, trades: rows, note: NOTE });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
     console.error("trades read failed", error);
     return NextResponse.json({ error: "Could not load your trades." }, { status: 500 });
   }

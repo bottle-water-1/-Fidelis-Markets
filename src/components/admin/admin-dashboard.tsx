@@ -32,18 +32,18 @@ type AuditItem = {
   createdAt: string;
 };
 
-type Signup = {
-  id: string;
-  email: string;
-  status: string;
-  createdAt: string;
+type SystemStat = {
+  label: string;
+  value: string;
+  sub?: string;
+  tone?: "default" | "up" | "gold" | "down";
 };
 
 type DashboardData = {
   kpis: Kpis;
   alerts: string[];
   recentAudit: AuditItem[];
-  recentSignups: Signup[];
+  systemStats: SystemStat[];
 };
 
 const QUICK_LINKS = [
@@ -82,7 +82,7 @@ export function AdminDashboard() {
   if (error) return <AdminErrorState message={error} />;
   if (!data) return <AdminSkeleton rows={6} />;
 
-  const { kpis, alerts, recentAudit, recentSignups } = data;
+  const { kpis, alerts, recentAudit, systemStats } = data;
   const balanced = kpis.ledgerImbalanceCents === 0;
 
   return (
@@ -156,50 +156,51 @@ export function AdminDashboard() {
         <div className="space-y-4">
           <Card>
             <CardHeader
-              title="Recent sign-ups"
-              subtitle="Newest client accounts"
+              title="System statistics"
+              subtitle="Live platform totals and health"
               action={
                 <Link
                   href="/admin/users"
                   className="inline-flex items-center gap-1 text-[0.76rem] font-semibold text-brand-soft hover:underline"
                 >
-                  All users <Icon name="ArrowRight" size={13} />
+                  Manage users <Icon name="ArrowRight" size={13} />
                 </Link>
               }
             />
-            <CardBody className="px-0 pb-0">
-              {recentSignups.length === 0 ? (
-                <p className="px-5 pb-6 text-[0.82rem] text-muted">No users registered yet.</p>
-              ) : (
-                <div className="divide-y divide-line/70">
-                  {recentSignups.map((signup) => (
-                    <Link
-                      key={signup.id}
-                      href={`/admin/users/${signup.id}`}
-                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.02]"
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-ink-2/70 text-[0.66rem] font-bold text-soft">
-                        {signup.email.slice(0, 2).toUpperCase()}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="break-all text-[0.8rem] font-semibold text-fg">
-                          {signup.email}
-                        </p>
-                        <p className="text-[0.66rem] text-muted">
-                          Joined {formatDate(signup.createdAt)}
-                        </p>
-                      </div>
-                      <span className="shrink-0">
-                        <Badge
-                          tone={signup.status === "active" ? "teal" : signup.status === "suspended" ? "rose" : "gold"}
-                        >
-                          {titleCase(signup.status)}
-                        </Badge>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
+            <CardBody>
+              {(() => {
+                const stats = systemStats || [];
+                const numeric = stats.map((s) => {
+                  const n = Number(String(s.value).replace(/[^0-9.-]/g, ""));
+                  return Number.isFinite(n) ? n : 0;
+                });
+                const max = Math.max(1, ...numeric);
+                const barClass = (tone?: string) =>
+                  tone === "up" ? "bg-teal" : tone === "gold" ? "bg-gold" : tone === "down" ? "bg-rose" : "bg-brand";
+                return (
+                  <div className="space-y-3">
+                    {stats.map((stat, i) => {
+                      const pct = Math.max(4, Math.round((numeric[i] / max) * 100));
+                      return (
+                        <div key={stat.label}>
+                          <div className="mb-1 flex items-end justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-[0.72rem] font-medium text-soft">{stat.label}</p>
+                              {stat.sub ? <p className="text-[0.62rem] text-muted">{stat.sub}</p> : null}
+                            </div>
+                            <p className={"shrink-0 text-[0.82rem] font-bold tabular " + (stat.tone === "up" ? "text-teal" : stat.tone === "gold" ? "text-gold" : stat.tone === "down" ? "text-rose" : "text-fg")}>
+                              {stat.value}
+                            </p>
+                          </div>
+                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink-2/80 ring-1 ring-line/60">
+                            <div className={"h-full rounded-full " + barClass(stat.tone)} style={{ width: pct + "%" }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </CardBody>
           </Card>
 

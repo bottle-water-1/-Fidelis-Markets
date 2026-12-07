@@ -1,3 +1,4 @@
+import { formatCompactMoney } from "@/lib/utils";
 import { NextResponse } from "next/server";
 import { desc, sql } from "drizzle-orm";
 import { apiError, guardApi } from "@/lib/admin-api";
@@ -7,7 +8,6 @@ import { kycStats } from "@/lib/kyc";
 import { depositStats } from "@/lib/deposits";
 import { withdrawalStats } from "@/lib/withdrawals";
 import { planPortfolioStats } from "@/lib/plans";
-import { users } from "@/db/schema";
 
 export const runtime = "nodejs";
 
@@ -68,26 +68,18 @@ export async function GET(request: Request) {
     if (openTickets > 0) alerts.push(`${openTickets} support ticket(s) are open or pending.`);
     if (users7d > 100) alerts.push(`Unusual signup volume: ${users7d} new users in the last 7 days.`);
 
-    const [recentAudit, recentSignupRows] = await Promise.all([
-      listAuditEvents(db, { limit: 10 }),
-      db
-        .select({
-          id: users.id,
-          email: users.email,
-          status: users.status,
-          createdAt: users.createdAt,
-        })
-        .from(users)
-        .orderBy(desc(users.createdAt))
-        .limit(5),
-    ]);
+    const recentAudit = await listAuditEvents(db, { limit: 10 });
 
-    const recentSignups = recentSignupRows.map((row) => ({
-      id: row.id,
-      email: row.email,
-      status: row.status,
-      createdAt: row.createdAt.toISOString(),
-    }));
+    const systemStats = [
+      { label: "Total users", value: Number(counts?.users ?? 0).toLocaleString(), sub: `${users7d.toLocaleString()} joined in last 7 days`, tone: "default" as const },
+      { label: "KYC pending", value: kycBacklog.toLocaleString(), sub: "Awaiting review", tone: kycBacklog > 0 ? ("gold" as const) : ("up" as const) },
+      { label: "Pending deposits", value: pendingDeposits.toLocaleString(), sub: "Funding requests", tone: pendingDeposits > 0 ? ("gold" as const) : ("default" as const) },
+      { label: "Pending withdrawals", value: pendingWithdrawals.toLocaleString(), sub: "Payout requests", tone: pendingWithdrawals > 0 ? ("gold" as const) : ("default" as const) },
+      { label: "Active plans", value: plans.active.toLocaleString(), sub: "Client plan subscriptions", tone: "up" as const },
+      { label: "Open tickets", value: openTickets.toLocaleString(), sub: `${pendingLoans.toLocaleString()} pending loan applications`, tone: openTickets > 0 ? ("gold" as const) : ("default" as const) },
+      { label: "Trade volume", value: formatCompactMoney(tradeVolumeCents), sub: `Net P&L ${formatCompactMoney(netPnlCents)}`, tone: netPnlCents >= 0 ? ("up" as const) : ("down" as const) },
+      { label: "Ledger integrity", value: ledgerImbalanceCents === 0 ? "Balanced" : formatCompactMoney(ledgerImbalanceCents), sub: ledgerImbalanceCents === 0 ? "Double-entry invariant holds" : "Review required", tone: ledgerImbalanceCents === 0 ? ("up" as const) : ("down" as const) },
+    ];
 
     await recordAudit(db, {
       actorType: "staff",
@@ -123,7 +115,7 @@ export async function GET(request: Request) {
       },
       alerts,
       recentAudit,
-      recentSignups,
+      systemStats,
     });
   } catch (error) {
     return apiError(error);

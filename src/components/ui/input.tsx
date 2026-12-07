@@ -19,8 +19,9 @@ export function Field({
   className,
   id,
   name,
+  children: _children,
   ...props
-}: InputProps) {
+}: InputProps & { children?: ReactNode }) {
   const inputId = id ?? name ?? undefined;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
   return (

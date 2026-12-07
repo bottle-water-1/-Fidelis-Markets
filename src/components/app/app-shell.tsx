@@ -275,9 +275,7 @@ export function AppShell({
                         <Link href="/verify" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg">
                           <Icon name="ShieldCheck" size={15} /> Identity verification
                         </Link>
-                        <Link href="/wallet/connect" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8rem] text-soft hover:bg-white/5 hover:text-fg">
-                          <Icon name="Wallet" size={15} /> Connect wallet
-                        </Link>
+
                         <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[0.8rem] text-rose hover:bg-rose/10">
                           <Icon name="LogOut" size={15} /> Sign out
                         </button>

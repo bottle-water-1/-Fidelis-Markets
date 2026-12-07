@@ -4,23 +4,24 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { getUserSecurityFlags } from "@/lib/client-2fa";
 import { kycStatusForUser } from "@/lib/kyc";
 import { formatDate, formatDateTime } from "@/lib/utils";
+import { ProfileSettingsClient } from "@/components/app/profile-settings-client";
 
 export const metadata: Metadata = { title: "Profile settings" };
 
 export default async function ProfilePage() {
   const user = await requireUser("/profile");
   const db = await getDb();
-  const kycStatus = await kycStatusForUser(db, user.id);
+  const [kycStatus, flags] = await Promise.all([
+    kycStatusForUser(db, user.id),
+    getUserSecurityFlags(db, user.id),
+  ]);
 
   const rows = [
-    { label: "Display name", value: user.displayName || "—" },
-    { label: "First name", value: user.firstName || "—" },
-    { label: "Last name", value: user.lastName || "—" },
     { label: "Email", value: user.email },
     { label: "Username", value: user.username ?? "—" },
-    { label: "Country", value: user.country ?? "—" },
     { label: "Member since", value: formatDate(user.createdAt) },
     { label: "Email verification", value: user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : "Not required" },
   ];
@@ -36,22 +37,37 @@ export default async function ProfilePage() {
           Profile settings
         </h1>
         <p className="mt-1 text-[0.85rem] text-muted">
-          Your account details and verification status. Profile editing and security controls expand in later phases.
+          Manage your account details, password, and security settings.
         </p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
-        <Card>
-          <CardHeader title="Personal information" subtitle="Read-only in Phase 1" icon={<Icon name="UserCog" size={16} />} />
-          <CardBody className="space-y-2.5">
-            {rows.map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-                <span className="shrink-0 text-[0.74rem] text-muted">{row.label}</span>
-                <span className="min-w-0 break-all text-right text-[0.78rem] font-medium text-fg">{row.value}</span>
-              </div>
-            ))}
-          </CardBody>
-        </Card>
+        <div className="space-y-4">
+          <Card>
+            <CardHeader title="Account overview" subtitle="Your account identity" icon={<Icon name="User" size={16} />} />
+            <CardBody className="space-y-2.5">
+              {rows.map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3 border-b border-line/60 pb-2 last:border-0 last:pb-0">
+                  <span className="shrink-0 text-[0.74rem] text-muted">{row.label}</span>
+                  <span className="min-w-0 break-all text-right text-[0.78rem] font-medium text-fg">{row.value}</span>
+                </div>
+              ))}
+            </CardBody>
+          </Card>
+
+          <ProfileSettingsClient
+            user={{
+              displayName: user.displayName,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              username: user.username,
+              country: user.country,
+              phone: (user as any).phone ?? null,
+            }}
+            totpEnabled={Boolean(flags?.totpEnabled)}
+          />
+        </div>
 
         <div className="space-y-4">
           <Card>
@@ -75,10 +91,10 @@ export default async function ProfilePage() {
           </Card>
 
           <Card>
-            <CardHeader title="Security" subtitle="Account protection" icon={<Icon name="Lock" size={16} />} />
+            <CardHeader title="Security tips" subtitle="Keep your account safe" icon={<Icon name="Lock" size={16} />} />
             <CardBody className="space-y-2 text-[0.76rem] text-muted">
-              <p>Password changes, two-factor authentication for clients, and device management are planned for a later hardening phase.</p>
-              <p>Staff accounts already enforce TOTP 2FA in the back office.</p>
+              <p>Use a unique password and enable two-factor authentication for stronger protection.</p>
+              <p>If you notice unusual activity, change your password and contact support.</p>
             </CardBody>
           </Card>
         </div>

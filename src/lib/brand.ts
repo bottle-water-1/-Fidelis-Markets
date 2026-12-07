@@ -65,7 +65,7 @@ export const APP_NAV: NavGroup[] = [
       { label: "Deposit Funds", href: "/wallet/deposit", icon: "ArrowDownToLine" },
       { label: "Withdraw Funds", href: "/wallet/withdraw", icon: "ArrowUpFromLine" },
       { label: "Internal Transfer", href: "/wallet/transfer", icon: "Send" },
-      { label: "Connect Wallet", href: "/wallet/connect", icon: "Wallet" },
+
     ],
   },
   {

@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { assertPlatformOperational, PlatformStatusError } from "@/lib/platform-status";
 import { supportTicketSchema, parseJson } from "@/lib/validation";
 import { createSupportTicket, listUserTickets } from "@/lib/support";
 
@@ -13,9 +14,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   try {
     const db = await getDb();
+    await assertPlatformOperational(db);
     const tickets = await listUserTickets(db, user.id);
     return NextResponse.json({ ok: true, tickets });
   } catch (error) {
+    if (error instanceof PlatformStatusError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+    }
     console.error("support tickets read failed", error);
     return NextResponse.json({ error: "Could not load your tickets." }, { status: 500 });
   }

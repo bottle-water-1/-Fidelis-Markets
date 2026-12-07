@@ -63,7 +63,7 @@ export default async function AdminUsersPage({
         badges={<Badge tone="neutral">{total.toLocaleString()} results</Badge>}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Total accounts" value={stats.total.toLocaleString()} icon={<Icon name="Users" size={17} />} />
         <Stat label="Active" value={stats.active.toLocaleString()} tone="up" icon={<Icon name="CheckCircle2" size={17} />} />
         <Stat label="New this week" value={stats.newThisWeek.toLocaleString()} tone="gold" icon={<Icon name="Sparkles" size={17} />} />
