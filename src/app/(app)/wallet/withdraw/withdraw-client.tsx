@@ -32,7 +32,6 @@ export function WithdrawClient({
   const [notice, setNotice] = useState<string | null>(null);
   const [form, setForm] = useState({ method: "crypto", amount: "100", destination: "", code: "" });
   const [codes, setCodes] = useState<Record<string, string>>({});
-  const [demoCode, setDemoCode] = useState<string | null>(null);
 
   const openCount = withdrawals.filter((w) => w.status === "awaiting_code" || w.status === "pending").length;
   const tradesRemaining = Math.max(0, tradeRequirement.required - tradeRequirement.completed);
@@ -42,7 +41,6 @@ export function WithdrawClient({
     e.preventDefault();
     setError(null);
     setNotice(null);
-    setDemoCode(null);
     startTransition(async () => {
       const response = await fetch("/api/withdrawals", {
         method: "POST",
@@ -60,10 +58,7 @@ export function WithdrawClient({
         return;
       }
       setWithdrawals((prev) => [json.withdrawal, ...prev]);
-      if (json.verificationCode) {
-        setDemoCode(json.verificationCode);
-        setNotice(`Verification code issued: ${json.verificationCode}. Enter it below to move the request to staff review.`);
-      }
+      setNotice("Withdrawal request submitted. When an admin issues your verification code, it will be sent to your email and in-app notifications.");
       setForm({ ...form, amount: "100", destination: "", code: "" });
       router.refresh();
     });
@@ -128,17 +123,10 @@ export function WithdrawClient({
         <Stat label="Total requests" value={String(withdrawals.length)} icon={<Icon name="Receipt" size={17} />} />
       </div>
 
-      {(error || notice || demoCode) && (
+      {(error || notice) && (
         <div className="space-y-2">
           {error && <div className="rounded-xl border border-rose/30 bg-rose/10 px-4 py-3 text-[0.8rem] text-rose">{error}</div>}
           {notice && <div className="rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-[0.8rem] text-teal">{notice}</div>}
-          {demoCode && (
-            <div className="rounded-xl border border-brand/30 bg-brand/[0.08] px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">Verification code</p>
-              <p className="mt-1 tabular font-display text-[1.5rem] font-extrabold tracking-[0.2em] text-fg">{demoCode}</p>
-              <p className="mt-1 text-[0.72rem] text-muted">Use this code to move your request to staff review.</p>
-            </div>
-          )}
         </div>
       )}
 

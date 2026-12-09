@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Reset your password"
-      subtitle="Enter your email address to continue."
+      subtitle="Enter your email address and we’ll send a 6-digit reset code."
       badge="Account recovery"
       footer={
         <>

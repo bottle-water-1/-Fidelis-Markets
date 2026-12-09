@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit";
-import { canExposeDemoSecrets } from "@/lib/demo-mode";
+
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { KycGateError, requireKycFor } from "@/lib/kyc";
 import { notify } from "@/lib/notifications";
@@ -25,7 +25,6 @@ import { WithdrawalError, createWithdrawalRequest, listUserWithdrawals } from "@
 
 export const runtime = "nodejs";
 
-const DEMO_CODE_HINT = "Contact support to obtain your verification code";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -87,18 +86,20 @@ export async function POST(request: Request) {
       userId: user.id,
       type: "withdrawal",
       title: "Withdrawal requested",
-      body: `Your withdrawal of $${(result.request.amountCents / 100).toFixed(2)} has been submitted and awaits code verification.`,
+      body: `Your withdrawal of ${(result.request.amountCents / 100).toFixed(2)} was submitted. A verification code will be sent to your email and notifications when it is issued.`,
+    }, {
+      email: {
+        to: user.email,
+        subject: "Withdrawal request received",
+        text: `Your withdrawal request (${result.request.reference}) for ${(result.request.amountCents / 100).toFixed(2)} was received. You will get a verification code by email when it is issued.`,
+      },
     });
 
-    // The verification code stays hashed in the database. A hint is only
-    // included in the explicit demo sink; live mode never returns code data.
-    const demoHint = (await canExposeDemoSecrets(db)) ? DEMO_CODE_HINT : undefined;
     return NextResponse.json(
       {
         ok: true,
         request: result.request,
         withdrawal: result.request,
-        ...(demoHint ? { demoCodeHint: demoHint } : {}),
       },
       { status: 201 },
     );

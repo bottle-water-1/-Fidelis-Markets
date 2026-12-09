@@ -4,6 +4,8 @@ import { recordAudit } from "@/lib/audit";
 import { requestApproval } from "@/lib/hardening";
 import { parseJson, reviewDecisionSchema } from "@/lib/validation";
 import { DepositError, getDepositRequest, reviewDepositRequest } from "@/lib/deposits";
+import { notify } from "@/lib/notifications";
+import { findUserById } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -80,6 +82,32 @@ export async function POST(
         ledgerTransactionId: deposit.ledgerTransactionId,
       },
     });
+
+    try {
+      const user = await findUserById(db, deposit.userId);
+      if (user?.email) {
+        const approved = parsed.data.decision === "approved";
+        const amount = (deposit.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+        await notify(db, {
+          userId: deposit.userId,
+          type: "deposit",
+          title: approved ? "Deposit approved" : "Deposit rejected",
+          body: approved
+            ? `Your deposit ${deposit.reference} for ${amount} was approved and credited to your account.`
+            : `Your deposit ${deposit.reference} for ${amount} was rejected.${parsed.data.reason ? " Reason: " + parsed.data.reason : ""}`,
+        }, {
+          email: {
+            to: user.email,
+            subject: approved ? "Deposit approved" : "Deposit update",
+            text: approved
+              ? `Your deposit ${deposit.reference} for ${amount} has been approved and credited to your Fidelis Markets account.`
+              : `Your deposit ${deposit.reference} for ${amount} was not approved.${parsed.data.reason ? "\n\nReason: " + parsed.data.reason : ""}\n\nIf you need help, contact support.`,
+          },
+        });
+      }
+    } catch {
+      // best-effort
+    }
 
     return NextResponse.json({ ok: true, deposit });
   } catch (error) {

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const userId = await consumeAuthToken(db, parsed.data.token, "password_reset");
   if (!userId) {
     return NextResponse.json(
-      { error: "Reset link is invalid or has expired." },
+      { error: "Reset code is invalid or has expired." },
       { status: 400 },
     );
   }

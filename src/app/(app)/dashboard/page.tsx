@@ -396,12 +396,27 @@ export default async function DashboardPage({
                   {stats.total} trades · {stats.active} active · all time
                 </span>
               </div>
-              <AreaChart
-                values={chartValues}
-                label="Cumulative realised profit and loss from closed trades"
-                tone={stats.pnlCents >= 0 ? "teal" : "rose"}
-                height={210}
+              <TradingViewWidget
+                scriptSrc={TRADINGVIEW_SCRIPTS.advancedChart}
+                config={{
+                  ...TRADINGVIEW_BASE_CONFIG,
+                  symbol: "COINBASE:BTCUSD",
+                  interval: "60",
+                  range: "1M",
+                  allow_symbol_change: true,
+                  save_image: false,
+                  calendar: false,
+                  hide_side_toolbar: false,
+                  withdateranges: true,
+                  details: true,
+                  theme: "dark",
+                }}
+                height={320}
+                mobileHeight={240}
+                allowFullscreen
+                title="Performance chart"
               />
+              <p className="mt-2 text-[0.68rem] text-muted">Live market chart. Use Enlarge for a landscape view.</p>
             </CardBody>
           </Card>
 
@@ -474,23 +489,23 @@ export default async function DashboardPage({
             </CardBody>
           </Card>
 
-          <div className="relative overflow-hidden rounded-2xl border border-brand/25 bg-[linear-gradient(135deg,rgba(30,52,92,0.55),rgba(9,20,34,0.9))] p-5">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/25 blur-3xl" />
-            <p className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">
-              <Icon name="Wallet" size={14} /> Wallet connection
-            </p>
-            <p className="mt-2 font-display text-[1.05rem] font-bold text-fg">
-              Preview wallet linking
-            </p>
-            <p className="mt-1 text-[0.78rem] leading-relaxed text-muted">
-              Connect a supported wallet address to explore the linking flow. No assets are moved and no signature is requested.
-            </p>
-            <div className="mt-3">
-              <ButtonLink href="/wallet/connect" size="sm" variant="secondary">
-                Connect wallet <Icon name="ArrowRight" size={14} />
-              </ButtonLink>
-            </div>
-          </div>
+          <Card>
+            <CardHeader title="Quick actions" subtitle="Manage your account" />
+            <CardBody className="grid gap-2">
+              <Link href="/wallet/deposit" className="flex items-center justify-between rounded-xl border border-line bg-ink-2/40 px-3 py-2.5 text-[0.8rem] text-soft hover:border-line-2 hover:text-fg">
+                <span className="flex items-center gap-2"><Icon name="ArrowDownToLine" size={15} className="text-teal" /> Deposit funds</span>
+                <Icon name="ChevronRight" size={14} className="text-muted" />
+              </Link>
+              <Link href="/wallet/withdraw" className="flex items-center justify-between rounded-xl border border-line bg-ink-2/40 px-3 py-2.5 text-[0.8rem] text-soft hover:border-line-2 hover:text-fg">
+                <span className="flex items-center gap-2"><Icon name="ArrowUpFromLine" size={15} className="text-gold" /> Withdraw funds</span>
+                <Icon name="ChevronRight" size={14} className="text-muted" />
+              </Link>
+              <Link href="/support" className="flex items-center justify-between rounded-xl border border-line bg-ink-2/40 px-3 py-2.5 text-[0.8rem] text-soft hover:border-line-2 hover:text-fg">
+                <span className="flex items-center gap-2"><Icon name="LifeBuoy" size={15} className="text-brand-soft" /> Contact support</span>
+                <Icon name="ChevronRight" size={14} className="text-muted" />
+              </Link>
+            </CardBody>
+          </Card>
         </div>
       </div>
 

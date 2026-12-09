@@ -3,6 +3,8 @@ import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { recordAudit } from "@/lib/audit";
 import { parseJson, reviewDecisionSchema } from "@/lib/validation";
 import { KycError, getKycApplication, reviewKycApplication } from "@/lib/kyc";
+import { notify } from "@/lib/notifications";
+import { findUserById } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -42,6 +44,31 @@ export async function POST(
       before: before ? { status: before.status } : undefined,
       after: { status: application.status, reason: application.decisionReason },
     });
+
+    try {
+      const user = await findUserById(db, application.userId);
+      if (user?.email) {
+        const approved = parsed.data.decision === "approved";
+        await notify(db, {
+          userId: application.userId,
+          type: "kyc",
+          title: approved ? "Identity verification approved" : "Identity verification update",
+          body: approved
+            ? "Your identity verification was approved."
+            : `Your identity verification was not approved.${parsed.data.reason ? " Reason: " + parsed.data.reason : ""}`,
+        }, {
+          email: {
+            to: user.email,
+            subject: approved ? "KYC approved" : "KYC update",
+            text: approved
+              ? "Your identity verification has been approved. You can now continue using Fidelis Markets features that require verification."
+              : `Your identity verification was not approved.${parsed.data.reason ? "\n\nReason: " + parsed.data.reason : ""}\n\nYou can review your submission and resubmit the required documents.`,
+          },
+        });
+      }
+    } catch {
+      // best-effort
+    }
 
     return NextResponse.json({ ok: true, application });
   } catch (error) {

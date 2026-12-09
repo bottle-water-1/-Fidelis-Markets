@@ -50,12 +50,6 @@ export interface ExecutionProvider {
   markToMarket(symbol: string): number;
 }
 
-export interface WalletProvider {
-  supportedWallets(): Array<{ id: string; name: string }>;
-  connect(walletId: string): Promise<{ address: string; chainId: number }>;
-  signMessage(address: string, message: string): Promise<{ signature: string }>;
-}
-
 export interface NotificationProvider {
   send(input: { userId: string; type: NotificationType; title: string; body?: string; channel: "in_app" | "email" }): Promise<void>;
 }
@@ -141,28 +135,6 @@ export const mockExecutionProvider: ExecutionProvider = {
   },
 };
 
-export const mockWalletProvider: WalletProvider = {
-  supportedWallets: () => [
-    { id: "metamask", name: "MetaMask" },
-    { id: "trust", name: "Trust Wallet" },
-    { id: "coinbase", name: "Coinbase Wallet" },
-    { id: "other", name: "Other WalletConnect wallet" },
-  ],
-  async connect(walletId) {
-    const wallet = this.supportedWallets().find((w) => w.id === walletId);
-    if (!wallet) throw new Error("Unsupported wallet");
-    return {
-      address: `0x${crypto.randomBytes(20).toString("hex").toUpperCase()}`,
-      chainId: 1,
-    };
-  },
-  async signMessage(address, message) {
-    return {
-      signature: `0x${crypto.createHash("sha256").update(`${address}:${message}`).digest("hex")}`,
-    };
-  },
-};
-
 export function notificationProvider(exec: Executor): NotificationProvider {
   return {
     async send({ userId, type, title, body, channel }) {
@@ -185,7 +157,6 @@ export type Providers = {
   kyc: KycProvider;
   marketData: MarketDataProvider;
   execution: ExecutionProvider;
-  wallet: WalletProvider;
   storage: StorageProvider;
 };
 
@@ -196,7 +167,7 @@ export type Providers = {
 export function providers(): Providers {
   if (config.liveMode) {
     throw new Error(
-      "PROVIDER_MODE=live is not configured. Install real payments, KYC, market data, execution, wallet and notification adapters before enabling live mode.",
+      "PROVIDER_MODE=live is not configured. Install real payments, KYC, market data, execution, and notification adapters before enabling live mode.",
     );
   }
   return {
@@ -204,7 +175,6 @@ export function providers(): Providers {
     kyc: mockKycProvider,
     marketData: mockMarketDataProvider,
     execution: mockExecutionProvider,
-    wallet: mockWalletProvider,
     storage: mockStorageProvider,
   };
 }

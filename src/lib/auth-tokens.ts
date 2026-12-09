@@ -7,11 +7,15 @@ export type AuthTokenType = "email_verification" | "password_reset";
 
 const TTL_MS: Record<AuthTokenType, number> = {
   email_verification: 24 * 60 * 60 * 1000,
-  password_reset: 60 * 60 * 1000,
+  password_reset: 15 * 60 * 1000,
 };
 
 function hash(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function generateResetCode(): string {
+  return String(crypto.randomInt(100000, 999999));
 }
 
 /** Creates a one-time token and returns the raw value for delivery to the user. */
@@ -20,7 +24,14 @@ export async function createAuthToken(
   userId: string,
   type: AuthTokenType,
 ): Promise<string> {
-  const token = crypto.randomBytes(32).toString("base64url");
+  // Password reset uses a short 6-digit code delivered by email.
+  // Email verification keeps the long opaque token used in links.
+  const token = type === "password_reset" ? generateResetCode() : crypto.randomBytes(32).toString("base64url");
+  // Invalidate previous unused tokens of the same type so only the latest code works.
+  await db
+    .update(authTokens)
+    .set({ usedAt: new Date() })
+    .where(and(eq(authTokens.userId, userId), eq(authTokens.type, type), isNull(authTokens.usedAt)));
   await db.insert(authTokens).values({
     id: crypto.randomUUID(),
     userId,

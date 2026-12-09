@@ -69,12 +69,24 @@ export async function POST(request: Request, context: Context) {
 
     let notified = false;
     if (!internal && existing.ticket.userId) {
+      let to: string | undefined;
+      try {
+        const { users } = await import("@/db/schema");
+        const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, existing.ticket.userId)).limit(1);
+        to = u?.email;
+      } catch {}
       await notify(db, {
         userId: existing.ticket.userId,
         type: "support",
         title: "Support reply",
         body: `A reply was added to ${existing.ticket.subject}. ${body.slice(0, 240)}`,
-      });
+      }, to ? {
+        email: {
+          to,
+          subject: `Support reply: ${existing.ticket.subject}`,
+          text: `A support reply was added to your ticket "${existing.ticket.subject}".\n\n${body}\n\nSign in to Fidelis Markets to view the full conversation.`,
+        },
+      } : {});
       notified = true;
     }
 

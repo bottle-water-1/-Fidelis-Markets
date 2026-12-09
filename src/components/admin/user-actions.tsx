@@ -167,7 +167,7 @@ export function UserActions({
         }
         setSessions(json.sessions as UserSession[]);
       } catch {
-        if (active) setSessionsError("Network error — please try again.");
+        if (active) setSessionsError("Network error ΓÇö please try again.");
       }
     })();
     return () => {
@@ -194,7 +194,7 @@ export function UserActions({
         setSignalStrength(String(next.signalStrength));
         setTradesRequired(String(next.tradesRequiredForWithdrawal));
       } catch {
-        if (active) setControlsError("Network error — please try again.");
+        if (active) setControlsError("Network error ΓÇö please try again.");
       }
     })();
     return () => {
@@ -418,7 +418,7 @@ export function UserActions({
       `/api/admin/users/${userId}/reset-password`,
       { method: "POST" },
       {
-        success: "Temporary password generated. Copy it now — it will not be shown again.",
+        success: "Temporary password generated. Copy it now ΓÇö it will not be shown again.",
         reason: `Reset password for ${userEmail}`,
         onSuccess: (data) => {
           if (typeof data.password === "string") setTempPassword(data.password);
@@ -509,7 +509,7 @@ export function UserActions({
     { id: "reset", label: "Reset Password", hint: "Generate a one-time temporary password", icon: "Lock" },
     { id: "notify", label: "Notify User dashboard", hint: "Create an in-app notification", icon: "Bell" },
     { id: "email", label: "Send Email", hint: "Record a message in the notification sink", icon: "Mail" },
-    { id: "delete", label: "Delete …", hint: "Anonymize account and preserve audit history", icon: "AlertCircle" },
+    { id: "delete", label: "Delete ΓÇª", hint: "Anonymize account and preserve audit history", icon: "AlertCircle" },
   ];
 
   return (
@@ -518,7 +518,7 @@ export function UserActions({
 
       {panel ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 border-b border-line/70 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 pb-2">
             <button
               type="button"
               onClick={() => setPanel(null)}
@@ -553,7 +553,7 @@ export function UserActions({
                   value={adminNotes}
                   onChange={(event) => setAdminNotes(event.target.value)}
                   maxLength={5000}
-                  placeholder="Compliance context, contact history, review outcomes…"
+                  placeholder="Compliance context, contact history, review outcomesΓÇª"
                 />
               )}
               <Button type="submit" size="sm" loading={action.busy} className="w-full">
@@ -567,13 +567,13 @@ export function UserActions({
               <p className="text-[0.7rem] leading-relaxed text-muted">
                 Profile edits only. Changing email resets verification and signs out the client.
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Field label="First name" value={edit.firstName} onChange={(e) => setEdit({ ...edit, firstName: e.target.value })} maxLength={60} />
                 <Field label="Last name" value={edit.lastName} onChange={(e) => setEdit({ ...edit, lastName: e.target.value })} maxLength={60} />
               </div>
               <Field label="Display name" value={edit.displayName} onChange={(e) => setEdit({ ...edit, displayName: e.target.value })} maxLength={80} />
               <Field label="Email" type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} maxLength={254} />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Field label="Phone" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} maxLength={40} />
                 <Field label="Country" value={edit.country} onChange={(e) => setEdit({ ...edit, country: e.target.value })} maxLength={80} />
               </div>
@@ -586,7 +586,7 @@ export function UserActions({
           {panel === "sessions" && (
             <div className="space-y-3">
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
-                {sessions === null && <p className="text-[0.74rem] text-muted">Loading login activity…</p>}
+                {sessions === null && <p className="text-[0.74rem] text-muted">Loading login activityΓÇª</p>}
                 {sessionsError && <p className="text-[0.74rem] text-rose">{sessionsError}</p>}
                 {sessions?.length === 0 && <p className="text-[0.74rem] text-muted">No client sessions recorded.</p>}
                 {sessions?.map((session) => (
@@ -599,7 +599,7 @@ export function UserActions({
                       {session.userAgent ?? "Unknown device"}
                     </p>
                     <p className="mt-0.5 text-[0.64rem] text-muted">
-                      {formatDateTime(session.createdAt)} · expires {formatDateTime(session.expiresAt)}
+                      {formatDateTime(session.createdAt)} ┬╖ expires {formatDateTime(session.expiresAt)}
                     </p>
                   </div>
                 ))}
@@ -626,8 +626,8 @@ export function UserActions({
           {panel === "credit" && (
             <form onSubmit={adjustBalance} className="space-y-2">
               <Select label="Direction" value={direction} onChange={(event) => setDirection(event.target.value as "credit" | "debit")}>
-                <option value="credit">Credit — add balance</option>
-                <option value="debit">Debit — remove balance</option>
+                <option value="credit">Credit ΓÇö add balance</option>
+                <option value="debit">Debit ΓÇö remove balance</option>
               </Select>
               <Field label="Amount (USD)" type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
               <Field label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="At least 8 characters" maxLength={500} />
@@ -644,7 +644,7 @@ export function UserActions({
             <div className="space-y-3">
               {controlsError && <p className="text-[0.74rem] text-rose">{controlsError}</p>}
               {controls === null && !controlsError && (
-                <p className="text-[0.74rem] text-muted">Loading account controls…</p>
+                <p className="text-[0.74rem] text-muted">Loading account controlsΓÇª</p>
               )}
 
               {controls && panel === "upgradeSignal" && (
@@ -709,7 +709,7 @@ export function UserActions({
                     step={1}
                     value={signalStrength}
                     onChange={(event) => setSignalStrength(event.target.value)}
-                    hint="Display value only — not a performance claim."
+                    hint="Display value only ΓÇö not a performance claim."
                   />
                   <Button type="submit" size="sm" loading={action.busy} className="w-full">
                     <Icon name="Gauge" size={14} /> Save signal strength
@@ -801,10 +801,10 @@ export function UserActions({
 
               <Select label="Asset" value={demoTrade.symbol} onChange={(e) => setDemoTrade({ ...demoTrade, symbol: e.target.value })}>
                 {INSTRUMENTS.map((instrument) => (
-                  <option key={instrument.symbol} value={instrument.symbol}>{instrument.symbol} — {instrument.name}</option>
+                  <option key={instrument.symbol} value={instrument.symbol}>{instrument.symbol} ΓÇö {instrument.name}</option>
                 ))}
               </Select>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Select label="Direction" value={demoTrade.direction} onChange={(e) => setDemoTrade({ ...demoTrade, direction: e.target.value as "buy" | "sell" })}>
                   <option value="buy">Buy</option>
                   <option value="sell">Sell</option>
@@ -814,7 +814,7 @@ export function UserActions({
                   <option value="loss">Loss</option>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Field label="Amount (USD)" type="number" min={10} max={25000} value={demoTrade.amount} onChange={(e) => setDemoTrade({ ...demoTrade, amount: e.target.value })} />
                 <Select label="Leverage" value={demoTrade.leverage} onChange={(e) => setDemoTrade({ ...demoTrade, leverage: e.target.value })}>
                   {[1, 2, 5, 10, 25, 50, 100].map((x) => <option key={x} value={x}>{x}x</option>)}
@@ -834,8 +834,8 @@ export function UserActions({
               <p className="text-[0.68rem] leading-relaxed text-muted">
                 Adds a subscription record for this account.
               </p>
-              <Field label="Plan ID" value={planHistory.planId} onChange={(e) => setPlanHistory({ ...planHistory, planId: e.target.value })} placeholder="p1111111-…" maxLength={120} required />
-              <div className="grid grid-cols-2 gap-2">
+              <Field label="Plan ID" value={planHistory.planId} onChange={(e) => setPlanHistory({ ...planHistory, planId: e.target.value })} placeholder="p1111111-ΓÇª" maxLength={120} required />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Field label="Amount (USD)" type="number" min={1} max={5000000} value={planHistory.amount} onChange={(e) => setPlanHistory({ ...planHistory, amount: e.target.value })} />
                 <Field label="Duration days" type="number" min={1} max={3650} value={planHistory.durationDays} onChange={(e) => setPlanHistory({ ...planHistory, durationDays: e.target.value })} placeholder="Plan default" />
               </div>
@@ -889,7 +889,7 @@ export function UserActions({
               {tempPassword && (
                 <div className="space-y-2 rounded-xl border border-gold/30 bg-gold/[0.06] p-3">
                   <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-gold">
-                    Temporary password — copy now
+                    Temporary password ΓÇö copy now
                   </p>
                   <code className="block break-all text-[0.8rem] font-semibold text-fg">{tempPassword}</code>
                   <Button type="button" size="sm" variant="secondary" onClick={() => void copyPassword()} className="w-full">
@@ -961,7 +961,7 @@ export function UserActions({
           <ButtonLink href={`/admin/users/${userId}`} variant="outline" size="sm" className="w-full">
             <Icon name="Eye" size={14} /> View full profile
           </ButtonLink>
-          <ImpersonateButton userId={userId} label={`Login as … ${userEmail}`} />
+          <ImpersonateButton userId={userId} label={`Login as ΓÇª ${userEmail}`} />
 
           <Link
             href="/admin/audit"

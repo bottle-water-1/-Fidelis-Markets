@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { disburseLoan } from "@/lib/loans";
 import { notify } from "@/lib/notifications";
+import { findUserById } from "@/lib/users";
 import { recordAudit } from "@/lib/audit";
 import { parseJson } from "@/lib/validation";
 import { loanDisburseSchema } from "@/lib/validation-extended";
@@ -50,12 +51,19 @@ export async function POST(request: Request, context: Context) {
       notes: parsed.data.notes,
     });
 
+    const u = await findUserById(db, loan.userId);
     await notify(db, {
       userId: loan.userId,
       type: "loan",
       title: "Loan disbursed",
       body: `Your loan of $${(Number(loan.amountCents) / 100).toFixed(2)} has been disbursed. View your repayment schedule in your account.`,
-    });
+    }, u?.email ? {
+      email: {
+        to: u.email,
+        subject: "Loan disbursed",
+        text: `Your loan of $${(Number(loan.amountCents) / 100).toFixed(2)} has been disbursed. Sign in to Fidelis Markets to view your repayment schedule.`,
+      },
+    } : {});
 
     await recordAudit(db, {
       actorType: "staff",

@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ui/theme-provider";
 import { TranslationBootstrap } from "@/components/i18n/translation-bootstrap";
 import { getLocale } from "@/lib/i18n-server";
 import { themeBootstrapScript } from "@/lib/theme";
+import { TawkChat } from "@/components/support/tawk-chat";
 
 export const metadata: Metadata = {
   title: {
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {children}
             </div>
           </ToastProvider>
+          <TawkChat />
         </ThemeProvider>
       </body>
     </html>

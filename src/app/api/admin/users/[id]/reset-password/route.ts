@@ -48,7 +48,13 @@ export async function POST(request: Request, context: Context) {
       userId: id,
       type: "security",
       title: "Password reset by administrator",
-      body: "An administrator reset your password. All existing sessions were signed out.",
+      body: "An administrator reset your password. All existing sessions were signed out. If you did not expect this, contact support.",
+    }, {
+      email: {
+        to: user.email,
+        subject: "Your password was reset",
+        text: `An administrator reset your Fidelis Markets password.\n\nTemporary password: ${password}\n\nFor security, sign in and change this password immediately. All existing sessions were signed out.`,
+      },
     });
 
     await recordAudit(db, {

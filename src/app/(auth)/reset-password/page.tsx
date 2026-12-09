@@ -14,7 +14,7 @@ export default async function ResetPasswordPage() {
   return (
     <AuthShell
       title="Set a new password"
-      subtitle="Use your one-time code to choose a new password."
+      subtitle="Enter the 6-digit code sent to your email, then choose a new password."
       badge="Account recovery"
       footer={
         <>

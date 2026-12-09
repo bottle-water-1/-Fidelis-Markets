@@ -4,6 +4,8 @@ import { recordAudit } from "@/lib/audit";
 import { requestApproval } from "@/lib/hardening";
 import { parseJson, reviewDecisionSchema } from "@/lib/validation";
 import { WithdrawalError, getWithdrawalRequest, reviewWithdrawalRequest } from "@/lib/withdrawals";
+import { notify } from "@/lib/notifications";
+import { findUserById } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -80,6 +82,32 @@ export async function POST(
         settleTransactionId: withdrawal.settleTransactionId,
       },
     });
+
+    try {
+      const user = await findUserById(db, withdrawal.userId);
+      if (user?.email) {
+        const approved = parsed.data.decision === "approved";
+        const amount = (withdrawal.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+        await notify(db, {
+          userId: withdrawal.userId,
+          type: "withdrawal",
+          title: approved ? "Withdrawal approved" : "Withdrawal rejected",
+          body: approved
+            ? `Your withdrawal ${withdrawal.reference} for ${amount} was approved and is being processed.`
+            : `Your withdrawal ${withdrawal.reference} for ${amount} was rejected.${parsed.data.reason ? " Reason: " + parsed.data.reason : ""}`,
+        }, {
+          email: {
+            to: user.email,
+            subject: approved ? "Withdrawal approved" : "Withdrawal update",
+            text: approved
+              ? `Your withdrawal ${withdrawal.reference} for ${amount} has been approved and is being processed.`
+              : `Your withdrawal ${withdrawal.reference} for ${amount} was not approved.${parsed.data.reason ? "\n\nReason: " + parsed.data.reason : ""}\n\nIf you need help, contact support.`,
+          },
+        });
+      }
+    } catch {
+      // best-effort
+    }
 
     return NextResponse.json({ ok: true, withdrawal });
   } catch (error) {

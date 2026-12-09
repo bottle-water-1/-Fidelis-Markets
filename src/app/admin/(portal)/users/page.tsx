@@ -149,6 +149,7 @@ export default async function AdminUsersPage({
                               {u.displayName || u.email}
                             </span>
                             <span className="block break-all text-[0.68rem] text-muted">{u.email}</span>
+                            <span className="mt-0.5 block text-[0.64rem] text-muted/80 sm:hidden">Joined {formatDate(u.createdAt)}</span>
                           </span>
                         </Link>
                       </td>

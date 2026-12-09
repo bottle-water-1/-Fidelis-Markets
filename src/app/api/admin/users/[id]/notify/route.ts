@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, enforceStepUp, guardApi } from "@/lib/admin-api";
 import { recordAudit } from "@/lib/audit";
 import { SecurityError } from "@/lib/hardening";
-import { notificationProvider } from "@/lib/providers";
+import { notify } from "@/lib/notifications";
 import { findUserById } from "@/lib/users";
 import { firstIssue } from "@/lib/validation";
 
@@ -44,20 +44,19 @@ export async function POST(request: Request, context: Context) {
     if (!user) throw new SecurityError("not_found", "User not found.");
 
     const { channel, title, body: message } = parsed.data;
-    await notificationProvider(db).send({
+    await notify(db, {
       userId: id,
       type: channel === "email" ? "support" : "security",
-      title: channel === "email" ? `Email: ${title}` : title,
+      title,
       body: message,
-      channel,
-    });
+    }, channel === "email" ? { email: { to: user.email, subject: title, text: message } } : {});
 
     await recordAudit(db, {
       actorType: "staff",
       actorId: staff.id,
       actorEmail: staff.email,
       actorRole: staff.role,
-      action: channel === "email" ? "admin.user_email_queued" : "admin.user_notified",
+      action: channel === "email" ? "admin.user_email_sent" : "admin.user_notified",
       targetType: "user",
       targetId: id,
       ip,
@@ -69,7 +68,7 @@ export async function POST(request: Request, context: Context) {
       channel,
       message:
         channel === "email"
-          ? "Email recorded in the notification sink."
+          ? "Email sent (when mail is configured) and notification recorded."
           : "Dashboard notification created.",
     });
   } catch (error) {

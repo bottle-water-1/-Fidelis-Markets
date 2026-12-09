@@ -225,7 +225,13 @@ export function AppShell({
               <p className="text-[0.64rem] text-muted">{BRAND.name}</p>
             </div>
 
-            <div className="ml-auto flex min-w-0 items-center gap-2.5">
+            <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <div className="mr-0.5 min-w-0 rounded-xl border border-line bg-ink-2/70 px-2.5 py-1.5 sm:px-3 xl:hidden">
+                <p className="text-[0.52rem] uppercase tracking-[0.12em] text-muted sm:text-[0.58rem]">Balance</p>
+                <p className="tabular truncate text-[0.74rem] font-bold text-fg sm:text-[0.82rem]">
+                  {formatMoney(balanceCents)}
+                </p>
+              </div>
               <ThemeToggle />
               <QuickSearch />
               <div className="hidden rounded-xl border border-line bg-ink-2/70 px-3 py-1.5 text-right xl:block">

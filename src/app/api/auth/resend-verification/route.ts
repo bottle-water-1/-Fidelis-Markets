@@ -11,6 +11,7 @@ import { parseJson } from "@/lib/validation";
 import { resendVerificationSchema } from "@/lib/validation-extended";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
+import { BRAND } from "@/lib/brand";
 
 export const runtime = "nodejs";
 
@@ -32,8 +33,8 @@ export async function POST(request: Request) {
 
   const db = await getDb();
   const user = await findUserByEmail(db, email);
-  // In demo mode no email is sent, so the freshly issued token is returned to
-  // the verification screen. Production deployments must not expose it.
+  // In explicit demo/dev-sink mode the token may be returned to the screen for local testing.
+  // Production deployments must not expose it.
   let issuedToken: string | undefined;
 
   if (user && user.status === "pending_verification") {
@@ -56,13 +57,15 @@ export async function POST(request: Request) {
       userId: user.id,
       type: "verification",
       title: "Verify your email",
-      body: demo
-        ? `Use this one-time token to verify your email address: ${token}`
-        : "If that account is pending verification, a new email has been sent.",
+      body: "A new email verification code was sent to your email address. It expires in 24 hours.",
+    }, {
+      email: {
+        to: user.email,
+        subject: `${BRAND.name} email verification code`,
+        text: `Your ${BRAND.name} email verification code is:\n\n${token}\n\nEnter this code on the verification page to activate your account. This code expires in 24 hours. If you did not request this, you can ignore this message.`,
+      },
     });
-    if (demo) {
-      logger.info("auth.resend_verification.dev_sink", { userId: user.id });
-    }
+    logger.info("auth.resend_verification.issued", { userId: user.id, demo });
     await recordAudit(db, {
       actorType: "user",
       actorId: user.id,

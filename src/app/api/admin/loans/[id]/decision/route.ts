@@ -6,6 +6,8 @@ import { parseJson, reviewDecisionSchema } from "@/lib/validation";
 import { reviewLoan } from "@/lib/loans";
 import { requestApproval } from "@/lib/hardening";
 import { recordAudit } from "@/lib/audit";
+import { notify } from "@/lib/notifications";
+import { findUserById } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -23,7 +25,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
 
   try {
     const [loan] = await db
-      .select({ id: loanApplications.id })
+      .select({ id: loanApplications.id, userId: loanApplications.userId })
       .from(loanApplications)
       .where(eq(loanApplications.id, id))
       .limit(1);
@@ -75,6 +77,30 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       ip,
       after: { decision: parsed.data.decision },
     });
+    try {
+      if (loan?.userId) {
+        const user = await findUserById(db, loan.userId);
+        if (user?.email) {
+          const approved = parsed.data.decision === "approved";
+          await notify(db, {
+            userId: loan.userId,
+            type: "loan",
+            title: approved ? "Loan approved" : "Loan update",
+            body: approved
+              ? "Your loan application was approved."
+              : `Your loan application was not approved.${parsed.data.reason ? " Reason: " + parsed.data.reason : ""}`,
+          }, {
+            email: {
+              to: user.email,
+              subject: approved ? "Loan approved" : "Loan update",
+              text: approved
+                ? "Your loan application has been approved."
+                : `Your loan application was not approved.${parsed.data.reason ? "\n\nReason: " + parsed.data.reason : ""}`,
+            },
+          });
+        }
+      }
+    } catch {}
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof Error) {

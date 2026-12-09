@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { asc } from "drizzle-orm";
-import { AdminEmpty, AdminPageHeader, AdminSection } from "@/components/admin/admin-ui";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { Badge } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { instruments } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { titleCase } from "@/lib/utils";
+import { InstrumentsManager } from "./instruments-manager";
 
 export const metadata: Metadata = { title: "Instruments" };
 
@@ -18,7 +18,7 @@ export default async function AdminInstrumentsPage() {
     .select()
     .from(instruments)
     .orderBy(asc(instruments.assetClass), asc(instruments.symbol))
-    .limit(200);
+    .limit(500);
   const enabled = rows.filter((row) => row.enabled).length;
 
   return (
@@ -26,7 +26,7 @@ export default async function AdminInstrumentsPage() {
       <AdminPageHeader
         eyebrow="Market catalog"
         title="Instruments"
-        description="Symbols and base prices in the instrument catalog."
+        description="Add, edit, enable/disable, or remove symbols in the market catalog."
         badges={<Badge tone="gold" dot>Market prices</Badge>}
       />
 
@@ -36,45 +36,7 @@ export default async function AdminInstrumentsPage() {
         <Stat label="Disabled" value={rows.length - enabled} tone="gold" icon={<Icon name="PauseCircle" size={17} />} />
       </div>
 
-      <AdminSection
-        title="Symbol directory"
-        subtitle="Manage availability from the trading API; history is preserved when a symbol is disabled."
-        icon={<Icon name="CandlestickChart" size={16} />}
-        bodyClassName="px-0 pb-0"
-      >
-        {rows.length === 0 ? (
-          <AdminEmpty icon="BarChart3" title="No instruments configured" description="Seed the catalog to populate the market." />
-        ) : (
-          <div className="min-w-0 max-w-full overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-[0.76rem]">
-              <thead className="border-b border-line/70 text-[0.66rem] uppercase tracking-[0.12em] text-muted">
-                <tr>
-                  <th className="px-5 py-3">Symbol</th>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-5 py-3">Class</th>
-                  <th className="px-5 py-3">Base price</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/50">
-                {rows.map((row) => (
-                  <tr key={row.symbol} className="text-soft transition-colors hover:bg-white/[0.02]">
-                    <td className="px-5 py-3 font-mono font-semibold text-fg">{row.symbol}</td>
-                    <td className="px-5 py-3">{row.name}</td>
-                    <td className="px-5 py-3 text-muted">{titleCase(row.assetClass)}</td>
-                    <td className="px-5 py-3 tabular">{row.basePrice}</td>
-                    <td className="px-5 py-3">
-                      <Badge tone={row.enabled ? "teal" : "neutral"} dot>
-                        {row.enabled ? "Enabled" : "Disabled"}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </AdminSection>
+      <InstrumentsManager initial={rows.map((r) => ({ symbol: r.symbol, name: r.name, assetClass: r.assetClass, basePrice: String(r.basePrice), decimals: r.decimals, enabled: r.enabled }))} />
     </div>
   );
 }

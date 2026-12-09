@@ -12,6 +12,7 @@ const STORAGE_KEY = "fm_pending_password_reset";
 
 export function ResetPasswordForm() {
   const [token, setToken] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
@@ -27,21 +28,21 @@ export function ResetPasswordForm() {
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
       if (!raw) return;
-      const pending = JSON.parse(raw) as { token?: string };
-      if (typeof pending.token === "string" && pending.token) {
-        setToken(pending.token);
-        setNotice("Your one-time reset code is ready below.");
+      const pending = JSON.parse(raw) as { email?: string };
+      if (typeof pending.email === "string" && pending.email) {
+        setEmail(pending.email);
+        setNotice("Enter the 6-digit code sent to your email.");
       }
     } catch {
-      // Ignore malformed recovery state; manual code entry still works.
+      // Ignore malformed recovery state; manual entry still works.
     }
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (token.trim().length < 20) {
-      setError("Enter the one-time reset code.");
+    if (!/^\d{6}$/.test(token.trim())) {
+      setError("Enter the 6-digit reset code from your email.");
       return;
     }
     if (issues.length > 0) {
@@ -106,14 +107,22 @@ export function ResetPasswordForm() {
         </div>
       )}
 
+      {email && (
+        <p className="rounded-xl border border-line bg-ink-2/50 px-3.5 py-2.5 text-[0.78rem] text-muted">
+          Resetting password for <span className="font-medium text-soft">{email}</span>
+        </p>
+      )}
+
       <Field
-        label="One-time reset code"
+        label="6-digit reset code"
         name="token"
-        placeholder="Enter the code from your reset message"
+        inputMode="numeric"
+        placeholder="Enter the 6-digit code"
         icon={<Icon name="ShieldCheck" size={16} />}
         value={token}
-        onChange={(e) => setToken(e.target.value)}
+        onChange={(e) => setToken(e.target.value.replace(/\D/g, "").slice(0, 6))}
         required
+        maxLength={6}
       />
 
       <div>
@@ -192,9 +201,9 @@ export function ResetPasswordForm() {
       </Button>
 
       <p className="text-center text-[0.72rem] text-muted">
-        Need a new code?{" "}
+        Didn't get a code?{" "}
         <Link href="/forgot-password" className="text-brand-soft hover:underline">
-          Start again
+          Send a new one
         </Link>
       </p>
     </form>

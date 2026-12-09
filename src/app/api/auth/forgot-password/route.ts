@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { canExposeDemoSecrets } from "@/lib/demo-mode";
 import { createAuthToken } from "@/lib/auth-tokens";
 import { findUserByEmail } from "@/lib/users";
 import { notify } from "@/lib/notifications";
@@ -31,31 +30,22 @@ export async function POST(request: Request) {
   const db = await getDb();
   const user = await findUserByEmail(db, email);
 
-  let resetToken: string | undefined;
-
   if (user) {
-    const token = await createAuthToken(db, user.id, "password_reset");
-    const exposeToken = await canExposeDemoSecrets(db);
-    const site = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://fidelismarkets.com").replace(/\/$/, "");
-    const resetUrl = `${site}/reset-password?token=${encodeURIComponent(token)}`;
+    const code = await createAuthToken(db, user.id, "password_reset");
     await notify(db, {
       userId: user.id,
       type: "security",
-      title: "Reset your password",
-      body: exposeToken
-        ? `Use this one-time token to reset your password: ${token}`
-        : "We received a request to reset your password. Use the link sent to your email to continue.",
+      title: "Password reset code",
+      body: "A 6-digit password reset code was sent to your email. It expires in 15 minutes.",
     }, {
       email: {
         to: user.email,
-        subject: "Reset your password",
-        text: `We received a request to reset your Fidelis Markets password.\n\nReset link: ${resetUrl}\n\nIf you did not request this, you can ignore this message.`,
+        subject: "Your password reset code",
+        text: `Your Fidelis Markets password reset code is: ${code}\n\nThis code expires in 15 minutes. If you did not request this, you can ignore this message.`,
       },
     });
-    if (exposeToken) {
-      logger.info("auth.forgot_password.dev_sink", { userId: user.id, resetUrl });
-      resetToken = token;
-    }
+    // Server-side log only (never returned to the client).
+    logger.info("auth.forgot_password.code_issued", { userId: user.id });
     await recordAudit(db, {
       actorType: "user",
       actorId: user.id,
@@ -67,7 +57,6 @@ export async function POST(request: Request) {
     });
   }
 
-  // Never reveal whether the address is registered; the token is only handed
-  // to the caller when local mock mode allows one-time secrets to be shown.
-  return NextResponse.json(resetToken ? { ok: true, resetToken } : { ok: true });
+  // Never reveal whether the address is registered and never return the code.
+  return NextResponse.json({ ok: true });
 }

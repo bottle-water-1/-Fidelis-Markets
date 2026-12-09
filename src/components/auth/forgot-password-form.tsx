@@ -32,16 +32,13 @@ export function ForgotPasswordForm() {
         setError(data.error ?? "We could not start password recovery");
         return;
       }
-      // Carry the one-time code in session storage so it never lands in the URL.
-      if (typeof data.resetToken === "string" && data.resetToken) {
-        sessionStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ email: email.trim(), token: data.resetToken }),
-        );
-        router.push("/reset-password");
-        return;
-      }
-      setNotice("If that account matches this email, reset instructions have been issued.");
+      // Remember the email locally for context; the code is never returned or stored.
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ email: email.trim(), issuedAt: Date.now() }),
+      );
+      setNotice("If an account exists for that email, a 6-digit reset code has been sent. Enter it on the next page to set a new password.");
+      router.push("/reset-password");
     } catch {
       setError("Network error — please try again");
     } finally {
@@ -59,7 +56,7 @@ export function ForgotPasswordForm() {
       )}
       {notice && (
         <div className="flex items-start gap-2 rounded-xl border border-teal/30 bg-teal/10 px-3.5 py-3 text-[0.8rem] text-teal">
-          <Icon name="ShieldCheck" size={16} className="mt-0.5 shrink-0" />
+          <Icon name="CheckCircle2" size={16} className="mt-0.5 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
@@ -77,13 +74,15 @@ export function ForgotPasswordForm() {
       />
 
       <Button type="submit" size="lg" className="w-full" loading={loading}>
-        Continue <Icon name="ArrowRight" size={17} />
+        Send reset code <Icon name="ArrowRight" size={17} />
       </Button>
 
       <p className="text-center text-[0.72rem] text-muted">
-        <Link href="/login" className="text-brand-soft hover:underline">
-          Back to sign in
+        Already have a code?{" "}
+        <Link href="/reset-password" className="text-brand-soft hover:underline">
+          Enter it here
         </Link>
+        .
       </p>
     </form>
   );
