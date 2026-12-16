@@ -33,30 +33,9 @@
   --scrollbar-track: #05080f;
   --scrollbar-thumb: #1b283f;
   --scrollbar-thumb-hover: #26395a;
-  --glass-top: rgba(18, 27, 43, 0.82);
-  --glass-bottom: rgba(9, 14, 24, 0.86);
-  --glass-border: rgba(120, 155, 210, 0.14);
-  --panel-inset: rgba(255, 255, 255, 0.04);
-  --panel-shadow: rgba(0, 0, 0, 0.9);
-  --ring-brand: rgba(79, 140, 255, 0.25);
-  --grid-line: rgba(120, 155, 210, 0.06);
-  --divider: rgba(120, 155, 210, 0.25);
-  --gradient-1: #ffffff;
-  --gradient-2: #cfe0ff;
-  --gold-gradient-1: #fff3d6;
-  --gold-gradient-end: #b98b3e;
   --shimmer: rgba(255, 255, 255, 0.08);
   --hover-surface: rgba(255, 255, 255, 0.05);
   --qr-surface: #ffffff;
-
-  /* Dark landing surfaces keep the original navy gradients. */
-  --surface-plan-start: rgba(18, 27, 43, 0.7);
-  --surface-plan-end: rgba(9, 14, 24, 0.9);
-  --surface-security-start: rgba(20, 32, 52, 0.9);
-  --surface-security-end: rgba(7, 11, 20, 0.95);
-  --surface-cta-start: rgba(30, 52, 92, 0.7);
-  --surface-cta-mid: rgba(9, 20, 34, 0.9);
-  --surface-cta-end: rgba(12, 44, 40, 0.7);
 }
 
 [data-theme="light"] {
@@ -85,30 +64,9 @@
   --scrollbar-track: #e9eef6;
   --scrollbar-thumb: #c4d0e0;
   --scrollbar-thumb-hover: #a9b8cd;
-  --glass-top: rgba(255, 255, 255, 0.94);
-  --glass-bottom: rgba(244, 247, 251, 0.94);
-  --glass-border: rgba(11, 18, 32, 0.08);
-  --panel-inset: rgba(255, 255, 255, 0.7);
-  --panel-shadow: rgba(15, 23, 42, 0.14);
-  --ring-brand: rgba(31, 95, 214, 0.22);
-  --grid-line: rgba(31, 95, 214, 0.08);
-  --divider: rgba(31, 95, 214, 0.18);
-  --gradient-1: #0b1220;
-  --gradient-2: #1f5fd6;
-  --gold-gradient-1: #6b4610;
-  --gold-gradient-end: #9a6a1f;
   --shimmer: rgba(11, 18, 32, 0.05);
   --hover-surface: rgba(11, 18, 32, 0.05);
   --qr-surface: #ffffff;
-
-  /* Light landing surfaces use the same accent on brighter, readable panels. */
-  --surface-plan-start: rgba(255, 255, 255, 0.98);
-  --surface-plan-end: rgba(233, 240, 252, 0.94);
-  --surface-security-start: rgba(244, 248, 255, 0.98);
-  --surface-security-end: rgba(226, 237, 255, 0.94);
-  --surface-cta-start: rgba(237, 244, 255, 0.98);
-  --surface-cta-mid: rgba(214, 230, 255, 0.94);
-  --surface-cta-end: rgba(226, 246, 239, 0.96);
 }
 
 @theme inline {
@@ -131,38 +89,15 @@
 }
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
 
   --animate-marquee: marquee 38s linear infinite;
-  --animate-marquee-slow: marquee 70s linear infinite;
-  --animate-float: float 10s ease-in-out infinite;
-  --animate-float-slow: float 16s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-spin-slow: spin 16s linear infinite;
 }
 
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
-}
-@keyframes float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(0, -18px, 0) scale(1.03); }
-}
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(34, 211, 167, 0.45); }
-  70% { box-shadow: 0 0 0 10px rgba(34, 211, 167, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(34, 211, 167, 0); }
-}
-@keyframes shimmer {
-  from { background-position: -200% 0; }
-  to { background-position: 200% 0; }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes draw {
   from { stroke-dashoffset: 1200; }
@@ -270,74 +205,6 @@ button {
     letter-spacing: -0.02em;
   }
 
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      var(--gradient-1) 0%,
-      var(--gradient-2) 40%,
-      var(--color-brand-soft) 70%,
-      var(--color-teal) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .text-gradient-gold {
-    background: linear-gradient(
-      100deg,
-      var(--gold-gradient-1) 0%,
-      var(--color-gold) 60%,
-      var(--gold-gradient-end) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .glass {
-    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(14px);
-  }
-  .panel-glow {
-    box-shadow:
-      0 1px 0 var(--panel-inset) inset,
-      0 30px 80px -40px var(--panel-shadow);
-  }
-
-  /* Landing-page surfaces that previously hardcoded dark gradients. */
-  .surface-plan {
-    background: linear-gradient(180deg, var(--surface-plan-start), var(--surface-plan-end));
-  }
-  .surface-security {
-    background: linear-gradient(135deg, var(--surface-security-start), var(--surface-security-end));
-  }
-  .surface-cta {
-    background: linear-gradient(
-      120deg,
-      var(--surface-cta-start) 0%,
-      var(--surface-cta-mid) 45%,
-      var(--surface-cta-end) 100%
-    );
-  }
-
-  .ring-glow {
-    box-shadow: 0 0 0 1px var(--ring-brand), 0 0 40px -8px var(--ring-brand);
-  }
-  .grid-bg {
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
-  }
-  .noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-    opacity: 0.035;
-  }
-  .divider-gradient {
-    background: linear-gradient(90deg, transparent, var(--divider), transparent);
-  }
   .marquee-track {
     width: max-content;
     animation: var(--animate-marquee);
@@ -345,18 +212,6 @@ button {
   .marquee-track:hover {
     animation-play-state: paused;
   }
-  .rise {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .stagger > * {
-    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .stagger > *:nth-child(1) { animation-delay: 0.05s; }
-  .stagger > *:nth-child(2) { animation-delay: 0.12s; }
-  .stagger > *:nth-child(3) { animation-delay: 0.19s; }
-  .stagger > *:nth-child(4) { animation-delay: 0.26s; }
-  .stagger > *:nth-child(5) { animation-delay: 0.33s; }
-  .stagger > *:nth-child(6) { animation-delay: 0.4s; }
 
   .draw-line {
     stroke-dasharray: 1200;
@@ -364,11 +219,6 @@ button {
   }
   .tabular {
     font-variant-numeric: tabular-nums;
-  }
-  .shimmer {
-    background: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
-    background-size: 200% 100%;
-    animation: var(--animate-shimmer);
   }
 
   .signal-fill {

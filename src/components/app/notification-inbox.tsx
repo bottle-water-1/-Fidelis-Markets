@@ -165,7 +165,7 @@ export function NotificationInbox({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-panel/80 panel-glow">
+    <div className="overflow-hidden rounded-xl border border-line bg-panel">
       <div className="flex flex-col gap-3 border-b border-line px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {FILTERS.map((entry) => {

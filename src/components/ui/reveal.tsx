@@ -25,7 +25,7 @@ export function Reveal({
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease }}
+      transition={{ duration: 0.5, delay, ease }}
     >
       {children}
     </motion.div>
@@ -39,7 +39,7 @@ export const staggerParent: Variants = {
 
 export const staggerChild: Variants = {
   hidden: { opacity: 0, y: 22 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } },
 };
 
 export function Stagger({

@@ -30,7 +30,7 @@ export function ViewAsBanner({ displayName, email }: { displayName: string; emai
   }
 
   return (
-    <div className="border-b border-amber-400/40 bg-[linear-gradient(90deg,rgba(245,158,11,0.22),rgba(245,158,11,0.08))]">
+    <div className="border-b border-amber-400/40 bg-amber-400/15">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-400/20 text-amber-200">
           <Icon name="Eye" size={17} />

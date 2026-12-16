@@ -66,7 +66,7 @@ function AdminNav({
       </div>
 
       <nav aria-label="Admin navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-2 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted/70">
+        <p className="px-3 pb-2 text-xs font-medium text-muted">
           Operations
         </p>
         {items.map((item) => {
@@ -86,7 +86,7 @@ function AdminNav({
               )}
             >
               {active && (
-                <span className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-[linear-gradient(180deg,#4f8cff,#22d3a7)]" />
+                <span className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-brand" />
               )}
               <Icon
                 name={item.icon}
@@ -227,7 +227,7 @@ export function AdminShell({
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[linear-gradient(140deg,#ff9db0,#ff5c7a)] text-[0.68rem] font-bold text-[#2a0710]">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-[0.68rem] font-bold text-white">
                     {initials(staff.name) || "FM"}
                   </span>
                   <span className="hidden max-w-[120px] truncate text-[0.78rem] font-medium text-soft sm:block">

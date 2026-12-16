@@ -2,7 +2,7 @@ export const BRAND = {
   name: "Fidelis Markets",
   short: "Fidelis",
   monogram: "FM",
-  tagline: "Trade. Invest. Grow.",
+  tagline: "Trading and investment workspace",
   descriptor: "Global multi-asset trading & investment platform",
   supportEmail: "support@fidelismarkets.com",
   legalName: "Fidelis Markets Ltd.",

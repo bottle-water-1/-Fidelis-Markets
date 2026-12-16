@@ -390,7 +390,7 @@ export const depositRequests = pgTable(
     index("deposit_requests_status_idx").on(table.status, table.createdAt),
     check(
       "deposit_requests_method_check",
-      sql`${table.method} in ('bank_transfer', 'usdt_trc20', 'usdt_erc20', 'bitcoin', 'ethereum')`,
+      sql`${table.method} in ('usdt_trc20', 'usdt_erc20', 'bitcoin', 'ethereum')`,
     ),
     check(
       "deposit_requests_status_check",
@@ -440,9 +440,10 @@ export const withdrawalRequests = pgTable(
     uniqueIndex("withdrawal_requests_reference_key").on(table.reference),
     index("withdrawal_requests_user_idx").on(table.userId, table.createdAt),
     index("withdrawal_requests_status_idx").on(table.status, table.createdAt),
+    // crypto is a legacy rail kept readable for existing rows.
     check(
       "withdrawal_requests_method_check",
-      sql`${table.method} in ('bank_transfer', 'crypto')`,
+      sql`${table.method} in ('crypto', 'usdt_trc20', 'usdt_erc20', 'bitcoin', 'ethereum')`,
     ),
     check(
       "withdrawal_requests_status_check",

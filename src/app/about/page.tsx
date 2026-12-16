@@ -3,7 +3,6 @@ import {
   PublicFeatureCard,
   PublicPage,
   PublicSection,
-  StatStrip,
 } from "@/components/marketing/public-page";
 
 export const metadata: Metadata = {
@@ -67,14 +66,7 @@ export default function AboutPage() {
       </PublicSection>
 
       <PublicSection id="security" title="How the workspace is structured">
-        <StatStrip
-          items={[
-            { label: "Access", value: "Role-based" },
-            { label: "Records", value: "Double-entry" },
-            { label: "History", value: "Auditable" },
-          ]}
-        />
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <PublicFeatureCard
             title="Separate surfaces"
             description="Client tools and staff operations live in distinct areas with their own authentication and permissions."

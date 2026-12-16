@@ -77,7 +77,7 @@ export default async function AdminDepositsPage({
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-[0.88rem] font-semibold text-fg">{formatMoney(request.amountCents)}</p>
                         <StatusPill status={request.status} />
-                        <span className="rounded-md border border-line px-1.5 py-0.5 text-[0.62rem] font-medium uppercase tracking-wide text-muted">
+                        <span className="rounded-md border border-line px-1.5 py-0.5 text-xs text-muted">
                           {DEPOSIT_METHOD_LABELS[request.method] ?? request.method.replace(/_/g, " ")}
                         </span>
                         {duplicates > 1 && (

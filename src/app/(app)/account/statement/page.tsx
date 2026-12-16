@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { listUserTransactions, userCashBalanceCents } from "@/lib/ledger";
 import { listUserDeposits } from "@/lib/deposits";
 import { listUserWithdrawals } from "@/lib/withdrawals";
-import { formatDateTime, formatMoney, titleCase } from "@/lib/utils";
+import { formatDateTime, formatMoney, transactionTypeLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Account statement" };
 
@@ -65,7 +65,7 @@ export default async function StatementPage() {
                   {transactions.map((tx) => (
                     <tr key={tx.id}>
                       <td className="px-5 py-2.5 text-[0.74rem] text-soft">{formatDateTime(tx.createdAt)}</td>
-                      <td className="px-3 py-2.5 text-[0.76rem] font-medium text-fg">{titleCase(tx.type)}</td>
+                      <td className="px-3 py-2.5 text-[0.76rem] font-medium text-fg">{transactionTypeLabel(tx.type)}</td>
                       <td className="px-3 py-2.5 text-[0.72rem] text-muted">{tx.reference ?? tx.memo ?? "—"}</td>
                       <td className={`px-5 py-2.5 text-right tabular text-[0.78rem] font-semibold ${tx.amountCents >= 0 ? "text-teal" : "text-rose"}`}>
                         {tx.amountCents >= 0 ? "+" : "−"}{formatMoney(Math.abs(tx.amountCents))}

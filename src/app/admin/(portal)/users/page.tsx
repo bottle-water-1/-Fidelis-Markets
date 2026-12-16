@@ -141,7 +141,7 @@ export default async function AdminUsersPage({
                     <tr key={u.id} className="group transition-colors hover:bg-white/[0.02]">
                       <td className="px-5 py-3">
                         <Link href={`/admin/users/${u.id}`} className="flex items-center gap-3">
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[linear-gradient(140deg,rgba(92,149,255,0.35),rgba(34,211,167,0.35))] text-[0.64rem] font-bold text-white ring-1 ring-white/10">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/15 text-[0.64rem] font-bold text-brand-soft ring-1 ring-brand/25">
                             {(u.displayName || u.email).slice(0, 2).toUpperCase()}
                           </span>
                           <span className="min-w-0">

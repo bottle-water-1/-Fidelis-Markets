@@ -180,7 +180,7 @@ export function DetailRow({ label, value }: { label: string; value: ReactNode })
 export function StatusPill({ status }: { status: string }) {
   const tone = /approved|active|operational|verified|resolved|paid|disbursed|settled/.test(status)
     ? ("teal" as const)
-    : /rejected|suspended|closed|failed|expired|imbalance/.test(status)
+    : /rejected|suspended|closed|failed|expired|imbalance|cancelled/.test(status)
       ? ("rose" as const)
       : /pending|awaiting|review|in_review|submitted|open/.test(status)
         ? ("gold" as const)

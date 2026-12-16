@@ -82,7 +82,7 @@ export function CreateStaffForm() {
             type="email"
             value={form.email}
             onChange={(e) => set("email", e.target.value)}
-            placeholder="admin2@fidelismarkets.demo"
+            placeholder="admin2@fidelismarkets.com"
             className={inputCls}
             required
           />

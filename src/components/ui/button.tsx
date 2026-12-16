@@ -6,22 +6,17 @@ type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "gold"
 type Size = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink disabled:pointer-events-none disabled:opacity-50";
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink disabled:pointer-events-none disabled:opacity-50 disabled:hover:transform-none";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-[linear-gradient(135deg,#5c95ff_0%,#3f7bf0_55%,#2f6ae0_100%)] text-white shadow-[0_12px_30px_-12px_rgba(79,140,255,0.85)] hover:shadow-[0_16px_40px_-12px_rgba(79,140,255,1)] hover:brightness-110 active:scale-[0.985]",
-  secondary:
-    "bg-panel-2 text-fg ring-1 ring-line hover:bg-panel-3 hover:ring-line-2 active:scale-[0.985]",
-  ghost: "text-soft hover:bg-white/5 hover:text-fg",
+  primary: "bg-brand text-white hover:bg-brand-deep",
+  secondary: "bg-panel-2 text-fg ring-1 ring-line hover:bg-panel-3 hover:ring-line-2",
+  ghost: "text-soft hover:bg-panel-2 hover:text-fg",
   outline:
     "border border-line-2 bg-transparent text-fg hover:border-brand/60 hover:bg-brand/10 hover:text-fg",
-  danger:
-    "bg-rose/15 text-rose ring-1 ring-rose/30 hover:bg-rose/25",
-  gold:
-    "bg-[linear-gradient(135deg,#f0d49b,#e7c27a_55%,#c89b4a)] text-[#2a1d06] shadow-[0_12px_30px_-12px_rgba(231,194,122,0.7)] hover:brightness-105",
-  success:
-    "bg-teal/15 text-teal ring-1 ring-teal/30 hover:bg-teal/25",
+  danger: "bg-rose/15 text-rose ring-1 ring-rose/30 hover:bg-rose/25",
+  gold: "bg-gold text-[#2a1d06] hover:bg-gold/90",
+  success: "bg-teal/15 text-teal ring-1 ring-teal/30 hover:bg-teal/25",
 };
 
 const sizes: Record<Size, string> = {

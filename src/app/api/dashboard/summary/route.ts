@@ -18,6 +18,7 @@ import { listUserTransfers } from "@/lib/transfers";
 import { demoStats, listDemoTrades } from "@/lib/demo-trading";
 import { listPlans, listUserPlanSubscriptions } from "@/lib/plans";
 import { findUserById } from "@/lib/users";
+import { transactionTypeLabel } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
@@ -27,10 +28,6 @@ const LEDGER_MONEY_TYPES = new Set([
   "withdrawal_hold",
   "withdrawal_refund",
 ]);
-
-function humanize(type: string): string {
-  return type.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 export async function GET(request: Request) {
   const user = await getSessionUser();
@@ -119,7 +116,7 @@ export async function GET(request: Request) {
           .map((item) => ({
             id: item.id,
             kind: "ledger",
-            label: item.memo?.trim() || humanize(item.type),
+            label: item.memo?.trim() || transactionTypeLabel(item.type),
             amountCents: item.amountCents,
             status: "completed",
             createdAt: item.createdAt,

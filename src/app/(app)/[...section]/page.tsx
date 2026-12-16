@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
@@ -15,7 +14,7 @@ const GROUP_DESCRIPTIONS: Record<string, string> = {
   Overview: "Your account summary, ledger activity and alerts in one place.",
   "Portfolio & Investments": "Review plan subscriptions, locked principal and performance.",
   "Trading & Markets": "Explore instruments, place trades and review outcomes.",
-  "Wallet & Funds": "Create funding requests, move cash and connect a wallet.",
+  "Wallet & Funds": "Create funding requests, move cash and manage payout details.",
   "Credit & Financing": "Submit credit applications and track their review status.",
   Account: "Manage your profile, verification and account history.",
   "Growth & Support": "Invite friends, track rewards and contact the support desk.",
@@ -58,36 +57,19 @@ export default async function SectionPage({
 
   return (
     <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-[linear-gradient(150deg,rgba(20,32,52,0.85),rgba(7,11,20,0.95))] p-6 sm:p-9">
-        <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand/20 blur-[90px]" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/12 text-brand-soft ring-1 ring-brand/25">
-              <Icon name={item.icon} size={22} />
-            </span>
-            <div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted">
-                {item.group}
-              </p>
-              <h1 className="font-display text-[1.6rem] font-extrabold tracking-tight text-fg sm:text-[1.9rem]">
-                {item.label}
-              </h1>
-            </div>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <Badge tone="brand" dot>Workspace</Badge>
-            <Badge tone="neutral">Account access</Badge>
-          </div>
-          <p className="mt-4 max-w-2xl text-[0.92rem] leading-relaxed text-soft">{description}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/dashboard" variant="secondary">
-              <Icon name="LayoutDashboard" size={16} /> Back to dashboard
-            </ButtonLink>
-            <ButtonLink href="/trade/markets" variant="outline">
-              <Icon name="CandlestickChart" size={16} /> Browse markets
-            </ButtonLink>
-          </div>
+      <div className="rounded-xl border border-line bg-panel p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <Icon name={item.icon} size={20} className="text-brand" />
+          <p className="text-sm text-muted">{item.group}</p>
+        </div>
+        <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+          {item.label}
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{description}</p>
+        <div className="mt-6">
+          <ButtonLink href="/dashboard">
+            <Icon name="LayoutDashboard" size={16} /> Back to dashboard
+          </ButtonLink>
         </div>
       </div>
 
@@ -98,13 +80,11 @@ export default async function SectionPage({
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center gap-3 rounded-xl border border-line bg-ink-2/40 px-3.5 py-3 text-[0.8rem] font-semibold text-soft transition-colors hover:border-brand/30 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="group flex items-center gap-3 rounded-lg border border-line bg-ink-2/40 px-3.5 py-3 text-sm font-medium text-soft transition-colors hover:border-line-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-soft">
-                <Icon name={link.icon} size={15} />
-              </span>
+              <Icon name={link.icon} size={16} className="text-muted" />
               {link.label}
-              <Icon name="ArrowRight" size={13} className="ml-auto text-muted transition-transform group-hover:translate-x-0.5" />
+              <Icon name="ArrowRight" size={14} className="ml-auto text-muted" />
             </Link>
           ))}
         </CardBody>

@@ -112,7 +112,7 @@ export function VerifyEmailForm() {
         </div>
         <Link
           href="/login"
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#5c95ff_0%,#3f7bf0_55%,#2f6ae0_100%)] px-5 text-sm font-semibold text-white"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-deep"
         >
           Continue to sign in <Icon name="ArrowRight" size={16} />
         </Link>

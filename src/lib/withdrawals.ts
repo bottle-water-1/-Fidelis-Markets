@@ -17,8 +17,15 @@ import {
 } from "@/lib/ledger";
 
 /** Selectable payout rails. Legacy DB values are kept only for old records. */
-export const WITHDRAWAL_METHODS = ["crypto"] as const;
-export type WithdrawalMethod = (typeof WITHDRAWAL_METHODS)[number];
+export {
+  WITHDRAWAL_METHODS,
+  WITHDRAWAL_METHOD_LABELS,
+  withdrawalDestinationHint,
+  withdrawalMethodLabel,
+} from "@/lib/withdrawal-methods";
+export type { WithdrawalMethod } from "@/lib/withdrawal-methods";
+
+import { withdrawalMethodLabel, type WithdrawalMethod } from "@/lib/withdrawal-methods";
 
 export const WITHDRAWAL_STATUSES = [
   "awaiting_code",
@@ -28,10 +35,6 @@ export const WITHDRAWAL_STATUSES = [
   "cancelled",
 ] as const;
 export type WithdrawalStatus = (typeof WITHDRAWAL_STATUSES)[number];
-
-export const WITHDRAWAL_METHOD_LABELS: Record<WithdrawalMethod, string> = {
-  crypto: "Crypto wallet",
-};
 
 export type WithdrawalRecord = {
   id: string;
@@ -492,7 +495,7 @@ export async function reviewWithdrawalRequest(
       type: "withdrawal",
       idempotencyKey: `withdrawal:settle:${request.id}`,
       reference: request.reference,
-      memo: `Withdrawal approved — ${WITHDRAWAL_METHOD_LABELS[request.method as WithdrawalMethod] ?? request.method}`,
+      memo: `Withdrawal approved - ${withdrawalMethodLabel(request.method)}`,
       createdBy: input.reviewerId,
       entries: [
         { accountId: locked, direction: "debit", amountCents: amount },
@@ -518,7 +521,11 @@ export async function reviewWithdrawalRequest(
   return updated;
 }
 
-/** Client cancels while awaiting a code; held funds are returned immediately. */
+/**
+ * Client cancellation before settlement. Allowed while the request is awaiting
+ * a code or already pending staff review; held funds are returned immediately
+ * and the request stays visible as cancelled in the admin queue.
+ */
 export async function cancelWithdrawalRequest(
   db: Db,
   requestId: string,
@@ -534,21 +541,82 @@ export async function cancelWithdrawalRequest(
 
     const request = rows[0];
     if (!request) throw new WithdrawalError("not_found", "Withdrawal request not found.");
-    if (request.status !== "awaiting_code") {
+    if (request.status !== "awaiting_code" && request.status !== "pending") {
       throw new WithdrawalError(
         "invalid_state",
-        "Only withdrawals awaiting a code can be cancelled. Contact support for help.",
+        "This withdrawal can no longer be cancelled. Contact support for help.",
       );
     }
 
     await refundHold(tx as unknown as Executor, request, userId, "Withdrawal cancelled by client");
     await tx
       .update(withdrawalRequests)
-      .set({ status: "cancelled", updatedAt: new Date() })
+      .set({
+        status: "cancelled",
+        decisionReason: "Cancelled by client before settlement",
+        updatedAt: new Date(),
+      })
       .where(eq(withdrawalRequests.id, request.id));
   });
 
   const updated = await getWithdrawalRequest(db, requestId);
+  if (!updated) throw new WithdrawalError("not_found", "Withdrawal request not found.");
+  return updated;
+}
+
+export type StaffCancelWithdrawalInput = {
+  requestId: string;
+  reviewerId: string;
+  reason?: string | null;
+};
+
+/**
+ * Staff cancellation, available before or after code verification. This is the
+ * escape hatch for a request that should not proceed: finance can stop it while
+ * it is still awaiting a code, without asking the client to verify first.
+ */
+export async function cancelWithdrawalByStaff(
+  db: Db,
+  input: StaffCancelWithdrawalInput,
+): Promise<WithdrawalRecord> {
+  const reason = input.reason?.trim() || "Cancelled by staff";
+
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .select()
+      .from(withdrawalRequests)
+      .where(eq(withdrawalRequests.id, input.requestId))
+      .limit(1)
+      .for("update");
+
+    const request = rows[0];
+    if (!request) throw new WithdrawalError("not_found", "Withdrawal request not found.");
+    if (request.status !== "awaiting_code" && request.status !== "pending") {
+      throw new WithdrawalError(
+        "invalid_state",
+        "Only withdrawals awaiting a code or pending review can be cancelled.",
+      );
+    }
+
+    await refundHold(
+      tx as unknown as Executor,
+      request,
+      input.reviewerId,
+      `Withdrawal cancelled by staff - ${reason}`,
+    );
+    await tx
+      .update(withdrawalRequests)
+      .set({
+        status: "cancelled",
+        decisionReason: reason,
+        reviewedBy: input.reviewerId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(withdrawalRequests.id, request.id));
+  });
+
+  const updated = await getWithdrawalRequest(db, input.requestId);
   if (!updated) throw new WithdrawalError("not_found", "Withdrawal request not found.");
   return updated;
 }

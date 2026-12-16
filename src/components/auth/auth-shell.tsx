@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
-import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function AuthShell({
@@ -20,61 +19,43 @@ export function AuthShell({
   return (
     <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden border-r border-line bg-ink-2 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 grid-bg" />
-          <div className="absolute -left-24 top-10 h-[420px] w-[420px] rounded-full bg-brand/20 blur-[120px]" />
-          <div className="absolute bottom-0 right-0 h-[320px] w-[320px] rounded-full bg-teal/10 blur-[100px]" />
-          <div className="absolute inset-0 noise" />
-        </div>
-
-        <div className="relative">
+      <div className="hidden border-r border-line bg-panel/50 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div>
           <Logo size={42} />
         </div>
 
-        <div className="relative max-w-md">
-          <Badge tone="brand" dot>
-            {badge ?? "Secure client portal"}
-          </Badge>
-          <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-fg">
-            Discipline, transparency and{" "}
-            <span className="text-gradient">execution you can trust.</span>
+        <div className="max-w-md">
+          <p className="text-sm font-medium text-brand">{badge ?? "Client portal"}</p>
+          <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-tight text-fg">
+            One account for trading, plans and payouts.
           </h2>
-          <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-            A unified workspace for crypto, equities, FX and commodities — with a ledger-first
-            architecture and human support around the clock.
+          <p className="mt-4 text-base leading-7 text-muted">
+            Orders, deposits and plan payouts post to a double-entry ledger. Withdrawals leave
+            available cash only after you verify an emailed code and staff approve the payout.
           </p>
 
-          <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3">
             {[
-              { icon: "ShieldCheck", label: "Encrypted & audited" },
-              { icon: "Zap", label: "Fast execution" },
-              { icon: "Globe", label: "120+ instruments" },
-              { icon: "LifeBuoy", label: "24/7 support" },
+              { icon: "ShieldCheck", label: "Role-scoped staff access" },
+              { icon: "Receipt", label: "Ledger-backed balances" },
+              { icon: "Globe", label: "Multi-asset market access" },
+              { icon: "LifeBuoy", label: "Support and contact forms" },
             ].map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center gap-2.5 rounded-xl border border-line bg-panel/50 px-3 py-2.5"
-              >
-                <Icon name={item.icon} size={15} className="text-brand-soft" />
-                <span className="text-[0.74rem] font-medium text-soft">{item.label}</span>
+              <div key={item.label} className="flex items-center gap-2 text-sm text-soft">
+                <Icon name={item.icon} size={16} className="text-brand" />
+                <span>{item.label}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative text-[0.72rem] text-muted">
+        <div className="text-xs text-muted">
           © {new Date().getFullYear()} Fidelis Markets Ltd. All rights reserved.
         </div>
       </div>
 
       {/* Form panel */}
-      <div className="relative flex min-h-screen flex-col justify-center px-5 py-12 sm:px-10">
-        <div className="pointer-events-none absolute inset-0 -z-10 lg:hidden">
-          <div className="absolute -top-32 left-1/2 h-[360px] w-[520px] -translate-x-1/2 rounded-full bg-brand/15 blur-[120px]" />
-          <div className="absolute inset-0 grid-bg opacity-60" />
-        </div>
-
+      <div className="flex min-h-screen flex-col justify-center px-6 py-12 sm:px-10">
         <div className="mx-auto w-full max-w-[420px]">
           <div className="mb-8 flex items-start justify-between gap-4">
             <div className="lg:hidden">
@@ -82,7 +63,7 @@ export function AuthShell({
             </div>
             <ThemeToggle className="ml-auto" />
           </div>
-          <h1 className="font-display text-[1.9rem] font-extrabold tracking-tight text-fg">
+          <h1 className="font-display text-[1.9rem] font-semibold tracking-tight text-fg">
             {title}
           </h1>
           <p className="mt-1.5 text-[0.9rem] text-muted">{subtitle}</p>

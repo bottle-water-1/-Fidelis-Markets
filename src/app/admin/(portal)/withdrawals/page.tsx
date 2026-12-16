@@ -7,6 +7,7 @@ import { requireStaffPermission } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { formatDateTime, formatMoney } from "@/lib/utils";
 import { listWithdrawalQueue, withdrawalStats } from "@/lib/withdrawals";
+import { withdrawalMethodLabel } from "@/lib/withdrawal-methods";
 import { WithdrawalDecisionActions } from "./withdrawal-actions";
 
 export const metadata: Metadata = { title: "Withdrawal reviews" };
@@ -67,8 +68,8 @@ export default async function AdminWithdrawalsPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-[0.88rem] font-semibold text-fg">{formatMoney(request.amountCents)}</p>
                       <StatusPill status={request.status} />
-                      <span className="rounded-md border border-line px-1.5 py-0.5 text-[0.62rem] font-medium uppercase tracking-wide text-muted">
-                        {request.method.replace(/_/g, " ")}
+                      <span className="rounded-md border border-line px-1.5 py-0.5 text-xs text-muted">
+                        {withdrawalMethodLabel(request.method)}
                       </span>
                     </div>
                     <p className="mt-1 text-[0.72rem] text-muted">

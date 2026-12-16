@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -98,6 +98,9 @@ export default async function DashboardPage({
   const purchaseIntent = params.purchase === "signal" || params.purchase === "plan" ? params.purchase : undefined;
   const user = await requireUser("/dashboard");
   const db = await getDb();
+  // Credit due bot/copy earnings and matured plan payouts so subscriptions reflect real profit.
+  try { const { settleActiveEarnings } = await import("@/lib/earnings"); await settleActiveEarnings(db, { userId: user.id }); } catch {}
+  try { const { processMaturedPlanPayouts } = await import("@/lib/plans"); await processMaturedPlanPayouts(db, 50); } catch {}
   const [
     balanceCents,
     bonusCents,
@@ -377,6 +380,8 @@ export default async function DashboardPage({
                 config={CHART_CONFIG}
                 height={520}
                 mobileHeight={280}
+                allowFullscreen
+                title="Live chart"
               />
             </CardBody>
           </Card>
@@ -396,27 +401,13 @@ export default async function DashboardPage({
                   {stats.total} trades · {stats.active} active · all time
                 </span>
               </div>
-              <TradingViewWidget
-                scriptSrc={TRADINGVIEW_SCRIPTS.advancedChart}
-                config={{
-                  ...TRADINGVIEW_BASE_CONFIG,
-                  symbol: "COINBASE:BTCUSD",
-                  interval: "60",
-                  range: "1M",
-                  allow_symbol_change: true,
-                  save_image: false,
-                  calendar: false,
-                  hide_side_toolbar: false,
-                  withdateranges: true,
-                  details: true,
-                  theme: "dark",
-                }}
-                height={320}
-                mobileHeight={240}
-                allowFullscreen
-                title="Performance chart"
+              <AreaChart
+                values={chartValues}
+                label="Cumulative realised P&L from closed trades"
+                tone={stats.pnlCents >= 0 ? "teal" : "rose"}
+                height={160}
               />
-              <p className="mt-2 text-[0.68rem] text-muted">Live market chart. Use Enlarge for a landscape view.</p>
+              <p className="mt-2 text-[0.68rem] text-muted">Realised P&amp;L (closed trades). Live market pricing is shown in the chart above.</p>
             </CardBody>
           </Card>
 

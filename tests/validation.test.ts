@@ -131,7 +131,11 @@ test("deposits and withdrawals no longer accept bank transfer", () => {
     false,
   );
   assert.equal(
-    withdrawalRequestSchema.safeParse({ method: "crypto", amount: 100, destination: "USDT TRC20 TTestWallet" }).success,
+    withdrawalRequestSchema.safeParse({ method: "usdt_trc20", amount: 100, destination: "USDT TRC20 TTestWallet" }).success,
     true,
+  );
+  assert.equal(
+    withdrawalRequestSchema.safeParse({ method: "crypto", amount: 100, destination: "USDT TRC20 TTestWallet" }).success,
+    false,
   );
 });

@@ -295,3 +295,7 @@ export const deleteUserSchema = z.object({
 export const withdrawalWithCodeSchema = withdrawalRequestSchema.extend({
   code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit admin code").optional(),
 });
+
+export const cancelWithdrawalSchema = z.object({
+  reason: z.string().trim().max(500).optional().default(""),
+});

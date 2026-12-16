@@ -3,7 +3,6 @@ import Link from "next/link";
 import { SiteNav } from "@/components/marketing/site-nav";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { ButtonLink } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -11,29 +10,28 @@ export default function NotFound() {
   return (
     <div className="min-h-screen">
       <SiteNav />
-      <main className="mx-auto flex min-h-[78vh] max-w-3xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center lg:px-8">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl border border-brand/25 bg-brand/10 text-brand-soft">
-          <Icon name="Search" size={26} />
-        </span>
-        <p className="mt-6 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand-soft">
-          404 · Page not found
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
-          This page isn’t on the map
+      <main className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-center px-6 pb-20 pt-32 lg:px-8">
+        <p className="text-sm font-medium text-brand">404</p>
+        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+          This page isn&apos;t here.
         </h1>
-        <p className="mt-3 max-w-md text-[0.9rem] leading-relaxed text-muted">
-          The link may be outdated, or the section may have moved. Start from the homepage or head
-          back to your account.
+        <p className="mt-4 max-w-md text-base leading-7 text-muted">
+          The link may be outdated, or the section may have moved. Start from the homepage or
+          head back to your account.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-5">
           <ButtonLink href="/">Back to home</ButtonLink>
-          <ButtonLink href="/dashboard" variant="outline">
+          <Link href="/dashboard" className="text-sm font-medium text-fg underline underline-offset-4">
             Go to dashboard
-          </ButtonLink>
+          </Link>
         </div>
-        <Link href="/support" className="mt-5 text-[0.8rem] font-semibold text-muted hover:text-fg">
-          Need help? Contact support
-        </Link>
+        <p className="mt-12 text-sm text-muted">
+          Need help?{" "}
+          <Link href="/support" className="text-fg underline underline-offset-4">
+            Contact support
+          </Link>
+          .
+        </p>
       </main>
       <SiteFooter />
     </div>

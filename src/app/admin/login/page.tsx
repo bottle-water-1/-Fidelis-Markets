@@ -18,12 +18,7 @@ export default async function AdminLoginPage() {
   return (
     <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1fr_1.1fr]">
       {/* Form side */}
-      <div className="relative flex flex-col justify-center px-5 py-12 sm:px-10">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-32 left-1/2 h-[360px] w-[520px] -translate-x-1/2 rounded-full bg-brand/12 blur-[120px]" />
-          <div className="absolute inset-0 grid-bg opacity-50" />
-        </div>
-
+      <div className="flex flex-col justify-center px-6 py-12 sm:px-10">
         <div className="mx-auto w-full max-w-[400px]">
           <div className="flex items-start justify-between gap-4">
             <Logo size={40} subtitle="Staff portal" />
@@ -66,24 +61,16 @@ export default async function AdminLoginPage() {
       </div>
 
       {/* Brand side */}
-      <div className="relative hidden overflow-hidden border-l border-line bg-ink-2 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 grid-bg" />
-          <div className="absolute -right-24 top-16 h-[420px] w-[420px] rounded-full bg-brand/18 blur-[130px]" />
-          <div className="absolute -bottom-10 left-0 h-[320px] w-[320px] rounded-full bg-teal/10 blur-[110px]" />
-          <div className="absolute inset-0 noise" />
-        </div>
-
-        <div className="relative ml-auto">
+      <div className="hidden border-l border-line bg-panel/50 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div className="ml-auto">
           <Badge tone="gold" dot>
             Operations console
           </Badge>
         </div>
 
-        <div className="relative max-w-md">
-          <h2 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-fg">
-            Every privileged action,{" "}
-            <span className="text-gradient">on the record.</span>
+        <div className="max-w-md">
+          <h2 className="font-display text-4xl font-semibold leading-[1.12] tracking-tight text-fg">
+            Every privileged action is written down.
           </h2>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
             Role-based access, separate 12-hour sessions, mandatory two-factor authentication and an
@@ -96,16 +83,11 @@ export default async function AdminLoginPage() {
               { icon: "ScrollText", title: "Immutable audit log", desc: "Actor, target, IP and before/after snapshots" },
               { icon: "Receipt", title: "Double-entry ledger", desc: "Balances reconcile to zero across the platform" },
             ].map((f) => (
-              <div
-                key={f.title}
-                className="flex items-start gap-3 rounded-xl border border-line bg-panel/50 px-3.5 py-3"
-              >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-soft ring-1 ring-brand/20">
-                  <Icon name={f.icon} size={15} />
-                </span>
+              <div key={f.title} className="flex items-start gap-3 border-t border-line pt-3">
+                <Icon name={f.icon} size={16} className="mt-0.5 shrink-0 text-brand" />
                 <div>
-                  <p className="text-[0.8rem] font-semibold text-fg">{f.title}</p>
-                  <p className="text-[0.7rem] text-muted">{f.desc}</p>
+                  <p className="text-sm font-semibold text-fg">{f.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">{f.desc}</p>
                 </div>
               </div>
             ))}

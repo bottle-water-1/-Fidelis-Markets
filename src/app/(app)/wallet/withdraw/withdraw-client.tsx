@@ -9,8 +9,12 @@ import { Field, Select } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { formatDateTime, formatMoney } from "@/lib/utils";
 import type { WithdrawalRecord } from "@/lib/withdrawals";
-
-const METHODS = [{ value: "crypto", label: "Crypto wallet" }] as const;
+import {
+  WITHDRAWAL_METHODS,
+  WITHDRAWAL_METHOD_LABELS,
+  withdrawalDestinationHint,
+  withdrawalMethodLabel,
+} from "@/lib/withdrawal-methods";
 
 export function WithdrawClient({
   initialWithdrawals,
@@ -30,7 +34,7 @@ export function WithdrawClient({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [form, setForm] = useState({ method: "crypto", amount: "100", destination: "", code: "" });
+  const [form, setForm] = useState({ method: "usdt_trc20", amount: "100", destination: "", code: "" });
   const [codes, setCodes] = useState<Record<string, string>>({});
 
   const openCount = withdrawals.filter((w) => w.status === "awaiting_code" || w.status === "pending").length;
@@ -95,6 +99,7 @@ export function WithdrawClient({
         return;
       }
       setWithdrawals((prev) => prev.map((w) => (w.id === id ? json.withdrawal : w)));
+      setNotice("Withdrawal cancelled. The held amount has been returned to your available balance.");
       router.refresh();
     });
   }
@@ -155,10 +160,14 @@ export function WithdrawClient({
           <CardBody>
             <form onSubmit={createWithdrawal} className="space-y-4">
               <Select label="Payout method" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>
-                {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                {WITHDRAWAL_METHODS.map((method) => (
+                  <option key={method} value={method}>
+                    {WITHDRAWAL_METHOD_LABELS[method]}
+                  </option>
+                ))}
               </Select>
-              <Field label="Amount (USD)" type="number" min={50} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} hint="Minimum $50.00 · debited from available cash and held for review." required />
-              <Field label="Destination" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} placeholder={form.method === "crypto" ? "Wallet address or network details" : "Bank account / IBAN details"} required />
+              <Field label="Amount (USD)" type="number" min={50} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} hint="Minimum $50.00 - debited from available cash and held for review." required />
+              <Field label="Destination" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} placeholder={withdrawalDestinationHint(form.method)} hint="Double-check the address and network. Payouts sent to the wrong network cannot be recovered." required />
               {withdrawalCodeRequired && (
                 <Field
                   label="Admin code"
@@ -181,7 +190,7 @@ export function WithdrawClient({
               </Button>
               <ul className="space-y-1 text-[0.68rem] leading-relaxed text-muted">
                 <li>• A 6-digit verification code is required before finance review.</li>
-                <li>• Cancelling before verification refunds the held amount to cash.</li>
+                <li>• Cancelling before settlement refunds the held amount to cash.</li>
                 <li>• Approved payouts are reviewed and settled by finance.</li>
               </ul>
             </form>
@@ -207,12 +216,12 @@ export function WithdrawClient({
                         <StatusBadge status={w.status} />
                       </div>
                       <p className="mt-0.5 text-[0.7rem] text-muted">
-                        {w.reference} · {w.method.replace(/_/g, " ")} · {formatDateTime(w.createdAt)}
+                        {w.reference} - {withdrawalMethodLabel(w.method)} - {formatDateTime(w.createdAt)}
                       </p>
                       <p className="mt-1 text-[0.7rem] text-soft">Destination: <span className="text-muted">{w.destination}</span></p>
                       {w.decisionReason && <p className="mt-1 text-[0.72rem] text-soft"><span className="font-medium text-fg">Review note:</span> {w.decisionReason}</p>}
                     </div>
-                    {w.status === "awaiting_code" && (
+                    {(w.status === "awaiting_code" || w.status === "pending") && (
                       <Button size="sm" variant="ghost" onClick={() => void cancel(w.id)} disabled={pending}>
                         Cancel
                       </Button>

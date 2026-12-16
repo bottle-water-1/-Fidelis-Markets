@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -15,6 +15,8 @@ export function LoginForm() {
 
   const [email, setEmail] = useState(() => params.get("email") ?? "");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [needsCode, setNeedsCode] = useState(false);
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,10 +29,13 @@ export function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, ...(code.trim() ? { code: code.trim() } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data?.code === "totp_required" || data?.code === "totp_invalid") {
+          setNeedsCode(true);
+        }
         setError(data.error ?? "Unable to sign in");
         setLoading(false);
         return;
@@ -92,6 +97,21 @@ export function LoginForm() {
         }
       />
 
+      {needsCode && (
+        <Field
+          label="2FA code"
+          name="code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          placeholder="Enter 6-digit authenticator code"
+          icon={<Icon name="ShieldCheck" size={16} />}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          required
+        />
+      )}
+
       <div className="flex items-center justify-between text-[0.78rem]">
         <label className="flex items-center gap-2 text-muted">
           <input type="checkbox" className="h-3.5 w-3.5 rounded border-line-2 bg-ink-2 accent-[#4f8cff]" />
@@ -103,7 +123,7 @@ export function LoginForm() {
       </div>
 
       <Button type="submit" size="lg" className="w-full" loading={loading}>
-        Sign in
+        {needsCode ? "Verify & sign in" : "Sign in"}
         {!loading && <Icon name="ArrowRight" size={17} />}
       </Button>
     </form>

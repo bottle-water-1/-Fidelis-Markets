@@ -15,7 +15,7 @@ import { getCurrentKycApplication } from "@/lib/kyc";
 import { listUserTransactions, userCashBalanceCents } from "@/lib/ledger";
 import { can } from "@/lib/rbac";
 import { findUserById } from "@/lib/users";
-import { formatDate, formatDateTime, formatMoney, titleCase } from "@/lib/utils";
+import { formatDate, formatDateTime, formatMoney, titleCase, transactionTypeLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "User detail" };
 

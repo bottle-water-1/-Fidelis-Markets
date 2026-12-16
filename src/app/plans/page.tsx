@@ -38,13 +38,13 @@ function money(cents: number) {
 
 function PlanCard({ plan }: { plan: Plan }) {
   return (
-    <article className="rounded-2xl border border-line bg-panel/50 p-5 transition-colors hover:border-brand/40">
+    <article className="rounded-xl border border-line bg-panel p-5 transition-colors hover:border-line-2">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand-soft">
+          <p className="break-words text-sm font-medium text-brand">
             {CATEGORY_LABELS[plan.category] ?? plan.category}
           </p>
-          <h3 className="mt-1 break-words font-display text-lg font-bold text-fg">{plan.name}</h3>
+          <h3 className="mt-1 break-words font-display text-lg font-semibold text-fg">{plan.name}</h3>
         </div>
         <span className="shrink-0 rounded-lg border border-teal/25 bg-teal/10 px-2.5 py-1 text-[0.72rem] font-semibold text-teal">
           {plan.roiPct}%

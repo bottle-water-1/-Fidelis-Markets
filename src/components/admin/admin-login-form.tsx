@@ -56,7 +56,7 @@ export function AdminLoginForm() {
         name="email"
         type="email"
         autoComplete="username"
-        placeholder="you@fidelismarkets.demo"
+        placeholder="you@fidelismarkets.com"
         icon={<Icon name="Mail" size={16} />}
         value={email}
         onChange={(e) => setEmail(e.target.value)}

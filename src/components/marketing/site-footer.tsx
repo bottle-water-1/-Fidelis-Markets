@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
-import { Icon } from "@/components/ui/icon";
 import { BRAND } from "@/lib/brand";
 
 const columns = [
@@ -37,47 +36,34 @@ const columns = [
       { label: "Help Center", href: "/faq" },
       { label: "Contact", href: "/contact" },
       { label: "Security", href: "/about#security" },
-      { label: "Documentation", href: "/legal/risk" },
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-line bg-ink-2/60">
-      <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+    <footer className="border-t border-line bg-panel/40">
+      <div className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
-            <Logo size={40} />
-            <p className="mt-4 max-w-xs text-[0.85rem] leading-relaxed text-muted">
-              A multi-asset trading and investment platform built around transparency, security
-              and disciplined execution.
+            <Logo size={36} />
+            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+              A trading and investment workspace. Market prices are generated for the platform
+              and no figure here is a promise of return.
             </p>
-            <div className="mt-5 flex items-center gap-2">
-              {["ShieldCheck", "Globe", "Zap"].map((n) => (
-                <span
-                  key={n}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/60 text-muted"
-                >
-                  <Icon name={n} size={16} />
-                </span>
-              ))}
-            </div>
           </div>
 
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h4 className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-soft">
-                {col.title}
-              </h4>
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h2 className="text-sm font-semibold text-fg">{column.title}</h2>
               <ul className="mt-4 space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
+                {column.links.map((link) => (
+                  <li key={link.label}>
                     <Link
-                      href={l.href}
-                      className="text-[0.83rem] text-muted transition-colors hover:text-fg"
+                      href={link.href}
+                      className="text-sm text-muted transition-colors hover:text-fg"
                     >
-                      {l.label}
+                      {link.label}
                     </Link>
                   </li>
                 ))}
@@ -86,8 +72,11 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-8 border-t border-line pt-6 text-[0.76rem] text-muted">
-          © {new Date().getFullYear()} {BRAND.legalName} All rights reserved.
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.
+          </p>
+          <p>{BRAND.supportEmail}</p>
         </div>
       </div>
     </footer>

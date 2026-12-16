@@ -72,6 +72,15 @@ export function titleCase(input: string) {
     .join(" ");
 }
 
+const TRANSACTION_TYPE_LABELS: Record<string, string> = {
+  demo_credit: "Account credit",
+};
+
+/** Stored ledger types are internal; map any legacy wording for display. */
+export function transactionTypeLabel(type: string) {
+  return TRANSACTION_TYPE_LABELS[type] ?? titleCase(type);
+}
+
 export function initials(name: string) {
   return name
     .split(" ")

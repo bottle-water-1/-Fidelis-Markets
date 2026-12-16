@@ -37,8 +37,8 @@ export function MarketTicker({ initial }: { initial: Quote[] }) {
 
   return (
     <div className="flex min-w-0 items-center gap-3 overflow-hidden" aria-label="Market price ticker">
-      <span className="hidden shrink-0 items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted xl:inline-flex">
-        <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-ring" />
+      <span className="hidden shrink-0 items-center gap-1.5 text-xs font-medium text-muted xl:inline-flex">
+        <span className="h-1.5 w-1.5 rounded-full bg-teal" />
         Markets
       </span>
       <div className="flex min-w-0 flex-1 gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

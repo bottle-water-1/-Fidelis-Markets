@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/marketing/site-nav";
 import { SiteFooter } from "@/components/marketing/site-footer";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -20,37 +19,34 @@ export function PublicPage({
   children: ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
+    <div className="min-h-screen bg-ink text-fg">
       <SiteNav />
-      <main className="relative pt-[112px]">
-        <section className="relative">
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute inset-0 grid-bg" />
-            <div className="absolute -top-40 left-1/2 h-[460px] w-[820px] -translate-x-1/2 rounded-full bg-brand/15 blur-[140px]" />
-            <div className="absolute inset-0 noise" />
-          </div>
+      <main className="pt-[112px]">
+        <section className="border-b border-line/70">
           <div className="mx-auto max-w-7xl px-5 pb-12 lg:px-8 lg:pb-16">
-            <Badge tone="brand">{eyebrow}</Badge>
-            <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">
-              {title}
-            </h1>
-            <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
-              {description}
-            </p>
-            {actions && actions.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
-                {actions.map((action) => (
-                  <ButtonLink
-                    key={`${action.label}-${action.href}`}
-                    href={action.href}
-                    variant={action.variant ?? "primary"}
-                  >
-                    {action.label}
-                    <Icon name="ArrowRight" size={15} />
-                  </ButtonLink>
-                ))}
-              </div>
-            )}
+            <div className="max-w-3xl">
+              <p className="text-sm font-medium text-brand">{eyebrow}</p>
+              <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+                {title}
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
+                {description}
+              </p>
+              {actions && actions.length > 0 && (
+                <div className="mt-7 flex flex-wrap gap-3">
+                  {actions.map((action) => (
+                    <ButtonLink
+                      key={`${action.label}-${action.href}`}
+                      href={action.href}
+                      variant={action.variant ?? "primary"}
+                    >
+                      {action.label}
+                      <Icon name="ArrowRight" size={15} />
+                    </ButtonLink>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </section>
         {children}

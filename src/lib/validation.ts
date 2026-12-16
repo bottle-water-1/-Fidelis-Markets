@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WITHDRAWAL_METHODS } from "@/lib/withdrawal-methods";
 
 export const emailSchema = z
   .string()
@@ -95,7 +96,7 @@ export const depositRequestSchema = z.object({
 });
 
 export const withdrawalRequestSchema = z.object({
-  method: z.enum(["crypto"]),
+  method: z.enum(WITHDRAWAL_METHODS),
   amount: z.coerce
     .number()
     .finite()

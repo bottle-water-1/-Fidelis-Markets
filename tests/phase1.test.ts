@@ -12,6 +12,7 @@ import {
   verifyWithdrawalCode,
   reviewWithdrawalRequest,
   cancelWithdrawalRequest,
+  cancelWithdrawalByStaff,
   WithdrawalError,
 } from "@/lib/withdrawals";
 import { createInternalTransfer, TransferError } from "@/lib/transfers";
@@ -233,7 +234,7 @@ test("Withdrawal: hold, verify, approve settles payout", async () => {
   const reviewer = await seedStaffReviewer(db, "finw1@example.com", "finance");
   const { request, verificationCode } = await createWithdrawalRequest(db, {
     userId: user.id,
-    method: "crypto",
+    method: "usdt_trc20",
     amountCents: 40_000,
     destination: "USDT TRC20 TTestWithdraw111111",
   });
@@ -254,7 +255,7 @@ test("Withdrawal: rejection after verification refunds hold", async () => {
   const reviewer = await seedStaffReviewer(db, "finw2@example.com", "finance");
   const { request, verificationCode } = await createWithdrawalRequest(db, {
     userId: user.id,
-    method: "crypto",
+    method: "usdt_trc20",
     amountCents: 30_000,
     destination: "0xabc123wallet",
   });
@@ -274,7 +275,7 @@ test("Withdrawal: client cancel while awaiting code refunds hold", async () => {
   const user = await seedClient(db, "w3@example.com", 70_000);
   const { request } = await createWithdrawalRequest(db, {
     userId: user.id,
-    method: "crypto",
+    method: "usdt_trc20",
     amountCents: 20_000,
     destination: "USDT TRC20 TTestCancel222222",
   });
@@ -284,11 +285,47 @@ test("Withdrawal: client cancel while awaiting code refunds hold", async () => {
   assert.equal(await userCashBalanceCents(db, user.id), 70_000);
 });
 
+test("Withdrawal: client cancel after verification refunds hold", async () => {
+  const db = await fresh();
+  const user = await seedClient(db, "w3b@example.com", 70_000);
+  const { request, verificationCode } = await createWithdrawalRequest(db, {
+    userId: user.id,
+    method: "usdt_trc20",
+    amountCents: 20_000,
+    destination: "USDT TRC20 TTestCancel333333",
+  });
+  await verifyWithdrawalCode(db, { requestId: request.id, userId: user.id, code: verificationCode });
+  const cancelled = await cancelWithdrawalRequest(db, request.id, user.id);
+  assert.equal(cancelled.status, "cancelled");
+  assert.equal(await userCashBalanceCents(db, user.id), 70_000);
+});
+
+test("Withdrawal: staff cancel before code issuance refunds hold", async () => {
+  const db = await fresh();
+  const user = await seedClient(db, "w3c@example.com", 70_000);
+  const reviewer = await seedStaffReviewer(db, "finw3c@example.com", "finance");
+  const { request } = await createWithdrawalRequest(db, {
+    userId: user.id,
+    method: "bitcoin",
+    amountCents: 25_000,
+    destination: "bc1qexampledestination",
+  });
+  assert.equal(await userCashBalanceCents(db, user.id), 45_000);
+  const cancelled = await cancelWithdrawalByStaff(db, {
+    requestId: request.id,
+    reviewerId: reviewer.id,
+    reason: "Requested by client support",
+  });
+  assert.equal(cancelled.status, "cancelled");
+  assert.equal(cancelled.decisionReason, "Requested by client support");
+  assert.equal(await userCashBalanceCents(db, user.id), 70_000);
+});
+
 test("Withdrawal: insufficient funds is rejected", async () => {
   const db = await fresh();
   const user = await seedClient(db, "w4@example.com", 10_000);
   await assert.rejects(
-    createWithdrawalRequest(db, { userId: user.id, method: "crypto", amountCents: 50_000, destination: "USDT TRC20 TTestInsufficient" }),
+    createWithdrawalRequest(db, { userId: user.id, method: "usdt_trc20", amountCents: 50_000, destination: "USDT TRC20 TTestInsufficient" }),
     WithdrawalError,
   );
 });

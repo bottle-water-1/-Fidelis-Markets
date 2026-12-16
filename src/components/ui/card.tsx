@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "relative min-w-0 max-w-full rounded-2xl border border-line bg-panel/80 panel-glow",
+        "relative min-w-0 max-w-full rounded-xl border border-line bg-panel transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-2 motion-reduce:transition-none motion-reduce:hover:transform-none",
         className,
       )}
       {...props}
@@ -78,13 +78,12 @@ export function Stat({
           ? "text-gold"
           : "text-fg";
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 transition-colors hover:border-line-2">
-      <div className="absolute inset-x-0 top-0 h-px divider-gradient" />
+    <div className="group relative overflow-hidden rounded-xl border border-line bg-panel p-4 transition-colors hover:border-line-2">
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 break-words text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">{label}</p>
+        <p className="min-w-0 break-words text-sm text-muted">{label}</p>
         {icon && <span className="shrink-0 text-muted/80">{icon}</span>}
       </div>
-      <p className={cn("mt-2 break-words font-display text-[1.3rem] font-extrabold tabular sm:text-[1.45rem]", toneClass)}>
+      <p className={cn("mt-2 break-words font-display text-[1.3rem] font-semibold tabular sm:text-[1.45rem]", toneClass)}>
         {value}
       </p>
       {sub && <p className="mt-1 break-words text-[0.7rem] text-muted">{sub}</p>}

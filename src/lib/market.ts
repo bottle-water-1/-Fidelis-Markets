@@ -173,9 +173,17 @@ export function getQuote(symbol: string, at = Date.now()): Quote | null {
 }
 
 export function getQuotes(symbols?: string[]): Quote[] {
+  const normalize = (value: string) => value.toUpperCase().replace(/[^A-Z0-9.]/g, "");
   const list = symbols
     ? symbols
-        .map((s) => INSTRUMENTS.find((i) => i.symbol.toUpperCase() === s.toUpperCase()))
+        .map((s) => {
+          const needle = normalize(s);
+          return (
+            INSTRUMENTS.find((i) => normalize(i.symbol) === needle) ??
+            INSTRUMENTS.find((i) => normalize(`${i.symbol}USD`) === needle) ??
+            INSTRUMENTS.find((i) => needle === normalize(`${i.symbol}/USD`))
+          );
+        })
         .filter((i): i is Instrument => Boolean(i))
     : INSTRUMENTS;
   return list.map((i) => quoteFor(i));

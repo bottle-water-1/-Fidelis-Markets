@@ -9,11 +9,11 @@ import { TawkChat } from "@/components/support/tawk-chat";
 
 export const metadata: Metadata = {
   title: {
-    default: "Fidelis Markets — Trade. Invest. Grow.",
-    template: "%s · Fidelis Markets",
+    default: "Fidelis Markets - Trading and investment workspace",
+    template: "%s - Fidelis Markets",
   },
   description:
-    "Fidelis Markets is a multi-asset trading and investment workspace with transparent pricing, institutional-grade controls and a disciplined client experience.",
+    "A trading and investment workspace with ledger-backed balances, fixed-term plans and code-verified withdrawals reviewed by staff.",
   applicationName: "Fidelis Markets",
   keywords: ["trading", "investing", "crypto", "forex", "stocks", "commodities"],
 };
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
           rel="stylesheet"
         />
       </head>

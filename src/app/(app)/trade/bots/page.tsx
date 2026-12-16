@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "AI Trading Bots" };
 export default async function BotsPage() {
   const user = await requireUser("/trade/bots");
   const db = await getDb();
+  try { const { settleActiveEarnings } = await import("@/lib/earnings"); await settleActiveEarnings(db, { userId: user.id }); } catch {}
   const products = (await listBotProducts(db, "bot")).map((p:any)=>({ ...p, minInvestmentCents:Number(p.minInvestmentCents), maxInvestmentCents:Number(p.maxInvestmentCents), priceMonthlyCents:Number(p.priceMonthlyCents) }));
   const subs = await listUserBotSubscriptions(db, user.id);
   return (

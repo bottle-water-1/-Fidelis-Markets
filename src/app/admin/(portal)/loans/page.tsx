@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db";
 import { listLoanQueue } from "@/lib/loans";
 import { formatDateTime, formatMoney } from "@/lib/utils";
 import { LoanDecisionActions } from "./loan-actions";
+import { LoanDisburseAction } from "./loan-disburse-action";
 
 export const metadata: Metadata = { title: "Loans" };
 
@@ -79,8 +80,13 @@ export default async function AdminLoansPage({ searchParams }: { searchParams: P
                       <td className="px-5 py-3 text-right">
                         {loan.status === "pending" ? (
                           <LoanDecisionActions id={loan.id} />
+                        ) : loan.status === "approved" ? (
+                          <div className="flex flex-col items-end gap-1">
+                            <LoanDisburseAction id={loan.id} />
+                            <span className="text-[0.66rem] text-muted">Approved - disburse to credit balance</span>
+                          </div>
                         ) : (
-                          <span className="text-[0.7rem] text-muted">{loan.decisionReason || "—"}</span>
+                          <span className="text-[0.7rem] text-muted">{loan.status === "disbursed" ? "Funds disbursed" : (loan.decisionReason || "—")}</span>
                         )}
                       </td>
                     </tr>

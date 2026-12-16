@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { listUserTransactions, userCashBalanceCents } from "@/lib/ledger";
-import { cn, formatDateTime, formatMoney, titleCase } from "@/lib/utils";
+import { cn, formatDateTime, formatMoney, transactionTypeLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Transactions" };
 
@@ -71,7 +71,7 @@ export default async function TransactionsPage() {
                       <Icon name={meta.icon} size={16} className={meta.tone} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="break-words text-[0.82rem] font-semibold text-fg">{titleCase(tx.type)}</p>
+                      <p className="break-words text-[0.82rem] font-semibold text-fg">{transactionTypeLabel(tx.type)}</p>
                       <p className="break-words text-[0.68rem] text-muted">
                         {formatDateTime(tx.createdAt)} · {tx.reference ?? tx.memo ?? "—"}
                       </p>

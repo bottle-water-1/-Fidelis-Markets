@@ -52,7 +52,7 @@ function NavLink({
       )}
     >
       {active && (
-        <span className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-[linear-gradient(180deg,#4f8cff,#22d3a7)]" />
+        <span className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-brand" />
       )}
       <Icon
         name={icon}
@@ -75,7 +75,7 @@ function Sidebar({ locale, onNavigate }: { locale: Locale; onNavigate?: () => vo
       <nav aria-label="Account navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {APP_NAV.map((group) => (
           <div key={group.label}>
-            <p className="px-3 pb-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted/70">
+            <p className="px-3 pb-1.5 text-xs font-medium text-muted">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -227,7 +227,7 @@ export function AppShell({
 
             <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-2.5">
               <div className="mr-0.5 min-w-0 rounded-xl border border-line bg-ink-2/70 px-2.5 py-1.5 sm:px-3 xl:hidden">
-                <p className="text-[0.52rem] uppercase tracking-[0.12em] text-muted sm:text-[0.58rem]">Balance</p>
+                <p className="text-[0.62rem] text-muted sm:text-[0.68rem]">Balance</p>
                 <p className="tabular truncate text-[0.74rem] font-bold text-fg sm:text-[0.82rem]">
                   {formatMoney(balanceCents)}
                 </p>
@@ -235,7 +235,7 @@ export function AppShell({
               <ThemeToggle />
               <QuickSearch />
               <div className="hidden rounded-xl border border-line bg-ink-2/70 px-3 py-1.5 text-right xl:block">
-                <p className="text-[0.58rem] uppercase tracking-[0.14em] text-muted">Available</p>
+                <p className="text-[0.68rem] text-muted">Available</p>
                 <p className="tabular text-[0.82rem] font-bold text-fg">
                   {formatMoney(balanceCents)}
                 </p>
@@ -251,7 +251,7 @@ export function AppShell({
                   aria-controls="avatar-menu"
                   aria-label="Account menu"
                 >
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[linear-gradient(140deg,#5c95ff,#22d3a7)] text-[0.68rem] font-bold text-[#04121f]">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-[0.68rem] font-bold text-white">
                     {initials(name) || "FM"}
                   </span>
                   <span className="hidden max-w-[110px] truncate text-[0.78rem] font-medium text-soft sm:block">

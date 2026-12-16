@@ -8,7 +8,7 @@ import { Stat } from "@/components/ui/card";
 import { requireStaffPermission } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { ledgerStats, searchLedger } from "@/lib/ledger";
-import { formatDateTime, formatMoney } from "@/lib/utils";
+import { formatDateTime, formatMoney, transactionTypeLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Ledger" };
 
@@ -75,7 +75,7 @@ export default async function AdminLedgerPage() {
                         {row.id.slice(0, 8)}
                       </Link>
                     </td>
-                    <td className="px-5 py-3"><Badge tone="neutral">{row.type.replace(/_/g, " ")}</Badge></td>
+                    <td className="px-5 py-3"><Badge tone="neutral">{transactionTypeLabel(row.type)}</Badge></td>
                     <td className="px-5 py-3">
                       <div className="space-y-1">
                         {row.entries.map((entry) => (
