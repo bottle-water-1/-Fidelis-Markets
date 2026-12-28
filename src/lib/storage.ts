@@ -7,15 +7,19 @@ import { config } from "@/lib/config";
 /**
  * Document storage adapter.
  *
- * Live mode uses a private Supabase bucket. Mock mode keeps the demo fully
- * self-contained by writing uploads under `data/demo-uploads`, so the demo
- * deposit/KYC flows keep working without an external storage service. The
- * bucket is private in both modes: documents are only served through
- * server-side routes after authorisation.
+ * When `config.documentStorage` is "supabase" (live mode, Vercel/Netlify in auto
+ * mode, or explicit DOCUMENT_STORAGE=supabase), uploads go to a private Supabase
+ * bucket. Otherwise ("local", the default on a local mock-mode machine) uploads
+ * are written under `data/demo-uploads`. Documents are only served after
+ * authorisation in either mode.
  */
 
-export const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET ?? "fidelis-documents";
+export const STORAGE_BUCKET = (process.env.SUPABASE_STORAGE_BUCKET || "").trim() || "fidelis-documents";
 const DEMO_BUCKET = "demo-local";
+
+function useSupabaseStorage(): boolean {
+  return config.documentStorage === "supabase";
+}
 
 /** Max upload size enforced by the bucket (25 MB). */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -48,8 +52,7 @@ function demoObjectPath(key: string): string {
 }
 
 export function storageConfigured(): boolean {
-  // Mock mode has a local filesystem sink; live mode still requires Supabase.
-  if (!config.liveMode) return true;
+  if (!useSupabaseStorage()) return true;
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
@@ -60,7 +63,7 @@ export function getStorageClient(): SupabaseClient {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !serviceKey) {
-    throw new Error(
+    throw new StorageError(
       "Supabase Storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
     );
   }
@@ -97,7 +100,7 @@ export async function uploadDocument(input: {
     throw new StorageError("Upload a PDF, PNG, JPEG or WebP file.");
   }
 
-  if (!config.liveMode) {
+  if (!useSupabaseStorage()) {
     const full = demoObjectPath(input.path);
     await mkdir(path.dirname(full), { recursive: true });
     try {
@@ -124,7 +127,7 @@ export async function uploadDocument(input: {
 
 /** Short-lived URL for staff review or a client re-download. */
 export async function signedDocumentUrl(path: string, expiresInSeconds = 300): Promise<string> {
-  if (!config.liveMode) {
+  if (!useSupabaseStorage()) {
     const full = demoObjectPath(path);
     await readFile(full);
     const params = new URLSearchParams({
@@ -146,7 +149,9 @@ export async function signedDocumentUrl(path: string, expiresInSeconds = 300): P
 
 /** Reads a mock-mode document for the authenticated demo document route. */
 export async function readDemoDocument(key: string): Promise<{ data: Buffer; contentType: string }> {
-  if (config.liveMode) throw new StorageError("Local document storage is disabled in live mode.");
+  if (useSupabaseStorage()) {
+    throw new StorageError("Local document storage is disabled when Supabase document storage is active.");
+  }
   const full = demoObjectPath(key);
   const data = await readFile(full);
   const extension = path.posix.extname(key).toLowerCase();
@@ -161,7 +166,7 @@ export async function readDemoDocument(key: string): Promise<{ data: Buffer; con
 }
 
 export async function deleteDocument(key: string): Promise<void> {
-  if (!config.liveMode) {
+  if (!useSupabaseStorage()) {
     try {
       await unlink(demoObjectPath(key));
     } catch (error) {
@@ -175,7 +180,7 @@ export async function deleteDocument(key: string): Promise<void> {
 
 /** Verifies the bucket is reachable and private. Used by admin diagnostics. */
 export async function storageHealth(): Promise<{ ok: boolean; bucket: string; detail?: string }> {
-  if (!config.liveMode) {
+  if (!useSupabaseStorage()) {
     return { ok: true, bucket: DEMO_BUCKET, detail: "local upload directory" };
   }
   if (!storageConfigured()) {

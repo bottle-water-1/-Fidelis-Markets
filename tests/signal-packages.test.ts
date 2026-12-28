@@ -4,7 +4,6 @@ import {
   UPGRADE_SIGNAL_PRICE_CENTS,
   UPGRADE_SIGNAL_PRODUCT_ID,
   UPGRADE_SIGNAL_PRODUCT_NAME,
-  UPGRADE_SIGNAL_STRENGTH,
   findUpgradeSignalProduct,
   isUpgradeSignalProduct,
 } from "@/lib/signal-packages";
@@ -32,5 +31,4 @@ test("the upgrade signal package is also matched by its documented name and pric
 
 test("upgrade completion constants stay aligned with the requested package", () => {
   assert.equal(UPGRADE_SIGNAL_PRICE_CENTS, 150000);
-  assert.equal(UPGRADE_SIGNAL_STRENGTH, 70);
 });

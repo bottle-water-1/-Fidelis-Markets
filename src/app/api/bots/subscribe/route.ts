@@ -18,10 +18,6 @@ import {
 } from "@/lib/ledger";
 import { botSubscribeSchema, moneyToCents, parseJson } from "@/lib/validation";
 import { listBotProducts, subscribeBotProduct } from "@/lib/bots";
-import {
-  UPGRADE_SIGNAL_STRENGTH,
-  isUpgradeSignalProduct,
-} from "@/lib/signal-packages";
 import { updateUserControls } from "@/lib/user-controls";
 
 export const runtime = "nodejs";
@@ -69,7 +65,7 @@ export async function POST(request: Request) {
         ? Number(product.priceMonthlyCents)
         : requestedCents;
 
-    const clearsUpgradeSignal = product.kind === "signal" && isUpgradeSignalProduct(product);
+    const clearsUpgradeSignal = product.kind === "signal";
 
     const active = await db
       .select({ id: botSubscriptions.id })
@@ -125,7 +121,6 @@ export async function POST(request: Request) {
 
       if (clearsUpgradeSignal) {
         await updateUserControls(tx as unknown as Db, user.id, {
-          signalStrength: UPGRADE_SIGNAL_STRENGTH,
           upgradeSignal: false,
         });
       }

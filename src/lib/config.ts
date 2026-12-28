@@ -12,6 +12,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DEMO_MODE: z.string().trim().optional(),
   PROVIDER_MODE: z.enum(["mock", "live"]).default("mock"),
+  DOCUMENT_STORAGE: z.enum(["auto", "local", "supabase"]).optional(),
   DATABASE_URL: z.string().trim().optional(),
   HEALTH_PROBE_TOKEN: z.string().trim().optional(),
   APP_NAME: z.string().trim().min(1).default("Fidelis Markets"),
@@ -22,6 +23,7 @@ export type AppConfig = {
   demoMode: boolean;
   providerMode: "mock" | "live";
   liveMode: boolean;
+  documentStorage: "local" | "supabase";
   /** True only when mock providers are deliberately exposing demo tokens/codes. */
   demoSinkEnabled: boolean;
   databaseUrl?: string;
@@ -38,6 +40,18 @@ function parseBoolean(name: string, value: string | undefined, fallback: boolean
   if (["true", "1", "yes"].includes(normalized)) return true;
   if (["false", "0", "no"].includes(normalized)) return false;
   throw new Error(`${name} must be true or false, received "${value}"`);
+}
+
+function resolveDocumentStorage(
+  env: Record<string, string | undefined>,
+  setting: "auto" | "local" | "supabase" | undefined,
+  liveMode: boolean,
+): "local" | "supabase" {
+  if (liveMode || setting === "supabase") return "supabase";
+  if (setting === "local") return "local";
+  const vercel = env.VERCEL === "1" || env.VERCEL === "true";
+  const netlify = env.NETLIFY === "true" || env.NETLIFY === "1";
+  return vercel || netlify ? "supabase" : "local";
 }
 
 export function parseConfig(env: Record<string, string | undefined> = process.env): AppConfig {
@@ -68,6 +82,7 @@ export function parseConfig(env: Record<string, string | undefined> = process.en
     demoMode,
     providerMode: raw.PROVIDER_MODE,
     liveMode,
+    documentStorage: resolveDocumentStorage(env, raw.DOCUMENT_STORAGE, liveMode),
     demoSinkEnabled: !liveMode && demoMode,
     databaseUrl,
     healthProbeToken,

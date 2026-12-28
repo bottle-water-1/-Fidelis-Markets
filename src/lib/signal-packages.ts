@@ -2,7 +2,6 @@
 export const UPGRADE_SIGNAL_PRODUCT_ID = "s1111111-1111-4111-8111-111111111104";
 export const UPGRADE_SIGNAL_PRODUCT_NAME = "Premium Trading Signals";
 export const UPGRADE_SIGNAL_PRICE_CENTS = 150000;
-export const UPGRADE_SIGNAL_STRENGTH = 70;
 
 type SignalProductLike = {
   id: string;

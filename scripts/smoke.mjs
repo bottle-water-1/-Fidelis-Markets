@@ -1429,30 +1429,45 @@ async function main() {
       `status ${controlledDashboard.status}`,
     );
 
-    const signalModalRes = await request("/dashboard?purchase=signal", { jar: targetJar });
-    const signalModalHtml = await signalModalRes.text();
+    const signalBuyAnchor = (controlledHtml.match(/<a\b[^>]*>/g) ?? []).find((tag) =>
+      tag.includes('data-upgrade-purchase="signal"'),
+    );
+    const planBuyAnchor = (controlledHtml.match(/<a\b[^>]*>/g) ?? []).find((tag) =>
+      tag.includes('data-upgrade-purchase="plan"'),
+    );
     check(
-      "Signal purchase button opens the signal package modal",
-      signalModalRes.status === 200 &&
-        signalModalHtml.includes('data-upgrade-modal="signal"') &&
-        signalModalHtml.includes('role="dialog"') &&
-        signalModalHtml.includes("Purchase signal package") &&
-        signalModalHtml.includes("Premium Trading Signals") &&
-        signalModalHtml.includes("Buy the Signal Package"),
-      `status ${signalModalRes.status}`,
+      "Signal purchase button links to /trade/signals instead of opening a modal",
+      Boolean(signalBuyAnchor) &&
+        signalBuyAnchor.includes('href="/trade/signals"') &&
+        !controlledHtml.includes('data-upgrade-modal="signal"'),
+      `anchor: ${signalBuyAnchor ?? "missing"}`,
     );
 
-    const planModalRes = await request("/dashboard?purchase=plan", { jar: targetJar });
-    const planModalHtml = await planModalRes.text();
     check(
-      "Plan purchase button opens the plan upgrade modal",
-      planModalRes.status === 200 &&
-        planModalHtml.includes('data-upgrade-modal="plan"') &&
-        planModalHtml.includes('role="dialog"') &&
-        planModalHtml.includes("Upgrade your plan") &&
-        planModalHtml.includes("Crypto Premium") &&
-        planModalHtml.includes("Subscribe"),
-      `status ${planModalRes.status}`,
+      "Plan purchase button links to /investments instead of opening a modal",
+      Boolean(planBuyAnchor) &&
+        planBuyAnchor.includes('href="/investments"') &&
+        !controlledHtml.includes('data-upgrade-modal="plan"'),
+      `anchor: ${planBuyAnchor ?? "missing"}`,
+    );
+
+    const signalQueryRes = await request("/dashboard?purchase=signal", { jar: targetJar });
+    const signalQueryHtml = await signalQueryRes.text();
+    check(
+      "Legacy purchase query params do not auto-open a purchase modal",
+      signalQueryRes.status === 200 &&
+        !signalQueryHtml.includes('data-upgrade-modal="signal"') &&
+        !signalQueryHtml.includes('data-upgrade-modal="plan"') &&
+        signalQueryHtml.includes("Buy the Signal Package"),
+      `status ${signalQueryRes.status}`,
+    );
+
+    const signalDestinationRes = await request("/trade/signals", { jar: targetJar });
+    const planDestinationRes = await request("/investments", { jar: targetJar });
+    check(
+      "Signals and plans destinations load for the client",
+      signalDestinationRes.status === 200 && planDestinationRes.status === 200,
+      `signals ${signalDestinationRes.status}, plans ${planDestinationRes.status}`,
     );
 
     // Forced trades now settle against the main ledger, so the throwaway
@@ -1562,25 +1577,28 @@ async function main() {
 
     const signalProductsRes = await request("/api/bots/products?kind=signal");
     const signalProductsBody = await signalProductsRes.json().catch(() => ({}));
-    const upgradeSignalProduct = (signalProductsBody.products ?? []).find(
-      (product) => product.id === "s1111111-1111-4111-8111-111111111104",
+    const availableSignals = (signalProductsBody.products ?? []).filter(
+      (product) => product.kind === "signal",
     );
-    const signalPurchase = upgradeSignalProduct
+    const chosenSignalProduct =
+      availableSignals
+        .filter((product) => product.id !== "s1111111-1111-4111-8111-111111111104")
+        .sort((a, b) => Number(a.priceMonthlyCents) - Number(b.priceMonthlyCents))[0] ??
+      availableSignals[0];
+    const signalPurchase = chosenSignalProduct
       ? await request("/api/bots/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId: upgradeSignalProduct.id, amount: 0 }),
+          body: JSON.stringify({ productId: chosenSignalProduct.id, amount: 0 }),
           jar: targetJar,
         })
       : null;
     check(
-      "Client purchases the $1500 signal package",
+      "Client purchases a chosen signal package from the signals page",
       signalProductsRes.status === 200 &&
-        upgradeSignalProduct?.name === "Premium Trading Signals" &&
-        Number(upgradeSignalProduct?.priceMonthlyCents) === 150000 &&
-        upgradeSignalProduct?.successRatePct === 70 &&
+        chosenSignalProduct?.kind === "signal" &&
         signalPurchase?.status === 201,
-      `products ${signalProductsRes.status}; purchase ${signalPurchase?.status ?? "missing"}; ${JSON.stringify(upgradeSignalProduct ?? {}).slice(0, 140)}`,
+      `products ${signalProductsRes.status}; purchase ${signalPurchase?.status ?? "missing"}; ${JSON.stringify(chosenSignalProduct ?? {}).slice(0, 140)}`,
     );
 
     const afterSignalControlsRes = await request(`/api/admin/users/${controlUserId}/controls`, {
@@ -1588,9 +1606,9 @@ async function main() {
     });
     const afterSignalControlsBody = await afterSignalControlsRes.json().catch(() => ({}));
     check(
-      "Signal purchase sets strength to 70% and clears the signal request",
+      "Signal purchase clears the signal request without changing signal strength",
       afterSignalControlsRes.status === 200 &&
-        afterSignalControlsBody.controls?.signalStrength === 70 &&
+        afterSignalControlsBody.controls?.signalStrength === 42 &&
         afterSignalControlsBody.controls?.upgradeSignal === false,
       JSON.stringify(afterSignalControlsBody.controls ?? {}),
     );
@@ -1598,13 +1616,13 @@ async function main() {
     const afterSignalDashboardRes = await request("/dashboard", { jar: targetJar });
     const afterSignalDashboardHtml = (await afterSignalDashboardRes.text()).replaceAll("<!-- -->", "");
     check(
-      "Signal Request card disappears after purchase while strength shows 70%",
+      "Signal Request card disappears after purchase while existing signal strength remains unchanged",
       afterSignalDashboardRes.status === 200 &&
         !afterSignalDashboardHtml.includes("Signal Request") &&
         !afterSignalDashboardHtml.includes("Buy the Signal Package") &&
         afterSignalDashboardHtml.includes("Signal strength") &&
-        afterSignalDashboardHtml.includes("70%") &&
-        afterSignalDashboardHtml.includes("Strong"),
+        afterSignalDashboardHtml.includes("42%") &&
+        afterSignalDashboardHtml.includes("Moderate"),
       `status ${afterSignalDashboardRes.status}`,
     );
 

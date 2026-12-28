@@ -14,12 +14,9 @@ import { accountBalanceCents, ensureUserAccount, userCashBalanceCents } from "@/
 import { isKycApproved, kycStatusForUser } from "@/lib/kyc";
 import { TRADINGVIEW_BASE_CONFIG, TRADINGVIEW_SCRIPTS } from "@/lib/tradingview";
 import { TradingViewWidget } from "@/components/app/tradingview-widget";
-import { BotSubscribeForm } from "@/components/app/bot-subscribe-form";
-import { PlanInvestForm } from "@/components/app/plan-invest-form";
 import { SignalStrengthCard } from "@/components/app/signal-strength-card";
 import { UpgradeRequestCard } from "@/components/app/upgrade-request-card";
-import { listBotProducts } from "@/lib/bots";
-import { UPGRADE_SIGNAL_PRODUCT_NAME, findUpgradeSignalProduct } from "@/lib/signal-packages";
+import { UPGRADE_SIGNAL_PRODUCT_NAME } from "@/lib/signal-packages";
 import { demoStats, listDemoTrades } from "@/lib/demo-trading";
 import { getReferralSummary } from "@/lib/referrals";
 import { listUserDeposits } from "@/lib/deposits";
@@ -89,13 +86,7 @@ const TIMELINE_CONFIG = {
   height: 420,
 };
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ purchase?: string }>;
-}) {
-  const params = await searchParams;
-  const purchaseIntent = params.purchase === "signal" || params.purchase === "plan" ? params.purchase : undefined;
+export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
   const db = await getDb();
   // Credit due bot/copy earnings and matured plan payouts so subscriptions reflect real profit.
@@ -115,7 +106,6 @@ export default async function DashboardPage({
     plans,
     subscriptions,
     controls,
-    signalProducts,
   ] = await Promise.all([
     userCashBalanceCents(db, user.id),
     ensureUserAccount(db, user.id, "bonus").then((id) => accountBalanceCents(db, id)),
@@ -130,7 +120,6 @@ export default async function DashboardPage({
     listPlans(db, { activeOnly: true }),
     listUserPlanSubscriptions(db, user.id),
     getUserControls(db, user.id),
-    listBotProducts(db, "signal"),
   ]);
 
   const depositCents = deposits
@@ -160,8 +149,7 @@ export default async function DashboardPage({
     : "/register";
   const withdrawalBlocked =
     controls.upgradePlan || controls.tradesRequiredForWithdrawal > 0 || controls.withdrawalCodeRequired;
-  const featuredSignal = findUpgradeSignalProduct(signalProducts) ?? signalProducts[0];
-  const signalName = featuredSignal?.name ?? UPGRADE_SIGNAL_PRODUCT_NAME;
+  const signalName = UPGRADE_SIGNAL_PRODUCT_NAME;
   const upgradePlan = plans.find((plan) => plan.name === "Crypto Premium") ?? plans[0];
   const planName = upgradePlan?.name ?? "Crypto Premium";
 
@@ -223,31 +211,8 @@ export default async function DashboardPage({
           highlightedName={signalName}
           messageAfter="signal package to be able to carry out trading operations."
           actionLabel="Buy the Signal Package"
-          modalTitle="Purchase signal package"
-          modalDescription={`Choose ${signalName} to continue trading.`}
-          initialOpen={purchaseIntent === "signal"}
-        >
-          {featuredSignal ? (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-line bg-ink-2/50 p-3">
-                <p className="text-[0.88rem] font-bold text-fg">{featuredSignal.name}</p>
-                <p className="mt-1 text-[0.74rem] text-muted">
-                  {formatMoney(Number(featuredSignal.priceMonthlyCents))} / month · {featuredSignal.successRatePct}% success rate
-                </p>
-              </div>
-              <BotSubscribeForm
-                productId={featuredSignal.id}
-                min={0}
-                label="Buy the Signal Package"
-              />
-              <ButtonLink href="/trade/signals" variant="outline" size="sm">
-                View all signals <Icon name="ArrowRight" size={14} />
-              </ButtonLink>
-            </div>
-          ) : (
-            <p className="text-[0.82rem] text-muted">Signal packages are not available right now.</p>
-          )}
-        </UpgradeRequestCard>
+          href="/trade/signals"
+        />
       )}
 
       {controls.upgradePlan && (
@@ -259,34 +224,8 @@ export default async function DashboardPage({
           highlightedName={planName}
           messageAfter="plan package to be able to request withdrawals."
           actionLabel="Buy the Plan Package"
-          modalTitle="Upgrade your plan"
-          modalDescription={`Choose ${planName} to continue with withdrawals.`}
-          initialOpen={purchaseIntent === "plan"}
-        >
-          {upgradePlan ? (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-line bg-ink-2/50 p-3">
-                <p className="text-[0.88rem] font-bold text-fg">{upgradePlan.name}</p>
-                <p className="mt-1 text-[0.74rem] text-muted">
-                  From {formatMoney(Number(upgradePlan.minAmountCents))} · {upgradePlan.durationDays}-day term
-                </p>
-              </div>
-              <PlanInvestForm
-                planId={upgradePlan.id}
-                min={Number(upgradePlan.minAmountCents) / 100}
-                max={Number(upgradePlan.maxAmountCents) / 100}
-                roiPct={upgradePlan.roiPct}
-                durationDays={upgradePlan.durationDays}
-                payoutCadence={upgradePlan.payoutCadence}
-              />
-              <ButtonLink href="/investments" variant="outline" size="sm">
-                Browse all plans <Icon name="ArrowRight" size={14} />
-              </ButtonLink>
-            </div>
-          ) : (
-            <p className="text-[0.82rem] text-muted">Plans are not available right now.</p>
-          )}
-        </UpgradeRequestCard>
+          href="/investments"
+        />
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

@@ -82,4 +82,53 @@ test("rejects invalid mode and boolean values", () => {
     () => parseConfig({ DEMO_MODE: "sometimes" }),
     /DEMO_MODE must be true or false/,
   );
+  assert.throws(
+    () => parseConfig({ DOCUMENT_STORAGE: "s3" }),
+    /Invalid application configuration/,
+  );
+});
+
+test("document storage defaults to local disk for local mock mode and Supabase for live mode", () => {
+  assert.equal(parseConfig({}).documentStorage, "local");
+  assert.equal(
+    parseConfig({
+      PROVIDER_MODE: "live",
+      DEMO_MODE: "false",
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/fidelis",
+    }).documentStorage,
+    "supabase",
+  );
+});
+
+test("document storage uses Supabase on Vercel and Netlify in mock mode without disabling demo mode", () => {
+  const vercel = parseConfig({ PROVIDER_MODE: "mock", DEMO_MODE: "true", VERCEL: "1" });
+  assert.equal(vercel.documentStorage, "supabase");
+  assert.equal(vercel.liveMode, false);
+  assert.equal(vercel.demoMode, true);
+  assert.equal(vercel.demoSinkEnabled, true);
+
+  const netlify = parseConfig({ PROVIDER_MODE: "mock", DEMO_MODE: "true", NETLIFY: "true" });
+  assert.equal(netlify.documentStorage, "supabase");
+  assert.equal(netlify.liveMode, false);
+  assert.equal(netlify.demoMode, true);
+  assert.equal(netlify.demoSinkEnabled, true);
+});
+
+test("explicit DOCUMENT_STORAGE overrides auto selection", () => {
+  const forcedLocal = parseConfig({
+    PROVIDER_MODE: "mock",
+    DEMO_MODE: "true",
+    NETLIFY: "true",
+    DOCUMENT_STORAGE: "local",
+  });
+  assert.equal(forcedLocal.documentStorage, "local");
+
+  const forcedSupabase = parseConfig({
+    PROVIDER_MODE: "mock",
+    DEMO_MODE: "true",
+    DOCUMENT_STORAGE: "supabase",
+  });
+  assert.equal(forcedSupabase.documentStorage, "supabase");
+  assert.equal(forcedSupabase.liveMode, false);
+  assert.equal(forcedSupabase.demoSinkEnabled, true);
 });
