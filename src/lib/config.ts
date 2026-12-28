@@ -50,8 +50,16 @@ function resolveDocumentStorage(
   if (liveMode || setting === "supabase") return "supabase";
   if (setting === "local") return "local";
   const vercel = env.VERCEL === "1" || env.VERCEL === "true";
-  const netlify = env.NETLIFY === "true" || env.NETLIFY === "1";
-  return vercel || netlify ? "supabase" : "local";
+  const netlify =
+    env.NETLIFY === "true" ||
+    env.NETLIFY === "1" ||
+    env.CONTEXT === "production" ||
+    env.CONTEXT === "deploy-preview" ||
+    env.CONTEXT === "branch-deploy";
+  const lambda = Boolean(
+    env.AWS_LAMBDA_FUNCTION_NAME || env.AWS_EXECUTION_ENV || env.LAMBDA_TASK_ROOT,
+  );
+  return vercel || netlify || lambda ? "supabase" : "local";
 }
 
 export function parseConfig(env: Record<string, string | undefined> = process.env): AppConfig {

@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
     }),
     timedCheck("storage", false, async () => {
       const result = await providers().storage.health();
-      if (!result.ok) return { detail: result.detail ?? `bucket ${result.bucket} unavailable` };
+      if (!result.ok) throw new Error(result.detail ?? `bucket ${result.bucket} unavailable`);
       return { detail: `bucket ${result.bucket} private and reachable` };
     }),
   ]);

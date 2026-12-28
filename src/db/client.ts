@@ -58,11 +58,15 @@ async function connect(): Promise<Db> {
 
   if (connectionString) {
     const { Pool: PgPool } = await import("pg");
+    const isServerless = Boolean(
+      process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME,
+    );
     const pool = new PgPool({
       connectionString,
-      max: Number(process.env.PG_POOL_MAX ?? 5),
-      idleTimeoutMillis: 10_000,
-      connectionTimeoutMillis: 10_000,
+      max: Number(process.env.PG_POOL_MAX ?? (isServerless ? 3 : 5)),
+      idleTimeoutMillis: 60_000,
+      connectionTimeoutMillis: 15_000,
+      keepAlive: true,
       application_name: "fidelis-markets",
       ...(requiresSsl(connectionString)
         ? { ssl: { rejectUnauthorized: false } }

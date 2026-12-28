@@ -114,6 +114,28 @@ test("document storage uses Supabase on Vercel and Netlify in mock mode without 
   assert.equal(netlify.demoSinkEnabled, true);
 });
 
+test("document storage auto selects Supabase on Netlify context and AWS Lambda markers", () => {
+  for (const extra of [
+    { CONTEXT: "production" },
+    { CONTEXT: "deploy-preview" },
+    { AWS_LAMBDA_FUNCTION_NAME: "nextjs-ssr" },
+    { AWS_EXECUTION_ENV: "AWS_Lambda_nodejs22.x" },
+  ]) {
+    const c = parseConfig({ PROVIDER_MODE: "mock", DEMO_MODE: "true", ...extra });
+    assert.equal(c.documentStorage, "supabase");
+    assert.equal(c.demoMode, true);
+    assert.equal(c.demoSinkEnabled, true);
+  }
+  const forcedLocal = parseConfig({
+    PROVIDER_MODE: "mock",
+    DEMO_MODE: "true",
+    AWS_LAMBDA_FUNCTION_NAME: "nextjs-ssr",
+    DOCUMENT_STORAGE: "local",
+  });
+  assert.equal(forcedLocal.documentStorage, "local");
+  assert.equal(parseConfig({ PROVIDER_MODE: "mock", DEMO_MODE: "true" }).documentStorage, "local");
+});
+
 test("explicit DOCUMENT_STORAGE overrides auto selection", () => {
   const forcedLocal = parseConfig({
     PROVIDER_MODE: "mock",

@@ -7,8 +7,8 @@ import { config } from "@/lib/config";
 /**
  * Document storage adapter.
  *
- * When `config.documentStorage` is "supabase" (live mode, Vercel/Netlify in auto
- * mode, or explicit DOCUMENT_STORAGE=supabase), uploads go to a private Supabase
+ * When `config.documentStorage` is "supabase" (live mode, Vercel/Netlify/AWS Lambda
+ * in auto mode, or explicit DOCUMENT_STORAGE=supabase), uploads go to a private Supabase
  * bucket. Otherwise ("local", the default on a local mock-mode machine) uploads
  * are written under `data/demo-uploads`. Documents are only served after
  * authorisation in either mode.

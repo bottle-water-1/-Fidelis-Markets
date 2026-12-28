@@ -12,7 +12,7 @@ import {
   submitKycApplication,
   type KycDocumentInput,
 } from "@/lib/kyc";
-import { StorageError, uploadDocument } from "@/lib/storage";
+import { StorageError, storageConfigured, uploadDocument } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
@@ -133,24 +133,34 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!storageConfigured()) {
+    return NextResponse.json(
+      { error: "Supabase Storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY." },
+      { status: 400 },
+    );
+  }
+
   const applicationId = crypto.randomUUID();
   const documents: KycDocumentInput[] = [];
 
   try {
-    for (const { file, side } of files) {
-      const extension = DOCUMENT_MIME_EXTENSIONS[file.type]!;
-      const path = `kyc/${user.id}/${applicationId}/${side}-${crypto.randomUUID()}.${extension}`;
-      const buffer = await file.arrayBuffer();
-      await uploadDocument({ path, data: buffer, contentType: file.type });
-      documents.push({
-        kind: data.documentType,
-        side,
-        storageKey: path,
-        fileName: file.name || `${data.documentType}-${side}.${extension}`,
-        mimeType: file.type,
-        sizeBytes: file.size,
-      });
-    }
+    const uploaded = await Promise.all(
+      files.map(async ({ file, side }) => {
+        const extension = DOCUMENT_MIME_EXTENSIONS[file.type]!;
+        const path = `kyc/${user.id}/${applicationId}/${side}-${crypto.randomUUID()}.${extension}`;
+        const buffer = await file.arrayBuffer();
+        await uploadDocument({ path, data: buffer, contentType: file.type });
+        return {
+          kind: data.documentType,
+          side,
+          storageKey: path,
+          fileName: file.name || `${data.documentType}-${side}.${extension}`,
+          mimeType: file.type,
+          sizeBytes: file.size,
+        };
+      }),
+    );
+    documents.push(...uploaded);
 
     const application = await submitKycApplication(db, {
       userId: user.id,
